@@ -25,7 +25,7 @@ Phase 1 fairness and free-credit fixes:
 - A jackpot cash-out pays the 343 it shows, not the current Pot.
 - The daily 10 credits are paid once per new day. Moving the device clock back and forward no longer pays again, and missed days are not paid in arrears.
 - A second tab can no longer overwrite a newer save. Each save carries a revision number; a stale tab takes the newer game instead of overwriting it, and tabs refresh on focus or when another tab saves.
-- The Moon pays at most 6 tokens a run, and you can hold at most 20 tokens.
+- Payout numbers live in one `TUNE` settings block at the top of the script (stakes, token value, daily credit, Moon payouts, Death timers, jackpot, spin limit, optional Moon token caps). Token caps are off by default: the plan is to make tokens worth spending rather than to limit them.
 
 ## Test lab
 

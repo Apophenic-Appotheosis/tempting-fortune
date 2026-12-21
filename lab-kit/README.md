@@ -38,6 +38,7 @@ It plays many runs with bot players and reports, per player and stake:
 - Win, bust, fold and Ragnarok rates, plus jackpot rate.
 - Average spins and card moves per run.
 - Prize median, 90th percentile and maximum.
+- A payout-shape table: net win rate, share of runs at a loss or break-even, wins of 5× stake or more, the 99th percentile prize, how much of all prize money the luckiest 1% of runs paid, tokens per run, and how often the Devil and Emperor were in play together, with those runs' return.
 
 The bot players:
 
@@ -57,6 +58,7 @@ Options:
 | `--giveUpAt 40` | Spins without a win before a bot folds. |
 | `--seed N` | Seed to start from. |
 | `--game path` | Test a different HTML build. |
+| `--tune '{"moonRunCap":6}'` | Override the game's `TUNE` settings for this run, to try payout changes without editing the game. |
 
 ### Bug hunter (playtester, QA)
 

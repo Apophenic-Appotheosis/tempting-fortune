@@ -74,7 +74,7 @@ export function playRun(e, player, { stake, seed, target = 1, maxSpins = 30, giv
   const opts = { target, maxSpins }
   const mem = {}
   if (setup) e.startScenario(setup, seed); else e.newRun(stake, seed)
-  const rec = { setup, seed, stake, player: player.name, steps: 0, moves: 0, jackpot: false, ragnarok: false, problems: [], error: null, trace: trace ? [] : null }
+  const rec = { setup, seed, stake, player: player.name, steps: 0, moves: 0, jackpot: false, ragnarok: false, devilEmperor: false, problems: [], error: null, trace: trace ? [] : null }
   let st = e.status()
   while (st.live && rec.steps < maxSteps) {
     // A real player walks away eventually. Past giveUpAt spins with no win, fold.
@@ -91,6 +91,7 @@ export function playRun(e, player, { stake, seed, target = 1, maxSpins = 30, giv
     st = e.status()
     if (st.jackpot) rec.jackpot = true
     if (st.endAt) rec.ragnarok = true
+    if (st.devilEmperor) rec.devilEmperor = true
     if (audit && st.live) for (const p of e.audit()) rec.problems.push({ p, step: rec.steps, code })
     // A stuck run: the same spin for too long with nothing left to press.
     if (code === CASH && st.live && !st.jammed && !st.win) break

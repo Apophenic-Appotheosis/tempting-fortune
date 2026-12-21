@@ -82,20 +82,22 @@ check('A run ends at spin 20: lever jams, Last call settles it', () => {
   return (spin === 20 && after === 20 && !live && note.startsWith('Last call')) || `jam at ${spin}, after go ${after}, live ${live}, note ${note}`
 })
 
-check('Moon pays at most 6 tokens a run', () => {
+check('Moon tokens are uncapped by default', () => {
   const e = fresh()
   e.newRun(10, 3)
-  e.exec('g.tokens = 0; coins(4); coins(4); coins(4)')
-  const earned = e.exec('g.earned'), tokens = e.exec('g.tokens')
-  return (earned === 6 && tokens === 6) || `earned ${earned}, tokens ${tokens}`
+  e.exec('g.tokens = 0; coins(30); coins(30)')
+  const earned = e.exec('g.earned')
+  return earned === 60 || `earned ${earned}`
 })
 
-check('Held tokens stop at 20', () => {
-  const e = fresh()
+check('Moon caps work when tuned on (6 a run, 20 held)', () => {
+  const e = fresh({ tune: { moonRunCap: 6, tokenHoldCap: 20 } })
   e.newRun(10, 3)
-  e.exec('g.tokens = 18; coins(5)')
+  e.exec('g.tokens = 0; coins(4); coins(4); coins(4)')
+  const earned = e.exec('g.earned')
+  e.exec('g.tokens = 18; g.earned = 0; coins(5)')
   const tokens = e.exec('g.tokens')
-  return tokens === 20 || `tokens ${tokens}`
+  return (earned === 6 && tokens === 20) || `earned ${earned}, tokens ${tokens}`
 })
 
 const v = fresh().version

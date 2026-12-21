@@ -43,7 +43,8 @@ export class Engine {
   // and restores in the bots never collide with a saved game.
   // now: the clock in milliseconds, for daily-credit checks.
   // bankroll: wallet to start with; null keeps whatever the save holds.
-  constructor({ game = DEFAULT_GAME, seed = 1, fastRender = true, store = null, now = 1766188800000, bankroll = 1e9 } = {}) {
+  // tune: overrides for the game's TUNE settings, e.g. { moonRunCap: 6 }.
+  constructor({ game = DEFAULT_GAME, seed = 1, fastRender = true, store = null, now = 1766188800000, bankroll = 1e9, tune = null } = {}) {
     const htmlText = fs.readFileSync(game, 'utf8')
     const m = htmlText.match(/<script>([\s\S]*)<\/script>/)
     if (!m) throw new Error('No <script> block found in ' + game)
@@ -66,7 +67,9 @@ export class Engine {
     this.ctx = vm.createContext(sandbox)
     // Seeded randomness and a fixed clock before the game script runs.
     vm.runInContext('Math.random = __rand; Date.now = () => ' + Number(now), Object.assign(this.ctx, { __rand: () => this.rng.next() }))
+    if (tune) this.ctx.TUNE_OVERRIDE = tune
     vm.runInContext(this.source, this.ctx, { filename: 'tempting-fortune.js' })
+    this.tune = this.exec("typeof TUNE === 'object' ? JSON.parse(JSON.stringify(TUNE, (k, v) => v === Infinity ? 'none' : v)) : null")
     this.exec('__fullRender = render')
     if (fastRender) this.exec('render = function(){ normalizePair(); capPot() }')
     if (bankroll != null) this.exec('g.wallet = ' + Number(bankroll))
@@ -144,7 +147,7 @@ export class Engine {
   status() {
     return this.exec(`({live:!!g.live, pot:g.pot, lot:g.live?lot():0, spin:g.spin, win:g.live?checkWin():false,
       jammed:jammed(), choice:!!g.choice, jackpot:jackpot(), endAt:g.endAt||0, earned:g.earned||0,
-      note, dead:(g.dead||[]).length})`)
+      note, dead:(g.dead||[]).length, devilEmperor:g.live&&all().some(c=>ma(c,15))&&all().some(c=>ma(c,4))})`)
   }
 
   // Rule checks that should always hold. Returns a list of problems.
