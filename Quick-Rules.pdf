@@ -1,0 +1,66 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 1 /Kids [3 0 R] >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 360 504] /Resources << /Font << /F1 4 0 R /F2 5 0 R /F3 6 0 R >> >> /Contents 7 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Bold >>
+endobj
+7 0 obj
+<< /Length 2036 >>
+stream
+1.0000 0.9804 0.9412 rg 0 0 360 504 re f
+0.5255 0.3333 0.0627 rg 8 8 344 488 re f
+1.0000 0.9804 0.9412 rg 9 9 342 486 re f
+0.1412 0.0980 0.1961 rg 9 427 342 68 re f
+0.9451 0.8039 0.5294 rg BT /F2 11 Tf 24 473 Td (Q U I C K   R U L E S) Tj ET
+1.0000 1.0000 1.0000 rg BT /F3 27 Tf 23 443 Td (Tempting Fortune) Tj ET
+0.1412 0.0980 0.1961 rg BT /F2 16 Tf 24 401 Td (Win the biggest Pot in one cash-out.) Tj ET
+0.9333 0.9020 0.9608 rg 20 303 320 84 re f
+0.1412 0.0980 0.1961 rg BT /F2 13 Tf 30 366 Td (POT) Tj ET
+0.1412 0.0980 0.1961 rg BT /F1 14 Tf 74 366 Td (Credits in the machine.) Tj ET
+0.1412 0.0980 0.1961 rg BT /F2 13 Tf 30 345 Td (LOT) Tj ET
+0.1412 0.0980 0.1961 rg BT /F1 14 Tf 74 345 Td (Your hand's current score.) Tj ET
+0.1412 0.0980 0.1961 rg BT /F2 14 Tf 30 321 Td (Lot must beat Pot. A tie pays nothing.) Tj ET
+0.5255 0.3333 0.0627 rg BT /F2 16 Tf 24 278 Td (1    Choose your stake) Tj ET
+0.1412 0.0980 0.1961 rg BT /F1 14 Tf 24 258 Td (Start with 10, 20 or 30 credits.) Tj ET
+0.1412 0.0980 0.1961 rg BT /F1 14 Tf 24 240 Td (One token is worth 10 credits.) Tj ET
+0.5255 0.3333 0.0627 rg BT /F2 16 Tf 24 213 Td (2    Spin and choose a card) Tj ET
+0.1412 0.0980 0.1961 rg BT /F1 14 Tf 24 193 Td (Read the middle row. Tap a card to see) Tj ET
+0.1412 0.0980 0.1961 rg BT /F1 14 Tf 24 175 Td (your moves. Pull one card per spin into) Tj ET
+0.1412 0.0980 0.1961 rg BT /F1 14 Tf 24 157 Td (your Spread to keep it. Drive a card to) Tj ET
+0.1412 0.0980 0.1961 rg BT /F1 14 Tf 24 139 Td (the Gallows above a reel to use its power.) Tj ET
+0.5255 0.3333 0.0627 rg BT /F2 16 Tf 24 112 Td (3    Cash out or spin again) Tj ET
+0.1412 0.0980 0.1961 rg BT /F1 14 Tf 24 92 Td (Lot higher? Cash out to collect the Pot.) Tj ET
+0.1412 0.0980 0.1961 rg BT /F1 14 Tf 24 74 Td (Another spin could cost you the chance.) Tj ET
+0.1412 0.0980 0.1961 rg BT /F1 14 Tf 24 56 Td (If the Pot hits zero, you win nothing.) Tj ET
+0.1412 0.0980 0.1961 rg 20 18 320 26 re f
+1.0000 1.0000 1.0000 rg BT /F2 14 Tf 30 26 Td (Pot 30, Lot 31? Collect 30 credits.) Tj ET
+endstream
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000261 00000 n 
+0000000331 00000 n 
+0000000406 00000 n 
+0000000477 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+2564
+%%EOF

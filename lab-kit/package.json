@@ -1,0 +1,14 @@
+{
+  "name": "tempting-fortune-lab",
+  "private": true,
+  "description": "Test and R&D lab for the Tempting Fortune virtual cabinet",
+  "type": "module",
+  "scripts": {
+    "sim": "node lab/sim.mjs --runs 300 --players passive,random,greedy",
+    "sim:quick": "node lab/sim.mjs --runs 60 --players passive,greedy --stakes 20",
+    "sim:targets": "node lab/sim.mjs --runs 300 --players greedy --stakes 20 --target 1,2,4,8",
+    "fuzz": "node lab/fuzz.mjs --runs 400",
+    "test": "node lab/fuzz.mjs --runs 120 && node lab/sim.mjs --runs 30 --players passive,greedy --stakes 20"
+  },
+  "engines": { "node": ">=20" }
+}

@@ -1,0 +1,84 @@
+# Tempting Fortune · test and R&D lab
+
+The lab for the Tempting Fortune virtual cabinet. This `lab-kit` folder sits inside the published game folder and tests the `index.html` next to it (two folders up from `lab/`).
+
+No installs. Needs only Node 20 or newer.
+
+## Folders
+
+| Folder | What's in it |
+| --- | --- |
+| `../index.html` | The game it tests: the published v0.5.4 file. |
+| `lab/` | The tools below. |
+| `reports/` | What each run writes: Markdown tables, JSON and per-run CSV. |
+
+## How it works
+
+`lab/engine.mjs` loads the game's own `<script>` unchanged into Node, with a seeded random number generator and a fake page. The lab plays by running the same `onclick` code the page's buttons run. Rule changes in `game/index.html` therefore reach every tool automatically, with no second copy of the rules to keep in sync. The same seed always plays the same run.
+
+## Tools
+
+### Economy simulator (game economist, game theorist)
+
+```powershell
+node lab/sim.mjs --runs 300 --players passive,random,greedy --stakes 10,20,30
+```
+
+It plays many runs with bot players and reports, per player and stake:
+- **Return**: credits paid out ÷ credits staked. Above 100% means players make money.
+- **+ Moon**: return with Moon tokens counted at 10 credits each.
+- Win, bust, fold and Ragnarok rates, plus jackpot rate.
+- Average spins and card moves per run.
+- Prize median, 90th percentile and maximum.
+
+The bot players:
+
+| Bot | Plays like |
+| --- | --- |
+| `passive` | Someone who only spins. Never touches a card. |
+| `random` | A first-timer pressing any legal button. |
+| `greedy` | A skilled player: tries every move one step ahead and keeps the best for Lot − Pot. |
+
+How far greedy's return sits above passive's measures how much skill matters.
+
+Options:
+
+| Option | What it does |
+| --- | --- |
+| `--target 1,2,4` | Cash out only once the Pot reaches that multiple of the stake. Shows the risk/reward curve. |
+| `--giveUpAt 40` | Spins without a win before a bot folds. |
+| `--seed N` | Seed to start from. |
+| `--game path` | Test a different HTML build. |
+
+### Bug hunter (playtester, QA)
+
+```powershell
+node lab/fuzz.mjs --runs 400
+```
+
+It plays random games and checks the rules after every move. It also starts half its runs from the game's own practice setups, so Death, the Moon, the World and the jackpot get exercised.
+
+It flags:
+- crashes
+- NaN or broken numbers
+- a Pot below zero
+- a card in two places, or lost from the game
+- a drawn card that isn't on its own reel
+- a save-and-reload that changes Pot, Lot or win state
+- runs that never end
+
+Each kind of problem is saved with the shortest seed and move list that reproduces it. To replay one move by move:
+
+```powershell
+node lab/fuzz.mjs --replay reports/fuzz-XXXX.json --case 1
+```
+
+### Shortcuts
+
+`npm run sim`, `npm run sim:quick`, `npm run sim:targets`, `npm run fuzz`, `npm test` (a short bug hunt plus a small simulation).
+
+## Ideas for next tools
+
+- Browser tests with Playwright: click through the real page in Chrome, Firefox and WebKit at phone and desktop sizes, and run an axe accessibility scan.
+- Playtest logging: a small add-on that records each human session's spins, moves, wins and quits. A report page would turn those logs into the playtester's numbers.
+- A tuning switch: read payout numbers such as Moon payouts and Death timers from a settings object, so the simulator can sweep them.

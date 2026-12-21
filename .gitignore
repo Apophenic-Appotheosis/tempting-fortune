@@ -1,0 +1,10 @@
+# Local tool settings
+.claude/settings.local.json
+
+# Drive and Windows folder files
+desktop.ini
+Thumbs.db
+
+# Lab run output (regenerate with the tools in lab-kit)
+lab-kit/reports/
+node_modules/
