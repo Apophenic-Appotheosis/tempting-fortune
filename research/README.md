@@ -1,29 +1,29 @@
 # Research
 
-Home of the Tempting Fortune research group: a set of skill-backed Claude Code agents and an orchestrator. Built in stages.
+The Tempting Fortune research group, built in two phases.
 
-- `BRIEF.md`: what every agent reads first. The game, the ethical line, Aush's economy targets, decisions, the stake ideas waiting for numbers, and how to use the lab.
-- `notes/`: working notes from agents.
-- `reports/`: merged reports from the orchestrator.
+**Phase 1 (now):** `tf-researcher` (`.claude/agents/tf-researcher.md`) builds a verified knowledge base in six living dossiers across five lanes, and the simulation toolkit the statistician will inherit. Its method is the `research-method` skill.
 
-## Agents
+**Phase 2 (later):** an orchestrator routes work to specialist subagents seeded from the dossiers. Start with three merged lanes and split to five only if needed:
 
-| Agent | Skill book | Status |
+| Phase 2 subagent | Lanes | Seeded from |
 | --- | --- | --- |
-| `tf-researcher` | `skill-building` (method for building books from sources) | Ready |
-| Skinner box (behaviour and reward psychology) | reward psychology book, built by the researcher | Next |
-| Game theorist (exploit finder) | exploit-hunting book | Next |
-| Statistician | adapted spreadsheet skill + game stats | Waiting on Aush's plugin pick |
-| Visual designer | existing plugin | Waiting on Aush's plugin pick |
-| One more role | | To decide |
-| Orchestrator | `/orchestra` skill in the main session | After the team exists |
+| Statistician | Math + Game Economy | `math.md`, `game-economy.md`, `research/sims/` toolkit |
+| Skinner box | Behavior + Playtesting | `behavior.md`, `playtesting.md` |
+| Visual designer (Aush's plugin) | Design | `design.md` |
+
+Also on the roster: a game theorist with an exploit-finding skill book, and one role still to name.
+
+## Folders
+
+- `dossiers/`: `assumptions.md` (read first), `math.md`, `game-economy.md`, `design.md`, `behavior.md`, `playtesting.md`, `sources.md`.
+- `sims/`: Python analysis and Monte Carlo scripts.
+- `notes/`, `reports/`: working notes and merged reports.
 
 ## Using the researcher
 
 Open Claude Code in the repo root and ask, for example:
 
-> Use tf-researcher to build a skill book called reward-psychology for the Skinner box agent. It must cover reinforcement schedules, near misses, losses disguised as wins, anticipation and sound, and the UK Gambling Commission's 2021 slot design rules.
+> Use tf-researcher on the Behavior lane: fill behavior.md on near misses and losses disguised as wins, starting from the three seed sources.
 
-The book lands in `.claude/skills/reward-psychology/` with its sources and a changelog.
-
-Numbers come from `lab-kit/` (Node 20+, no installs). Agents never edit `index.html`; they test ideas on copies in `lab-kit/reports/variants/`.
+Numbers about the real rules come from `lab-kit/` (Node 20+). Nobody edits `index.html` for research; ideas are tested on copies in `lab-kit/reports/variants/`.

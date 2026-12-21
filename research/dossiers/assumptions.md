@@ -1,6 +1,12 @@
-# Tempting Fortune research brief
+# Assumptions · Tempting Fortune
 
-Every research agent reads this first. The orchestrator keeps it current: when Aush decides something, it goes in **Decisions**, and when a study settles an idea, its row in **Ideas waiting for numbers** changes.
+Dossier 1 of 6. Every agent reads this first. Game rules, audience, platform, monetization status, glossary and open unknowns. The researcher keeps it current: when Aush decides something it goes in **Decisions**; when a study settles an idea its row in **Ideas waiting for numbers** changes. Mark each fact as *known* (from code or Aush) or *assumed*.
+
+## Audience, platform, monetization
+
+- **Monetization: free-to-play, play credit only** (known). No purchases, no cash-out, no transferable value. If that ever changes, flag it and ask Aush for the jurisdiction before any regulatory discussion.
+- **Platform:** single-file web prototype now, mobile app later (known).
+- **Audience and age range:** adults (assumed). The accessibility work targets older players; no youth targeting. *Open: Aush to confirm.*
 
 ## The game
 
@@ -93,6 +99,20 @@ node lab/fuzz.mjs --replay reports/fuzz-XXXX.json --case 1
 - Don't touch `Vibe\tempting-fortune\` (a stray copy) or anything outside this repo.
 - Write your notes to `research/notes/<YYYY-MM-DD>-<study>-<role>.md`. The orchestrator writes the merged report to `research/reports/`.
 - Separate what you measured from what you think. Mark a guess as a guess.
+
+## Glossary
+
+- **Pot**: grows by each spin's score; what a cash-out pays. **Lot**: the player's total from draw, spread and hanging Pentacles; must beat the Pot to cash out.
+- **Spread**: the player's 4 card slots (5 with Wide Open Spaces). **Gallows**: the hanging row above the reels. **Drive**: move a drawn card. **Last call**: settlement after spin 20. **Ragnarok**: Death's settlement.
+- **Net win**: prize above the stake. **Break-even**: prize equal to the stake. **Loss**: prize below the stake or nothing.
+- **Smash win**: 20× stake or more. **Return**: paid ÷ staked.
+
+## Open unknowns
+
+- Whether a cash-out prize includes the returned stake (to verify in code: is the stake the opening Pot?).
+- Audience age range (assumed adults).
+- Which bot, or mix, stands for the "typical" player.
+- No logged human play yet.
 
 ## Note format (every role)
 
