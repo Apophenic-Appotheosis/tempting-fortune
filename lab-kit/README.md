@@ -8,7 +8,7 @@ No installs. Needs only Node 20 or newer.
 
 | Folder | What's in it |
 | --- | --- |
-| `../index.html` | The game it tests: the published v0.5.4 file. |
+| `../index.html` | The game it tests. |
 | `lab/` | The tools below. |
 | `reports/` | What each run writes: Markdown tables, JSON and per-run CSV. |
 
@@ -17,6 +17,14 @@ No installs. Needs only Node 20 or newer.
 `lab/engine.mjs` loads the game's own `<script>` unchanged into Node, with a seeded random number generator and a fake page. The lab plays by running the same `onclick` code the page's buttons run. Rule changes in `game/index.html` therefore reach every tool automatically, with no second copy of the rules to keep in sync. The same seed always plays the same run.
 
 ## Tools
+
+### Rule checks (all roles)
+
+```powershell
+node lab/checks.mjs
+```
+
+Sets up one situation per rule in the real game code and confirms it holds: cash-out wording above and below the stake, the jackpot paying 343, the daily credit against clock changes, two tabs sharing one save, the 20-spin limit and the Moon token caps. Exit code 1 if any fail. Add `--game path` to run them against another build (v0.5.4 fails 7 of 8, as expected).
 
 ### Economy simulator (game economist, game theorist)
 
@@ -75,7 +83,7 @@ node lab/fuzz.mjs --replay reports/fuzz-XXXX.json --case 1
 
 ### Shortcuts
 
-`npm run sim`, `npm run sim:quick`, `npm run sim:targets`, `npm run fuzz`, `npm test` (a short bug hunt plus a small simulation).
+`npm run sim`, `npm run sim:quick`, `npm run sim:targets`, `npm run fuzz`, `npm run check`, `npm test` (rule checks, a short bug hunt and a small simulation).
 
 ## Ideas for next tools
 

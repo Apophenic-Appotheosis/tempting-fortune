@@ -8,7 +8,8 @@
     "sim:quick": "node lab/sim.mjs --runs 60 --players passive,greedy --stakes 20",
     "sim:targets": "node lab/sim.mjs --runs 300 --players greedy --stakes 20 --target 1,2,4,8",
     "fuzz": "node lab/fuzz.mjs --runs 400",
-    "test": "node lab/fuzz.mjs --runs 120 && node lab/sim.mjs --runs 30 --players passive,greedy --stakes 20"
+    "check": "node lab/checks.mjs",
+    "test": "node lab/checks.mjs && node lab/fuzz.mjs --runs 120 && node lab/sim.mjs --runs 30 --players passive,greedy --stakes 20"
   },
   "engines": { "node": ">=20" }
 }

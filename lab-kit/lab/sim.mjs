@@ -32,6 +32,8 @@ function summarize(recs) {
     winRate: recs.filter(r => r.prize > 0).length / n,
     cashOut: count('Cash out') / n, bust: count('Bust') / n, fold: count('Fold') / n,
     ragnarokWin: count('Ragnarok win') / n, ragnarokLoss: count('Ragnarok loss') / n,
+    lastCallWin: count('Last call win') / n, lastCallLoss: count('Last call loss') / n,
+    belowStake: recs.filter(r => r.prize > 0 && r.prize < r.stake).length / n,
     timeout: count('Timeout') / n, errors: count('Error') / n,
     jackpot: recs.filter(r => r.jackpot).length / n, deathSeen: recs.filter(r => r.ragnarok).length / n,
     avgSpins: recs.reduce((t, r) => t + r.spins, 0) / n, avgMoves: recs.reduce((t, r) => t + r.moves, 0) / n,
@@ -60,9 +62,9 @@ for (const p of players) {
 }
 const secs = ((Date.now() - t0) / 1000).toFixed(1)
 
-const head = ['Player', 'Stake', 'Target', 'Runs', 'Return', '+ Moon', 'Win', 'Bust', 'Fold', 'Ragnarok W/L', 'Jackpot', 'Spins', 'Moves', 'Prize p50/p90/max', 'Errors']
+const head = ['Player', 'Stake', 'Target', 'Runs', 'Return', '+ Moon', 'Win', 'Bust', 'Fold', 'Ragnarok W/L', 'Last call W/L', 'Below stake', 'Jackpot', 'Spins', 'Moves', 'Prize p50/p90/max', 'Errors']
 const rows = results.map(s => [s.player, s.stake, '×' + s.target, s.runs, pct(s.rtp, 1), pct(s.rtpWithTokens, 1), pct(s.winRate, 1), pct(s.bust, 1), pct(s.fold, 1),
-  pct(s.ragnarokWin, 1) + ' / ' + pct(s.ragnarokLoss, 1), pct(s.jackpot, 1), s.avgSpins.toFixed(1), s.avgMoves.toFixed(1),
+  pct(s.ragnarokWin, 1) + ' / ' + pct(s.ragnarokLoss, 1), pct(s.lastCallWin, 1) + ' / ' + pct(s.lastCallLoss, 1), pct(s.belowStake, 1), pct(s.jackpot, 1), s.avgSpins.toFixed(1), s.avgMoves.toFixed(1),
   `${s.prizeMedian} / ${s.prizeP90} / ${s.prizeMax}`, pct(s.errors + s.timeout, 1)])
 const md = [
   `# Tempting Fortune economy run`,
@@ -73,7 +75,7 @@ const md = [
   ...rows.map(r => '| ' + r.join(' | ') + ' |'),
   ``,
   `**Return** is credits paid out ÷ credits staked (the house keeps the rest). **+ Moon** counts Moon tokens at ${TOKEN} credits.`,
-  `**Fold** means the bot gave up after ${giveUpAt} spins without a win. **Target** ×1 cashes out at the first chance with the Pot at least the stake; higher targets press on for a bigger Pot.`,
+  `**Fold** means the bot gave up after ${giveUpAt} spins without a win. **Last call** is the end of the final spin (v0.6.0 caps a run at 20 spins). **Below stake** is how often a cash-out paid back less than the stake. **Target** ×1 cashes out at the first chance with the Pot at least the stake; higher targets press on for a bigger Pot.`,
   ``,
   ...players.map(p => `- **${p}**: ${PLAYERS[p].about}`),
 ].join('\n')

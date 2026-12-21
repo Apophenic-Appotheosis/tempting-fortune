@@ -1,11 +1,16 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Tempting Fortune</title><style>
 *{box-sizing:border-box}body{margin:0;color:#f5e7d2;background:radial-gradient(ellipse at 50% 30%,#362344,transparent 65%),#100e1b;font:15px Georgia,serif;min-height:100vh}main{max-width:760px;margin:auto;padding:14px;text-align:center}h1{font-size:clamp(23px,5vw,38px);letter-spacing:.19em;margin:10px;color:#f8d591;font-weight:400}small,summary,.label{font:11px system-ui;letter-spacing:.12em;text-transform:uppercase;color:#cfbca7}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.bar{display:flex;justify-content:space-around;gap:6px;align-items:center;flex-wrap:wrap;margin:9px 0}.frame{padding:10px;border:1px solid #96734d;border-radius:16px;background:#100c1c88;box-shadow:0 12px 30px #07041066}.stats{border-block:1px solid #776047;padding:8px;margin-bottom:12px}strong{font-size:24px;color:#f8d591;display:block;font-weight:400}button{font:inherit;cursor:pointer;color:#f5e5ca;border:1px solid #95775c;border-radius:7px;background:#322641;padding:9px 12px}button:hover:not(:disabled),button:focus-visible,.selected{outline:2px solid #efc785;outline-offset:1px}button:disabled{opacity:.46;cursor:default}.gold{background:linear-gradient(110deg,#edbc75,#ffe3ad);color:#2b1720;font-weight:bold;min-width:28%}.card{width:100%;padding:4px 1px;display:flex;align-items:center;justify-content:center;flex-direction:column;height:clamp(119px,22vw,166px);font-size:clamp(12px,2.4vw,17px);background:radial-gradient(ellipse at center,var(--bg),#16121f 85%);border-color:var(--ink);box-shadow:inset 0 0 0 3px #16121f,inset 0 0 0 4px #ffffff28;color:var(--ink);overflow-wrap:anywhere}.card svg{width:55%;height:58px;max-height:42%;margin:3px}.card i{font-size:12px;color:#ffdfb0}.card b{font-weight:400}.inv svg{transform:rotate(180deg)}.inv i{color:#ffa6ac}.back{background:repeating-linear-gradient(45deg,#211a39 0 6px,#372849 6px 7px);color:#f4d9a5}.empty{border:1px dashed #6d5872;color:#8d7595;background:#1d162780;box-shadow:none;border-radius:7px}.compact{height:75px;font-size:clamp(11px,2vw,14px)}.compact svg{display:none}.near{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#b1a3bc;font-size:12px;line-height:26px}.label{margin:9px 0}.msg{padding:10px;background:#382944;border-radius:8px;line-height:1.45;margin:8px 0}.deal{animation:roll .35s ease-out}@keyframes roll{from{transform:translateY(-14px) rotateX(75deg);opacity:.25}}details{text-align:left;line-height:1.55;padding:12px}summary{cursor:pointer}p{margin:10px 0}.win{color:#9ee3cd}@media(max-width:440px){main{padding:6px}.frame{padding:5px}.grid{gap:4px}small,.label{font-size:10px}.card i{font-size:10px}button{padding:8px}.near{font-size:10px}}@media(prefers-reduced-motion:reduce){.deal{animation:none}}.tower{padding:14px;color:#ffd59e;border:1px solid #f08474;background:#552539;border-radius:10px;letter-spacing:2px;animation:flash .7s ease-out}@keyframes flash{from{background:#bc835c}}@media(prefers-reduced-motion:reduce){.tower{animation:none}}h1{letter-spacing:.06em;font-size:clamp(22px,5.8vw,38px);font-variant:small-caps}.bar button{max-width:100%}details .bar{display:grid;grid-template-columns:auto 1fr 1fr;align-items:center}details .bar button{height:100%;font-size:14px}.pacing{animation:pace .25s ease-in-out 4 alternate}@keyframes pace{to{transform:translateX(22px)}}@media(prefers-reduced-motion:reduce){.pacing{animation:none}}.rag{background:#bd223c;color:white;border:1px solid #ff98a0;font-weight:700;box-shadow:0 0 18px #ea34575e;min-width:32%}.rag:disabled{opacity:.75}.driveAll{display:block;margin:9px auto 0;min-width:60%;font-weight:bold;text-transform:uppercase;letter-spacing:.12em;color:#221229;background:linear-gradient(110deg,#bf884b,#ffe3a6,#d9a060)}.driveAll span{display:inline-block;font-size:24px;animation:rise .9s ease-in-out infinite alternate}@keyframes rise{from{opacity:.45;transform:translateY(4px)}to{opacity:1;transform:translateY(-4px)}}.jackpot{margin:10px auto;border:1px solid #f0c472;background:radial-gradient(ellipse at bottom,#67385a,#211729 75%);padding:12px;border-radius:14px;box-shadow:inset 0 0 24px #ffd38622}.jackpot strong{font-size:clamp(24px,5vw,34px);letter-spacing:.17em;color:#ffdf97;text-shadow:0 0 16px #e0ab6d66}.jackpot span{font-size:14px}@media(prefers-reduced-motion:reduce){.driveAll span{animation:none}}</style><main id="app"></main><script>const suits=['Swords','Staves','Cups','Pentacles','Major'],maj='Fool|Magician|High Priestess|Empress|Emperor|Hierophant|Lovers|Chariot|Strength|Hermit|Wheel of Fortune|Justice|Hanged Man|Death|Temperance|Devil|Tower|Star|Moon|Sun|Judgement|World'.split('|'),lanes=[0,1,2,3],rand=n=>Math.floor(Math.random()*n)
 function wash(a){for(let i=a.length-1;i;i--){let j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
-const ROUND=4;let g={tokens:0,wallet:30,best:0,day:'',runs:0},sel=null,note='',busy=false
-try{g=JSON.parse(localStorage.arcanaV5)||g}catch{}
-if(g.live)g.draw=g.draw.map((c,i)=>c?g.reels[i].find(x=>x.id===c.id)||null:null)
+const ROUND=4,ROUNDS=5,MAX_SPINS=ROUND*ROUNDS,MOON_RUN_CAP=6,TOKEN_HOLD_CAP=20;let g={tokens:0,wallet:30,best:0,day:'',runs:0,rev:0},sel=null,note='',busy=false
+function relink(s){if(s.live)s.draw=s.draw.map((c,i)=>c?s.reels[i].find(x=>x.id===c.id)||null:null);return s}
+try{g=relink(JSON.parse(localStorage.arcanaV5)||g)}catch{}
+// Daily credit: 10 once per new day. The day only moves forward, so winding the clock back and forth pays nothing extra.
 let today=Math.floor(Date.now()/86400000)
-if(g.day!==today){g.wallet+=g.day===''?10:10*Math.max(0,today-g.day);g.day=today}
+if(g.day===''||today>g.day){g.wallet+=10;g.day=today}
+// Another tab saved a newer game: take it instead of overwriting it.
+function newerSave(){try{let s=JSON.parse(localStorage.arcanaV5||'null');return s&&(s.rev||0)>(g.rev||0)?s:null}catch{return null}}
+function adopt(s){g=relink(s);sel=null;note='Updated from another tab'}
+if(typeof addEventListener==='function'){addEventListener('storage',e=>{if(e.key==='arcanaV5'){let s=newerSave();if(s){adopt(s);render()}}});addEventListener('focus',()=>{let s=newerSave();if(s){adopt(s);render()}})}
 const blank=()=>lanes.map(()=>null),active=c=>c&&!c.hidden,all=()=>[...g.draw,...g.hand,...g.pair,...g.hang,...g.sky].filter(active)
 function sunCard(c){return c?.s===4&&c.r===19}
 function middle(i){return i===1||i===2}
@@ -32,7 +37,7 @@ if(g.draw[i]===a){g.draw[i]=b||null;g.draw[j]=a}
 a.home=j}}
 function start(n){
 if(g.live||g.wallet<n)return
-Object.assign(g,{next:[],prompt:null,away:[],pair:[null],worldTokens:0,exchanged:false,hocus:false,hudu:false,swapped:-1,turned:-1,paidAt:-1,lastPaid:0,earned:0,law:false,empress:false,tenant:null,rent:0,bottom:"",copy:false,ticket:-1,sky:[null],w:{bad:0,last:0,extra:[],taps:0},ready:false,endAt:0,omen:null,returnAt:0,waiting:null,open:[0,0,0,0],plan:null,loss:0,practice:false,choice:false,events:[],aura:0,wallet:g.wallet-n,live:true,pot:n,runs:g.runs+1,spin:0,draw:blank(),hand:blank(),hang:blank(),reels:lanes.map(()=>[]),dead:[],delta:0,pulled:false})
+Object.assign(g,{next:[],prompt:null,away:[],pair:[null],worldTokens:0,exchanged:false,hocus:false,hudu:false,swapped:-1,turned:-1,paidAt:-1,lastPaid:0,earned:0,law:false,empress:false,tenant:null,rent:0,bottom:"",copy:false,ticket:-1,sky:[null],w:{bad:0,last:0,extra:[],taps:0},ready:false,endAt:0,omen:null,returnAt:0,waiting:null,open:[0,0,0,0],plan:null,loss:0,practice:false,choice:false,events:[],aura:0,wallet:g.wallet-n,live:true,stake:n,pot:n,runs:g.runs+1,spin:0,draw:blank(),hand:blank(),hang:blank(),reels:lanes.map(()=>[]),dead:[],delta:0,pulled:false})
 let id=0
 function add(s,r,i){let base=s===4||r>10?10:r;if(s===4&&r>=6&&r<=12)base=[1,1,25,1,0,0,1][r-6];if(s===4&&r===13)base=80;if(s===4&&r>=14)base=[10,6,1,5,10,7,1,10][r-14];g.reels[i].push({id:id++,s,r,base,v:base,inv:rand(3)==0,hidden:rand(10)==0,home:i})}
 for(let s of lanes){wash(Array.from({length:10},(_,i)=>i+1)).forEach((r,i)=>add(s,r,(i+s)%4));wash([11,12,13,14]).forEach((r,i)=>add(s,r,i))}
@@ -74,7 +79,7 @@ capPot();memorize();judgement();verifyDeath()
 note='Jackpot · Cash out or keep spinning.'
 log('Jackpot · All four cards on the Gallows');render()}
 function jackpotPanel(){
-if(jackpot())return '<div class="jackpot" role="status"><small>✧ Star · Moon · Sun · World ✧</small><strong>JACKPOT</strong><span>Sun 7 × 7 × 7 · Lot '+jackpotScore()+' · Pot capped at '+jackpotScore()+'</span></div>'
+if(jackpot())return '<div class="jackpot" role="status"><small>✧ Star · Moon · Sun · World ✧</small><strong>JACKPOT</strong><span>Sun 7 × 7 × 7 · Lot '+jackpotScore()+' · Cash out pays '+jackpotScore()+'</span></div>'
 return ''}
 function drivePanel(){
 if(!constellation(g.draw))return ''
@@ -104,7 +109,7 @@ function judgement(){if(!revived())return
 let pile=g.dead.splice(0)
 for(let c of pile){if(ma(c,15))g.dead.push(c);else recycle(c)}}
 function moveBide(c){if(!ma(c,14))return;c.moved=g.spin;if(!c.inv){c.free=true;c.reset=g.spin+1}}
-function coins(n){if(g.paidAt!==g.spin)g.lastPaid=0;g.paidAt=g.spin;g.lastPaid+=n;if(!g.practice)g.tokens+=n;g.earned+=n;log('Moon paid '+n+' tokens')}
+function coins(n){if(!g.practice)n=Math.max(0,Math.min(n,MOON_RUN_CAP-g.earned,TOKEN_HOLD_CAP-g.tokens));if(!n){log('Moon token limit reached');return}if(g.paidAt!==g.spin)g.lastPaid=0;g.paidAt=g.spin;g.lastPaid+=n;if(!g.practice)g.tokens+=n;g.earned+=n;log('Moon paid '+n+' token'+(n>1?'s':''))}
 function onHang(c,i){
 moveBide(c)
 if(ma(c,18)){c.phase=0;c.bank=0;if(!c.inv)coins(1)}
@@ -343,7 +348,11 @@ let n=ma(c,0)?10:c.s===3?0:sign(c)*(c.s===1?1+count(1):c.s===2?count(2)-1+value(
 return t+limit(n,c)+(g.aura||0)},0)}
 const basicLot=()=>score(g.draw)+score(g.hand)+score(g.pair)+pent(g.hang)-g.loss+g.hang.filter(c=>active(c)&&c.echo===g.spin).reduce((t,c)=>t+sign(c)*value(c),0),locked=c=>active(c)&&c.s===3&&c.inv
 function finish(reason){if(g.practice){g.live=false;g.practice=false;sel=null;note='Practice ended · '+reason;return}
-let prize=reason==='Cash out'?g.pot:0;g.wallet+=prize;g.best=Math.max(g.best,prize);g.live=false;sel=null;note=reason+' · '+prize+' credits won'+(g.earned?' · '+g.earned+' Moon tokens kept':'')
+let stake=g.stake||g.pot,prize=reason==='Cash out'?(jackpot()?jackpotScore():g.pot):0;g.wallet+=prize;g.live=false;sel=null
+if(prize>stake){g.best=Math.max(g.best,prize);note=reason+' · '+prize+' credits won · +'+(prize-stake)+' over your '+stake+' stake'}
+else if(prize>0)note=reason+' · '+prize+' credits back · '+(prize<stake?'lost '+(stake-prize)+' of':'broke even on')+' your '+stake+' stake'
+else note=reason+' · 0 credits · lost your '+stake+' stake'
+if(g.earned)note+=' · '+g.earned+' Moon token'+(g.earned>1?'s':'')+' kept'
 if(g.wallet<10){g.wallet+=10;note+=' · Bankruptcy token +10'}}
 function settle(){let n=spinScore();g.pot+=n-g.delta;capPot();g.delta=n;if(g.pot<=0){g.pot=0;finish('Bust')}else verifyDeath()}
 function drop(i){let c=g.hang[i];g.hang[i]=null;dropped();if(c.copy)return;if(ma(c,21)){insert(c,3);return}if(ma(c,20))judgement();if(ma(c,12)){queueHM(c);return}i=sunLane(c,i);c.home=i;delete c.left;g.reels[i].splice(rand(g.reels[i].length+1),0,c)}
@@ -532,16 +541,19 @@ if(j>=0&&g.waiting&&(g.ready||post&&g.spin>=g.returnAt)){
 let c=g.waiting;g.waiting=null;hang(c,j)}
 else if(j>=0&&k>=0)hang(remove('hand',k),j)
 bond()}
-function jammed(){return !!(g.live&&g.endAt&&g.spin>=g.endAt)}
+function deathJam(){return !!(g.live&&g.endAt&&g.spin>=g.endAt)}
+function lastCall(){return !!(g.live&&!g.practice&&g.spin>=MAX_SPINS)}
+function jammed(){return deathJam()||lastCall()}
 function cash(){
 if(!g.live||g.choice)return
 if(jammed())verdict()
 else if(checkWin())finish('Cash out')
 render()}
 function controls(){
-let jam=jammed(),win=checkWin(),moon=suspended(18)
-let row='<div class="bar">'+(jam?'':btn('Fold',"note='Fold and forfeit the pot?';sel=null;render()"))+btn(jam?'Lever jammed':'✦ Spin','go()',!jam&&!g.choice,'gold')+btn(jam?'Ragnarok':'Cash out '+g.pot,'cash()',!g.choice&&(jam||win),jam?'rag':'gold')+'</div>'
-if(jam)row+='<div class="msg" role="status">Final management · '+(win?'Ragnarok pays '+g.pot+' credits.':'Ragnarok ends the run with no prize.')+' You can still manage your cards.</div>'
+let jam=jammed(),dj=deathJam(),win=checkWin(),moon=suspended(18),pay=jackpot()?jackpotScore():g.pot,stake=g.stake||pay,ahead=pay>stake
+let cashLabel=dj?'Ragnarok':jam?'Last call':ahead?'Cash out '+pay:'Take back '+pay+' of '+stake
+let row='<div class="bar">'+(jam?'':btn('Fold',"note='Fold and forfeit the pot?';sel=null;render()"))+btn(jam?'Lever jammed':'✦ Spin','go()',!jam&&!g.choice,'gold')+btn(cashLabel,'cash()',!g.choice&&(jam||win),dj?'rag':ahead&&(jam?win:true)?'gold':'')+'</div>'
+if(jam)row+='<div class="msg" role="status">'+(dj?'Final management · ':'Spin '+MAX_SPINS+' of '+MAX_SPINS+' · Final management · ')+(win?(dj?'Ragnarok':'Last call')+' pays '+pay+' credits'+(ahead?'.':', below your '+stake+' stake.'):(dj?'Ragnarok':'Last call')+' ends the run with no prize.')+' You can still manage your cards.</div>'
 else if(note.startsWith('Fold and'))row+=btn('Confirm fold',"finish('Fold');render()")+btn('Keep playing',"note='';render()")
 else if(g.choice)row+='<div class="msg">Choose a Page or skip to continue.</div>'
 else if(jackpot()&&!win)row+='<div class="msg">Tie at 343 · Lower the Pot to cash out.</div>';else row+=win?'<span class="win">Cash out available</span>':(g.pot-lot()+1)+' more points to cash out'
@@ -549,8 +561,8 @@ if(moon?.phase===3)row+='<div class="msg">Moon paid in full'+(g.paidAt===g.spin&
 if(g.paidAt===g.spin&&g.lastPaid&&moon?.phase!==3)row+='<p class="win">Moon paid '+g.lastPaid+' tokens before management.</p>'
 return row}
 function verdict(){
-if(!g.live||!g.endAt||g.spin<g.endAt)return
-let l=lot(),p=g.pot,win=checkWin();finish(win?'Cash out':'Game over');note='Ragnarok · Lot '+l+' / Pot '+p+' · '+note}
+if(!jammed())return
+let l=lot(),p=g.pot,win=checkWin(),tag=deathJam()?'Ragnarok':'Last call';finish(win?'Cash out':'Game over');note=tag+' · Lot '+l+' / Pot '+p+' · '+note}
 function warning(){
 let c=g.hang.find(x=>ma(x,12)),s=''
 if(g.endAt){let n=Math.max(0,g.endAt-g.spin);s+='<div class="msg" style="border:1px solid #ec897a;background:#4a1c32"><small>XIII · '+g.bossName+' · RAGNAROK</small><strong>'+n+' spin'+(n===1?'':'s')+' left</strong>Reduce Death to zero to stop the clock. When the lever jams, finish management and press Ragnarok.</div>'}
@@ -702,12 +714,12 @@ for(let x of g.reels.flat().filter(x=>!g.draw.includes(x)&&x.s<4).slice(0,8)){de
 g.events=[];g.tip=inv?'Full spread · Ignoble Death targets the Ace. Challenge before the third spin.':'Eight dead · Your Six alone cannot stop Death. Try combining sacrifices.'}
 automatic(r===0?0:r===1||r===21?3:1);memorize();if(r===12)move(get(0,5),1);bond();checkMage();settle();note='Practice · '+maj[r]+' · '+(inv?'Inverted':'Upright');render()}
 function render(){normalizePair();capPot();
-let saved=true;try{localStorage.arcanaV5=JSON.stringify(g)}catch{saved=false}
-let top=(g.practice?btn('Exit practice',"finish('Exit');render()"):'')+'<small>v0.5.4 · Wallet '+g.wallet+' ◈ · Tokens '+(g.practice?g.earned:g.tokens)+' · Best '+g.best+' &nbsp; · &nbsp; Run '+g.runs+'</small><h1>☽ Tempting Fortune ☾</h1>',body
-if(!g.live)body=(g.tokens?btn('Redeem token · +10','g.tokens--;g.wallet+=10;render()'):'')+'<div class="frame">'+(note?'<p>'+note+'</p>':'')+'<div class="label">0 · The Fool &nbsp; ✦ &nbsp; XXI · The World</div><div class="grid" style="margin:22px 0">'+lanes.map(i=>'<div class="card" style="--ink:#f2cf93;--bg:#483156">'+roman[i]+icon(i)+suits[i]+'</div>').join('')+'</div><p>Choose your opening pot</p><div class="bar">'+[10,20,30].map(n=>btn(n+' credits','start('+n+');render()',g.wallet>=n,'gold')).join('')+'</div><small>1 token = 10 credits · Daily token automatic</small></div><div class="bar">'+btn("Practice · Drive All","jackpotTrial()")+btn("Jackpot · Final Moon phase","jackpotTrial(true)")+'</div><details><summary>Practice · Major Arcana 0–XXI</summary><p>Try a sample run. Wallet and records stay unchanged.</p>'+rules.map((_,r)=>'<div class="bar">'+maj[r]+btn('Upright','practice('+r+',false)')+btn('Inverted','practice('+r+',true)')+'</div>').join('')+'<div class="bar">XIII · Eight dead '+btn('Noble','practice(13,false,true)')+btn('Ignoble','practice(13,true,true)')+'</div>'+btn('Moon + Ragnarok · Final spin','moonTrial()')+'</details>'
+let saved=true;try{let s=newerSave();if(s)adopt(s);g.rev=(g.rev||0)+1;localStorage.arcanaV5=JSON.stringify(g)}catch{saved=false}
+let top=(g.practice?btn('Exit practice',"finish('Exit');render()"):'')+'<small>v0.6.0 · Wallet '+g.wallet+' ◈ · Tokens '+(g.practice?g.earned:g.tokens)+' · Best '+g.best+' &nbsp; · &nbsp; Run '+g.runs+'</small><h1>☽ Tempting Fortune ☾</h1>',body
+if(!g.live)body=(g.tokens?btn('Redeem token · +10','g.tokens--;g.wallet+=10;render()'):'')+'<div class="frame">'+(note?'<p>'+note+'</p>':'')+'<div class="label">0 · The Fool &nbsp; ✦ &nbsp; XXI · The World</div><div class="grid" style="margin:22px 0">'+lanes.map(i=>'<div class="card" style="--ink:#f2cf93;--bg:#483156">'+roman[i]+icon(i)+suits[i]+'</div>').join('')+'</div><p>Choose your opening pot</p><div class="bar">'+[10,20,30].map(n=>btn(n+' credits','start('+n+');render()',g.wallet>=n,'gold')).join('')+'</div><small>1 token = 10 credits · Daily 10 credits automatic · Moon pays up to '+MOON_RUN_CAP+' tokens a run · Runs last '+MAX_SPINS+' spins</small></div><div class="bar">'+btn("Practice · Drive All","jackpotTrial()")+btn("Jackpot · Final Moon phase","jackpotTrial(true)")+'</div><details><summary>Practice · Major Arcana 0–XXI</summary><p>Try a sample run. Wallet and records stay unchanged.</p>'+rules.map((_,r)=>'<div class="bar">'+maj[r]+btn('Upright','practice('+r+',false)')+btn('Inverted','practice('+r+',true)')+'</div>').join('')+'<div class="bar">XIII · Eight dead '+btn('Noble','practice(13,false,true)')+btn('Ignoble','practice(13,true,true)')+'</div>'+btn('Moon + Ragnarok · Final spin','moonTrial()')+'</details>'
 else{
 let l=lot(),win=checkWin()&&!g.choice
-body=(g.practice&&g.tip?'<div class="msg">'+g.tip+'</div>':'')+jackpotPanel()+signs()+warning()+wheelPanel()+(g.plan?'<p>Planned '+(g.plan.spread?'move to spread':g.plan.swap?'swap':'drive')+' → '+(g.plan.spread?'Spread':roman[g.plan.j])+'</p>':'')+'<div class="bar stats">'+[['Pot',g.pot],['Lot',l],['Spin',g.delta],['Spread',score(g.hand)+pent(g.hang)]].map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('')+'</div><small>Round '+Math.max(1,Math.ceil(g.spin/4))+' · Spin '+g.spin+' · '+(g.pulled?'Pull used':'One pull')+'</small><div class="frame"><div class="label">Gallows</div><div class="grid">'+lanes.map(i=>'<div><small>'+roman[i]+' · '+g.reels[i].length+'</small>'+card('hang',i)+'</div>').join('')+'</div>'+drivePanel()+'<div class="grid draw">'+lanes.map(i=>'<div>'+near(i,-1)+card('draw',i)+near(i,1)+'</div>').join('')+'</div><div class="label">Your spread · '+g.hand.length+' slots</div><div class="grid">'+g.hand.map((x,i)=>'<div>'+card('hand',i)+(x?.r===7&&x.s===4&&g.pair[0]?card('pair',0):'')+'</div>').join('')+'</div></div><div class="msg" aria-live="polite">'+(g.choice?choices():actions())+'</div>'+controls()
+body=(g.practice&&g.tip?'<div class="msg">'+g.tip+'</div>':'')+jackpotPanel()+signs()+warning()+wheelPanel()+(g.plan?'<p>Planned '+(g.plan.spread?'move to spread':g.plan.swap?'swap':'drive')+' → '+(g.plan.spread?'Spread':roman[g.plan.j])+'</p>':'')+'<div class="bar stats">'+[['Pot',g.pot],['Lot',l],['Spin',g.delta],['Spread',score(g.hand)+pent(g.hang)]].map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('')+'</div><small>Round '+Math.min(ROUNDS,Math.max(1,Math.ceil(g.spin/ROUND)))+' of '+ROUNDS+' · Spin '+g.spin+(g.practice?'':' of '+MAX_SPINS)+' · Moon tokens '+(g.earned||0)+'/'+MOON_RUN_CAP+' · '+(g.pulled?'Pull used':'One pull')+'</small><div class="frame"><div class="label">Gallows</div><div class="grid">'+lanes.map(i=>'<div><small>'+roman[i]+' · '+g.reels[i].length+'</small>'+card('hang',i)+'</div>').join('')+'</div>'+drivePanel()+'<div class="grid draw">'+lanes.map(i=>'<div>'+near(i,-1)+card('draw',i)+near(i,1)+'</div>').join('')+'</div><div class="label">Your spread · '+g.hand.length+' slots</div><div class="grid">'+g.hand.map((x,i)=>'<div>'+card('hand',i)+(x?.r===7&&x.s===4&&g.pair[0]?card('pair',0):'')+'</div>').join('')+'</div></div><div class="msg" aria-live="polite">'+(g.choice?choices():actions())+'</div>'+controls()
 }
 app.innerHTML=top+body+(!g.live?worldTable():'')+(g.live?worldUI():'')+(g.live?'<p><small>Dead '+g.dead.length+' · '+g.events.join(' · ')+'</small></p>':'')+(!saved?'<p>Session only · storage unavailable</p>':'')+guide}
 const rules=['Drives to I. Take for 10 or wait for a Page. Inverted calls immediately.','Turn a card within reach. Adjacent hanging Staves add 5 each, eligible Pentacles add 1. Inverted flips and randomizes alignment.','Each death adds 1. Sets a floor on score magnitudes, or a ceiling when inverted.','All suits. Shares Queen bonuses. Hang to add or subtract their total per card next spin.','Highest other value +10. Hang to strike next spin or boost next round when inverted.','Fixed at 10. Move freely from hanging to spread. Inverted returns next round or dies if full.'];rules.push('Keep both neighbors for +1 each per round, or +2 to inverted Lovers. Drive over them to transfer the bonus.','Spend down to 1 for a drive. Hang for seven rounds to swap the draw beneath it. Inverted moves resolve after the next spin.','Hit stronger draws. Hanging trades damage immediately. Inverted hits sacrifice Strength.','Empty positions grant 8. Upright blocks incoming drives. Inverted seeks a lane open two spins.','Draw to spin Wheel or Woe next spin. Hold to spin each round. Woe kills the Wheel.','Flush all hangs on draw. Hanging deducts its value once from the pot.','Lock a reel for up to seven rounds. Highest or lowest frees it. Drains Pot upright or Lot inverted.');rules.push('Noble Death takes a hang for six spins. Ignoble Death enters the spread for three. Challenge with a card to damage both. Zero cancels Ragnarok.')
