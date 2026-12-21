@@ -47,6 +47,8 @@ function summarize(recs) {
     prizeP99: q(prizes, 0.99),
     top1Share: prize ? [...prizes].sort((a, b) => b - a).slice(0, Math.max(1, Math.ceil(n / 100))).reduce((t, x) => t + x, 0) / prize : 0,
     bigWin: recs.filter(r => r.prize >= 5 * r.stake).length / n,
+    smash: recs.filter(r => r.prize >= 20 * r.stake).length / n,
+    avgWinX: (() => { const w = recs.filter(r => r.prize > r.stake); return w.length ? w.reduce((t, r) => t + r.prize / r.stake, 0) / w.length : 0 })(),
     devilEmperor: recs.filter(r => r.devilEmperor).length / n,
     devilEmperorRtp: (() => { const d = recs.filter(r => r.devilEmperor); const st = d.reduce((t, r) => t + r.stake, 0); return st ? d.reduce((t, r) => t + r.prize, 0) / st : 0 })(),
   }
@@ -77,8 +79,8 @@ const head = ['Player', 'Stake', 'Target', 'Runs', 'Return', '+ Moon', 'Win', 'B
 const rows = results.map(s => [s.player, s.stake, '×' + s.target, s.runs, pct(s.rtp, 1), pct(s.rtpWithTokens, 1), pct(s.winRate, 1), pct(s.bust, 1), pct(s.fold, 1),
   pct(s.ragnarokWin, 1) + ' / ' + pct(s.ragnarokLoss, 1), pct(s.lastCallWin, 1) + ' / ' + pct(s.lastCallLoss, 1), pct(s.belowStake, 1), pct(s.jackpot, 1), s.avgSpins.toFixed(1), s.avgMoves.toFixed(1),
   `${s.prizeMedian} / ${s.prizeP90} / ${s.prizeMax}`, pct(s.errors + s.timeout, 1)])
-const head2 = ['Player', 'Stake', 'Target', 'Net win', 'Loss or even', '≥5× stake', 'Prize p99', 'Top 1% share', 'Tokens avg/p90/max', 'Devil+Emperor seen', 'D+E return']
-const rows2 = results.map(s => [s.player, s.stake, '×' + s.target, pct(s.netWin, 1), pct(s.lossOrEven, 1), pct(s.bigWin, 1), s.prizeP99, pct(s.top1Share, 1),
+const head2 = ['Player', 'Stake', 'Target', 'Net win', 'Avg win', 'Loss or even', '≥5× stake', '≥20× stake', 'Prize p99', 'Top 1% share', 'Tokens avg/p90/max', 'Devil+Emperor seen', 'D+E return']
+const rows2 = results.map(s => [s.player, s.stake, '×' + s.target, pct(s.netWin, 1), s.avgWinX ? s.avgWinX.toFixed(1) + '× stake' : '-', pct(s.lossOrEven, 1), pct(s.bigWin, 1), pct(s.smash, 1), s.prizeP99, pct(s.top1Share, 1),
   `${s.tokensPerRun.toFixed(1)} / ${s.tokenP90} / ${s.tokenMax}`, pct(s.devilEmperor, 1), s.devilEmperor ? pct(s.devilEmperorRtp, 1) : '-'])
 const md = [
   `# Tempting Fortune economy run`,
@@ -88,7 +90,9 @@ const md = [
   '| ' + head.join(' | ') + ' |', '| ' + head.map(() => '---').join(' | ') + ' |',
   ...rows.map(r => '| ' + r.join(' | ') + ' |'),
   ``,
-  `## Payout shape (targets: win rate 20–30%, most runs a loss or break-even, rare big wins)`,
+  `## Payout shape`,
+  ``,
+  `Targets (Aush, 2026-12-21): win about 1 run in 3, a typical win pays about 2.5× the stake (25 on a 10 stake), a slow drain overall, and a smash win of 20–30× (200–300) once in a while.`,
   ``,
   '| ' + head2.join(' | ') + ' |', '| ' + head2.map(() => '---').join(' | ') + ' |',
   ...rows2.map(r => '| ' + r.join(' | ') + ' |'),
@@ -96,7 +100,7 @@ const md = [
   tune ? `Tuning overrides: \`${JSON.stringify(tune)}\`` : `Default tuning.`,
   ``,
   `**Return** is credits paid out ÷ credits staked (the house keeps the rest). **+ Moon** counts Moon tokens at ${TOKEN} credits.`,
-  `**Fold** means the bot gave up after ${giveUpAt} spins without a win. **Last call** is the end of the final spin (v0.6.0 caps a run at 20 spins). **Below stake** is how often a cash-out paid back less than the stake. **Net win** means the prize beat the stake. **Top 1% share** is the part of all prize money paid by the luckiest 1% of runs. **Devil+Emperor seen** counts runs where both cards were in play at once; **D+E return** is the return of those runs. **Target** ×1 cashes out at the first chance with the Pot at least the stake; higher targets press on for a bigger Pot.`,
+  `**Fold** means the bot gave up after ${giveUpAt} spins without a win. **Last call** is the end of the final spin (v0.6.0 caps a run at 20 spins). **Below stake** is how often a cash-out paid back less than the stake. **Net win** means the prize beat the stake; **Avg win** is the average prize of those runs as a multiple of the stake. **≥20× stake** counts smash wins. **Top 1% share** is the part of all prize money paid by the luckiest 1% of runs. **Devil+Emperor seen** counts runs where both cards were in play at once; **D+E return** is the return of those runs. **Target** ×1 cashes out at the first chance with the Pot at least the stake; higher targets press on for a bigger Pot.`,
   ``,
   ...players.map(p => `- **${p}**: ${PLAYERS[p].about}`),
 ].join('\n')
