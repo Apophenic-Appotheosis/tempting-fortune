@@ -60,6 +60,14 @@ Options:
 | `--game path` | Test a different HTML build. |
 | `--tune '{"moonRunCap":6}'` | Override the game's `TUNE` settings for this run, to try payout changes without editing the game. |
 
+### Stake idea study (game economist)
+
+```powershell
+node lab/stakes.mjs --runs 300 --players random,greedy
+```
+
+Tries proposed stake perks without changing the game: a starting minor or major card, a 5th spread slot, a shop combo, and a champion stake of 100 with the Lot multiplied (a lab-only patch). Each perk is game code run right after the stake is placed. Reports return, win rate, average win size, smash wins and the top prizes per bot and stake.
+
 ### Bug hunter (playtester, QA)
 
 ```powershell
