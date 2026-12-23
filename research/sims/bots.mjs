@@ -10,11 +10,17 @@ const SPIN = 'go()', CASH = 'cash()'
 const KEPT = '(g.live ? lot() - (jackpot() || suspended(19) ? 0 : score(g.draw)) : 0)'
 const MOON = '(()=>{let m=g.live&&suspended(18);return m&&!m.copy?{phase:m.phase||0,inv:!!m.inv}:null})()'
 
+// Moves whose result a person can't see before pressing: turning a face-down card, scratching a ticket.
+// Fair bots never plan with them. All other trial moves run on a scrambled random stream, so a bot
+// can't read the next random number. (The lab's greedy bot does both: it tries a move, sees the real
+// result, and undoes it. "greedyfair" below is the same bot without that.)
+const UNKNOWN = /'Reveal'|^scratch\(/
+
 // Looks one move ahead like greedy, with a different idea of "better".
 //   build: weigh the cards that stay on the board, not only this spin's Lot.
 //   moon:  value Moon tokens and keep a hanging Moon until it has paid.
 //   ride:  after Lot beats Pot, keep spinning while the kept cards beat the Pot by this many points.
-function lookahead({ name, about, build = false, moon = false, farm = false, ride = null, maxMoves = 8 }) {
+function lookahead({ name, about, build = false, moon = false, farm = false, ride = null, maxMoves = 8, peek = false }) {
   const measure = (e, s) => {
     if (!s.live) return (prizeOf(s.note) > 0 ? 1e6 : -1e6)
     let v = build ? e.exec(KEPT) - s.pot + 0.01 * (s.lot - s.pot) : s.lot - s.pot
@@ -36,6 +42,7 @@ function lookahead({ name, about, build = false, moon = false, farm = false, rid
       }
       if (!st.choice && st.win && !st.jammed && !wantsMore()) return CASH
       const moves = e.legalActions().filter(m => m !== CASH && m !== SPIN)
+        .filter(m => peek || !UNKNOWN.test(m))
       const snap = e.snapshot()
       // On the last spin (or when a win is one move away) only this spin's Lot matters.
       const final = st.jammed
@@ -43,6 +50,7 @@ function lookahead({ name, about, build = false, moon = false, farm = false, rid
       if (mem.used < maxMoves) for (const m of moves) {
         let score
         try {
+          if (!peek) e.rng.state = (snap.rng ^ (0x9e3779b9 + r.int(1e9))) >>> 0
           e.exec(m)
           const s = e.status()
           score = final ? (s.live ? s.lot - s.pot : prizeOf(s.note) > 0 ? 1e6 : -1e6) : measure(e, s)
@@ -78,5 +86,7 @@ export const simple = {
     return pulls.length ? pulls[0].m : SPIN
   },
 }
-export const RESEARCH_BOTS = { builder, rider, moonseeker, moonfarmer, simple }
+export const greedyfair = lookahead({ name: 'greedyfair', maxMoves: 6, about: 'The lab greedy idea (best Lot - Pot this spin) without seeing hidden cards or future randomness.' })
+export const builderpeek = lookahead({ name: 'builderpeek', build: true, peek: true, about: 'Builder that sees hidden cards and random results before moving. Only for measuring how much peeking is worth.' })
+export const RESEARCH_BOTS = { greedyfair, builderpeek, builder, rider, moonseeker, moonfarmer, simple }
 export const makeRider = ride => lookahead({ name: 'rider' + ride, build: true, ride, about: 'Rides while kept cards beat the Pot by more than ' + ride })

@@ -6,19 +6,20 @@ The Tempting Fortune research group, built in two phases.
 
 **Phase 2 (later):** an orchestrator routes work to specialist subagents seeded from the dossiers. Start with three merged lanes and split to five only if needed:
 
-| Phase 2 subagent | Lanes | Seeded from |
+| Agent | Lanes | Dossiers |
 | --- | --- | --- |
-| Statistician | Math + Game Economy | `math.md`, `game-economy.md`, `research/sims/` toolkit |
-| Skinner box | Behavior + Playtesting | `behavior.md`, `playtesting.md` |
-| Visual designer (Aush's plugin) | Design | `design.md` |
+| `tf-statistician` | Math + Game Economy | `math.md`, `game-economy.md` |
+| `tf-skinner` | Behavior + Playtesting | `behavior.md`, `playtesting.md` |
+| `tf-designer` | Design | `design.md` |
+| `tf-theorist` | Strategy and exploits | Exploit log in the `exploit-hunting` skill |
 
-Also on the roster: a game theorist with an exploit-finding skill book, and one role still to name.
+All four are built (2026-12-23). One role is still to name. The orchestrator doesn't exist yet: `tf-researcher` will be changed into it.
 
 ## Folders
 
 - `tools.md`: the tool register (agent, tool, access, install, how to run, tested). The orchestrator reads it at every start.
 - `dossiers/`: `assumptions.md` (read first), `math.md`, `game-economy.md`, `design.md`, `behavior.md`, `playtesting.md`, `sources.md`.
-- `sims/`: Python analysis and Monte Carlo scripts.
+- `sims/`: batch runner, research bots, statistics, run tracer, palette check.
 - `notes/`, `reports/`: working notes and merged reports.
 
 ## Using the researcher

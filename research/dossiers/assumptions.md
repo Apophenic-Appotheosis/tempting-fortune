@@ -44,7 +44,7 @@ Every recommendation says how it sits against this line.
 - The player wins about **1 run in 3**, and a typical win pays about **2.5× the stake** (25 on a 10 stake, 75 on a 30 stake).
 - A **slow drain** overall: most runs lose or break even.
 - Now and then a **smash win of 200 to 300** (20–30× a 10 stake). Playtests saw 200–500 from 1–3 token stakes, and big returns are good.
-- 1/3 × 2.5 puts typical return near **80–85%**. Which bot stands in for the "typical" player is an open question the economist should answer, not assume.
+- 1/3 × 2.5 puts typical return near **80–85%**. Which bot stands in for the "typical" player is open. For `simple`, stake 15 lands on these targets (81%, 30% wins, 2.6×).
 - **Combo multipliers stay** (for example the Star's bonus from stacked Pentacles, up to about 195) but must be very rare and exceptionally rewarding.
 - **Devil + Emperor** (the Devil's scaling bonus boosting the Emperor) is the strongest strategy the bots find. Keep it; measure it; flag if it starts to dominate.
 
@@ -83,14 +83,14 @@ node lab/fuzz.mjs --replay reports/fuzz-XXXX.json --case 1
 ```
 
 - `engine.mjs` runs the game's own script in Node with a seeded RNG and presses the real `onclick` code, so the lab always tests the real rules. Same seed, same run.
-- Bots: `passive` only spins; `random` is a first-timer; `greedy` is a skilled player looking one move ahead. Greedy minus passive is how much skill matters.
+- Lab bots: `passive` only spins; `random` presses anything; `greedy` improves this spin only, and sees hidden cards while planning. **Don't use `greedy` as the skilled player.** Use the fair research bots in `research/sims/bots.mjs`: `simple` (a rule a person could follow) and `builder` (skilled).
 - `--tune` overrides `TUNE` for one run (JSON with no `--` inside). `--game path` runs another build. `--seed N` moves the seed window.
 - Output: a Markdown table on stdout and `reports/sim-<stamp>.md/.json/-runs.csv` (gitignored).
 - 300 runs per row is the minimum for a number you report; 40 runs is only a smoke test. Report the seed range and run count with every number.
 
 **Testing an idea the game does not have yet:** copy `index.html` to `lab-kit/reports/variants/<idea>.html` (gitignored), change the copy, and run the lab with `--game reports/variants/<idea>.html`. Never edit the real `index.html` for research. Put the diff of the variant in your notes so the change can be reproduced.
 
-**Reference numbers** (they go stale; regenerate before comparing): v0.6.0 with Moon caps, 300 runs: return passive 22/5/4%, random 40/16/12%, greedy 102/71/52% at stakes 10/20/30; 40–66% of runs end in a Last call loss.
+**Reference numbers** (v0.6.0, 600 fair runs a row, seeds 10001–10600; regenerate before comparing): return at stakes 10/20/30 is `simple` 133/70/44% and `builder` 263/176/133%. Intervals and commands: `math.md`.
 
 ## Ground rules for agents
 
@@ -104,14 +104,14 @@ node lab/fuzz.mjs --replay reports/fuzz-XXXX.json --case 1
 
 - **Pot**: grows by each spin's score; what a cash-out pays. **Lot**: the player's total from draw, spread and hanging Pentacles; must beat the Pot to cash out.
 - **Spread**: the player's 4 card slots (5 with Wide Open Spaces). **Gallows**: the hanging row above the reels. **Drive**: move a drawn card. **Last call**: settlement after spin 20. **Ragnarok**: Death's settlement.
+- A prize **includes the stake** (the stake opens the Pot; checked in code 2026-12-23).
 - **Net win**: prize above the stake. **Break-even**: prize equal to the stake. **Loss**: prize below the stake or nothing.
 - **Smash win**: 20× stake or more. **Return**: paid ÷ staked.
 
 ## Open unknowns
 
-- Whether a cash-out prize includes the returned stake (to verify in code: is the stake the opening Pot?).
 - Audience age range (assumed adults).
-- Which bot, or mix, stands for the "typical" player.
+- Which bot, or mix, stands for the "typical" player. Playtest T1 in `playtesting.md` is designed to answer it.
 - No logged human play yet.
 
 ## Note format (every role)

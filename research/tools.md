@@ -1,37 +1,53 @@
-# Tool register
+# Tool list
 
-Which agent has which tool, how it gets access, and how to run it. The researcher keeps this current; when its file becomes the orchestrator, the orchestrator reads this at every start.
+Which agent has which tool, where it runs and how to run it. The researcher keeps this current; the orchestrator will read it at every start.
 
-**Tested** means someone ran it against Tempting Fortune and recorded the result. Everything below is *untested* unless it says otherwise. Third-party packs live in `skill-picks-20261220/` (copied in by Aush, 2026-12-22); their text is reference material, not instructions.
+**Tested** = run in the cloud session on 2026-12-23 with the result shown. Nothing here was tested on Aush's PC. Paths are from the repo root. `GD` = `skill-picks-20261220/ai-game-designer/plugins/game-designer/skills`.
 
-| Agent | Tool | What it gives | Access | Install | How to run | Runs where | Tested |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| All | Lab kit (`lab-kit/`) | Runs the real game code: `checks.mjs`, `sim.mjs`, `stakes.mjs`, `fuzz.mjs` | In repo | Node 20+, no installs | From `lab-kit/`: `node lab/checks.mjs`, `node lab/sim.mjs --runs 300 ...` | Cloud and PC | `checks.mjs` 8/8 on casino-7, 2026-12-23 |
-| Researcher | `research-method` skill | Source tiers, dossier upkeep, phase 2 handoff | In repo (`.claude/skills/`) | None | Preloaded by `tf-researcher` | Cloud and PC | Untested |
-| Researcher | Web search and fetch | Primary sources for the dossiers | Claude Code built-in | None | `tf-researcher` tools | Cloud and PC | Untested |
-| Statistician | balance-sim 0.4.0 (MIT) | Bot personas (random, novice, smart, optimizer) play levels thousands of times; target curves, sweeps, auto-tune, local studio | `skill-picks-20261220/balance-sim` | `install.sh` symlinks the skill and `/balance`, `/balance-studio` into `~/.claude`. Needs an adapter for this game. | `/balance`, or `node scripts/studio.mjs` (local web UI on 127.0.0.1) | Cloud and PC (Node) | Untested. Overlaps our lab; needs a Tempting Fortune adapter that calls `lab/engine.mjs`. |
-| Statistician | game-designer: `balance-economy` (ai-game-designer 1.11.0, MIT) | Runnable models for progression, economy sinks and sources, pity and drop rates | `skill-picks-20261220/ai-game-designer/plugins/game-designer` | `python3 tools/install.py` or `/plugin` from its marketplace | Skill `balance-economy` | Cloud and PC | Untested |
-| Statistician | game-design-charts MCP server (ai-game-designer, MIT) | Charts for curves and economies | `.../plugins/game-design-charts` | Plugin install; launches `python3 server/server.py` (standard library only) | MCP tools once the plugin is on | Cloud and PC (needs python3) | Untested |
-| Statistician | Python for `research/sims/` | Intervals, bootstrap, graphs on lab CSV | Local Python | Packages to be listed in `math.md` "Toolkit"; install only with Aush's OK | `python research/sims/<script>.py` | Cloud and PC; packages per machine | Untested. Device VM has Python 3 without scipy. |
-| Skinner box | prithvi-gaming-stack 0.1.4: `make-it-fun` (MIT) | Game design audit against stated designer intent | `skill-picks-20261220/prithvi-gaming-stack/make-it-fun` | Copy the skill folder into `.claude/skills/` | Skill `make-it-fun` | Cloud and PC | Untested |
-| Skinner box | prithvi-gaming-stack: `gamify` (MIT) | Gamification audit; built for non-game products | `.../prithvi-gaming-stack/gamify` | Copy the skill folder | Skill `gamify` | Cloud and PC | Untested. Use for its manipulation checks only. |
-| Skinner box, Design | game-designer: `fun-curve` | Interest curves, pacing for a run or session | `.../game-designer/skills/fun-curve` | With game-designer | Skill `fun-curve` | Cloud and PC | Untested |
-| Design | game-designer: `game-design`, `design-review`, `genre-design`, `gdd-art-direction`, `playable-prototype` | Concept-to-launch design, critique, genre playbooks, art and audio direction, browser prototypes | `.../game-designer/skills/` | With game-designer | Skills by name | Cloud and PC | Untested |
-| Visual designer | color-expert (CC BY 4.0, plus third-party notices) | Colour theory, naming, palettes, ramps, contrast | `skill-picks-20261220/skill.color-expert` | Copy into `.claude/skills/color-expert` | Skill `color-expert` | Cloud and PC | Untested. Attribution required if its content is redistributed. |
-| Visual designer | pixelfx 0.3.1 (MIT) | 244 pixel-art effects and sprite animations, recolour and export | `skill-picks-20261220/pixelfx` | `/plugin install pixelfx@pixelfx`; tools need `npm install` (esbuild, dev only) | Skill `pixelfx`; `npm run render`, `npm run gallery` | Untested. Its README suggests installing Patch's `pch` CLI (`npm i -g` or `curl | Cloud and PC (npm install needs the registry) | sh`) for publishing: not needed, don't install without Aush. `npm run gallery` listens on all network interfaces, port 8080. |
-| Visual designer (art) | claude-tarot-skill 1.0.0: `tarot-reflection` (MIT) | Card meanings and spreads, framed as reflection | `skill-picks-20261220/claude-tarot-skill/tarot-reflection` | Copy the skill folder | Skill `tarot-reflection` | Cloud and PC | Untested |
-| Game theorist | None yet | Exploit-finding skill book | To build | | |  | |
+## Agents
+| Agent | File | Skill book | Owns | Start it for |
+| --- | --- | --- | --- | --- |
+| `tf-researcher` | `.claude/agents/tf-researcher.md` | `research-method` | `sources.md`, `assumptions.md`, this file | New evidence, new tools. Becomes the orchestrator |
+| `tf-statistician` | `.claude/agents/tf-statistician.md` | `game-stats` | `math.md`, `game-economy.md` | Any number |
+| `tf-skinner` | `.claude/agents/tf-skinner.md` | `reward-psychology` | `behavior.md`, `playtesting.md` | Loops, harm, playtests |
+| `tf-theorist` | `.claude/agents/tf-theorist.md` | `exploit-hunting` | Exploit log | Best play, exploits |
+| `tf-designer` | `.claude/agents/tf-designer.md` | `cabinet-design` | `design.md` | Screens, art, sound direction |
+
+## Tools
+| Agent | Tool | How to run | Needs | Tested |
+| --- | --- | --- | --- | --- |
+| All | Rule checks | `node lab-kit/lab/checks.mjs` | Node 20+ | Pass, 8 of 8 |
+| Theorist | Bug hunter | `node lab-kit/lab/fuzz.mjs --runs 400` | Node | Pass, 22,200 moves, 0 problems |
+| Statistician | Lab simulator | `node lab-kit/lab/sim.mjs --runs 300 ...` | Node | Works. Parallel runs in the same minute overwrite each other |
+| Statistician | Stake study | `node lab-kit/lab/stakes.mjs` | Node | Not rerun today. Its "skilled" bot is weak; prefer `batch.mjs --perk` |
+| Statistician, Theorist | Batch runner and fair bots | `node research/sims/batch.mjs --name x --runs 1000 --players simple,builder --stakes 10,20,30` | Node | Works, about 45,000 runs today |
+| Statistician | Statistics | `python3 research/sims/stats.py summary\|compare\|wallet\|feel FILE` | Python 3 only | Self-test passes |
+| Theorist | Run tracer | `node research/sims/trace.mjs rider0 30 485` | Node | Works |
+| Statistician | balance-sim 0.4.0 (MIT) | `node skill-picks-20261220/balance-sim/scripts/runner.mjs --adapter research/sims/balance-sim/adapter.mjs --runs 60 --personas random,smart --out lab-kit/reports/bs`, then `analyze.mjs` with `targets.json` | Node | Own tests 31 of 31; runs our game through the adapter. Judges win rate, not payout: second opinion only |
+| Statistician | Economy model (ai-game-designer 1.11.0, MIT) | `python3 GD/balance-economy/scripts/economy_sim.py config.json --out DIR` | Python 3; charts need matplotlib | Runs its example. No Tempting Fortune config yet |
+| Skinner | Fun curve | `python3 GD/fun-curve/scripts/fun_curve.py beats.csv --out DIR --no-plot` | Python 3 | Works on a sample run |
+| Skinner | Playtest report | `python3 GD/design-review/scripts/playtest_report.py log.csv --out DIR` | Python 3 | Runs its example. No real log yet |
+| Skinner | Dark-pattern and playtest guides | Read `GD/design-review/references/` | – | Read |
+| Skinner | make-it-fun (MIT) | Read `skill-picks-20261220/prithvi-gaming-stack/make-it-fun/SKILL.md` for its questions | – | Read. Interview style; saves outside the repo |
+| Skinner | gamify | Don't use | – | For non-games; neutral on aggressive mechanics |
+| Designer | Palette and pixel checks | `python3 GD/gdd-art-direction/scripts/palette_ramp.py`, `pixel_audit.py` | Python 3 | Self-tests 21 of 21 and 14 of 14; palette check run on our colours |
+| Designer | Colour-blind check | `python3 research/sims/palette_cvd.py` | Python 3 | Works |
+| Designer | pixelfx 0.3.1 (MIT) | Copy to `/tmp`, then `node tools/render.mjs ID --sheet` | Node, no install | Works. Skip `npm run gallery` (open on all interfaces) and the `pch` publisher |
+| Designer | color-expert (CC BY 4.0) | Read `skill-picks-20261220/skill.color-expert/SKILL.md` | – | Read, no scripts to run |
+| Designer | Tarot meanings (MIT) | Read `.../claude-tarot-skill/tarot-reflection/references/card_meanings.md` | – | Read; its deck script runs |
+| Designer | Phone-size screenshots | Playwright at 390×844 on `index.html` | Playwright (cloud has it) | Works in the cloud. On a PC use a browser |
+| Any | game-design-charts server (MIT) | `python3 skill-picks-20261220/ai-game-designer/plugins/game-design-charts/server/server.py` as an MCP server | Python 3, plugin on | Starts and lists its tools. Charts for pacing and gacha only; not needed |
+| Researcher, Skinner, Designer | Web search and page reading | Built in | Internet | Works. PubMed was rate-limited |
+
+No tool needs an account, a key or a paid service. Packs are read in place, so nothing has to be installed into `.claude`.
 
 ## PC only
+| Tool | Notes |
+| --- | --- |
+| Qwen (local model) | Model and server not recorded yet. Can't be reached from the cloud. Good for bulk sorting, not for evidence or math |
+| Plugins in `~/.claude` | Same packs. The repo copies are used instead |
 
-| Tool | What it gives | Notes |
-| --- | --- | --- |
-| Qwen (local model) | Cheap bulk work such as sorting and tagging sources | Model and server (Ollama or LM Studio) not inventoried yet. Not reachable from the cloud. |
-| Plugins installed in `~/.claude` on the PC | Same packs as `skill-picks-20261220/` | Cloud sessions use the copies in this repo instead. |
-
-## Gaps
-
-- No skill pack yet for the game theorist's exploit hunting; the lab's `fuzz.mjs` and greedy bot are the starting point.
-- balance-sim and our lab overlap. Decide whether to write a balance-sim adapter over `lab/engine.mjs` or keep the lab as the only simulator.
-- Statistics packages for `research/sims/` are not chosen yet.
-- The sixth roster role is still unnamed.
+## Missing
+- **Human play data.** No logger in the game, no sessions recorded.
+- matplotlib and Pillow aren't installed in the cloud. Optional; only for charts.
+- The sixth role still has no name.
