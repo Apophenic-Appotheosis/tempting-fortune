@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The ai-game-designer arcade</title>
+<meta name="description" content="Eight original browser games built from design documents written with the ai-game-designer skills.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Chivo:wght@400;600&family=IM+Fell+English+SC&family=Shippori+Mincho+B1:wght@800&family=Saira+Stencil+One&family=Jua&family=Grandstander:wght@800&family=Special+Elite&family=Gowun+Batang:wght@700&family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+  /* The arcade is a shelf of game boxes. Each box keeps its own game's type and colour, so the
+     page never looks like one card template repeated eight times. */
+  :root { --wall:#16120f; --shelf:#3b2a1d; --ink:#efe6d6; --dim:#a99c88; --gold:#f0b44c; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--wall); color:var(--ink); font:16px/1.55 Chivo,system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif; }
+  a { color:inherit; }
+  .wrap { max-width:1160px; margin:0 auto; padding:0 20px; }
+  header { padding:56px 0 30px; display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap; }
+  h1 { margin:0; font:900 clamp(48px,8vw,96px)/.9 "Big Shoulders Display",Impact,sans-serif; color:var(--gold); text-shadow:0 3px 0 #6b3f0c; }
+  h1 span { display:block; color:var(--ink); font-size:.5em; text-shadow:none; margin-top:8px; }
+  .lede { max-width:640px; color:#d9cfbd; font-size:17px; margin:18px 0 0; }
+  .lang { background:none; border:0; border-bottom:2px solid var(--dim); color:var(--dim); padding:4px 0; cursor:pointer; font:600 15px Chivo,sans-serif; }
+  .lang:hover { color:var(--ink); border-color:var(--ink); }
+  .shelf { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:44px 28px; padding:10px 0 60px; }
+  .box { display:flex; flex-direction:column; gap:10px; }
+  .cover { position:relative; display:block; aspect-ratio:16/10; background:#000 center/cover no-repeat; border-left:12px solid var(--spine); box-shadow:6px 8px 0 rgba(0,0,0,.45); text-decoration:none; transition:transform .15s; }
+  .cover:hover, .cover:focus-visible { transform:translateY(-4px) rotate(-.6deg); outline:none; }
+  .cover::after { content:""; position:absolute; left:0; right:0; bottom:0; height:55%; background:linear-gradient(transparent,rgba(0,0,0,.55)); }
+  .cover b { z-index:1; position:absolute; left:14px; right:14px; bottom:12px; font:var(--tf); color:var(--tc); text-shadow:var(--ts); line-height:1; }
+  .box h2 { margin:6px 0 0; font:600 13px Chivo,sans-serif; color:var(--dim); }
+  .box p { margin:0; color:#d6ccb9; font-size:15px; }
+  .box .from { font-size:13px; color:var(--dim); } .box .from a { color:var(--ink); }
+  .box .play { align-self:flex-start; margin-top:4px; padding:7px 16px; background:var(--spine); color:#fff; text-decoration:none; font-weight:600; border-radius:3px; }
+  .box .tests { font-size:13px; color:#8fc7a2; }
+  .row { display:flex; gap:14px; align-items:center; }
+  .note { border-top:1px solid #3a2e24; padding:28px 0 18px; color:#cfc4b2; max-width:760px; }
+  footer { color:var(--dim); padding:0 0 40px; font-size:13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1 data-i18n="title"></h1><p class="lede" data-i18n="lede"></p></div>
+    <button class="lang" id="lang">한국어</button>
+  </header>
+  <main class="shelf" id="grid"></main>
+  <p class="note" data-i18n="note"></p>
+  <footer><span data-i18n="foot"></span> <a href="https://github.com/bunhine0452/ai-game-designer">github.com/bunhine0452/ai-game-designer</a></footer>
+</div>
+<script>
+"use strict";
+// Each cover sets the title in its own game's display face; the spine is the game's accent colour.
+const COVER = {"kite-post": {"spine": "#d9483b", "font": "700 34px 'Gowun Batang',serif", "color": "#27303d", "shadow": "0 0 12px #fbf6ec,0 0 2px #fbf6ec", "name": "종이연 우편부"}, "dot-gardener": {"spine": "#3f8f4f", "font": "30px DotGothic16,monospace", "color": "#ffeec2", "shadow": "3px 3px 0 #1d1d2b", "name": "Dot Gardener"}, "monster-farm": {"spine": "#5aa04a", "font": "44px Jua,sans-serif", "color": "#fff", "shadow": "0 0 0 #5a3d22,-3px -3px 0 #5a3d22,3px -3px 0 #5a3d22,-3px 3px 0 #5a3d22,3px 3px 0 #5a3d22", "name": "몬스터 팜"}, "tidecaller": {"spine": "#1f7f86", "font": "40px 'IM Fell English SC',serif", "color": "#f4ecd8", "shadow": "0 2px 12px #000", "name": "Tidecaller"}, "hoshiyobi-island": {"spine": "#b8452f", "font": "800 36px 'Shippori Mincho B1',serif", "color": "#fff3dc", "shadow": "0 2px 0 #1b0f22,0 0 18px rgba(0,0,0,.8)", "name": "星喚びの島"}, "low-tide": {"spine": "#6b6f74", "font": "38px 'Special Elite',monospace", "color": "#d9dcd6", "shadow": "0 2px 8px #000", "name": "Low Tide"}, "garden-guardians": {"spine": "#c0843f", "font": "800 36px Grandstander,sans-serif", "color": "#ffe28a", "shadow": "0 3px 0 #5a3d22", "name": "Garden Guardians"}, "stardust-mine": {"spine": "#c9971f", "font": "36px 'Saira Stencil One',sans-serif", "color": "#f0c25a", "shadow": "0 2px 0 #6b4a10,0 0 14px #000", "name": "Stardust Mine"}};
+const GAMES = [
+  { slug: "kite-post", title: "Kite Post", orig: "종이연 우편부", genre: { en: "3D gliding delivery", ko: "3D 활공 배달" }, checks: 19, session: "07-claude-ko-3d-kite-post",
+    agent: { en: "designed in Korean with Claude Code", ko: "Claude Code로 한국어 기획" },
+    en: "Ride a paper kite between sky islands. There is no fuel, so you circle in updrafts for height, find islands by their landmarks and carry eight letters through a storm wall to the post office in its eye. Built with three.js; Korean or English.",
+    ko: "종이연을 타고 하늘섬 사이를 활공합니다. 연료가 없어서 상승기류에서 원을 그려 올라가고, 랜드마크로 길을 읽고, 편지 여덟 통을 폭풍 벽 너머 하늘 우체국까지 전하세요. three.js로 만들었고 한국어와 영어를 지원합니다.",
+    from: { en: "the player metrics, eight checked deliveries and the beat sheet", ko: "플레이어 수치, 검사한 배달 8건, 비트 시트" } },
+  { slug: "dot-gardener", title: "Dot Gardener", orig: "ドット庭師", genre: { en: "Pixel-art puzzle", ko: "픽셀 아트 퍼즐" }, checks: 13, session: "08-claude-ja-pixel-garden",
+    agent: { en: "designed in Japanese with Claude Code", ko: "Claude Code로 일본어 기획" },
+    en: "Grow your way through a ruined garden: vines become bridges, mushrooms springs, sunflowers lamps. Six rooms at 320×180 in the session's 27-colour palette; a solver proves each one. Japanese or English.",
+    ko: "폐허가 된 정원을 식물로 열어 갑니다. 덩굴은 다리, 버섯은 발판, 해바라기는 등불이 돼요. 기획서의 27색 팔레트와 320×180 해상도로 만든 방 6개를 풀이기가 모두 검증했습니다. 일본어/영어.",
+    from: { en: "the pixel art direction, the six-room plan and the interest curve", ko: "픽셀 아트 디렉션, 방 6개 설계, 관심 곡선" } },
+  { slug: "monster-farm", title: "Monster Farm", orig: "몬스터 팜", genre: { en: "Cozy farming", ko: "힐링 농장" }, checks: 15, session: "01-claude-ko-monster-farm",
+    agent: { en: "designed in Korean with Claude Code", ko: "Claude Code로 한국어 기획" },
+    en: "Place monsters so their areas overlap: Mossling and Glowbug together grow glimmer turnips worth triple. No failure, only detours.",
+    ko: "몬스터의 범위를 겹치게 배치하세요. 모슬링과 반딧몽이 겹치면 값이 3배인 반짝 순무가 자랍니다. 실패는 없고 우회만 있어요.",
+    from: { en: "the one-page design and the revised day curve", ko: "원페이지 기획서와 수정한 하루 관심 곡선" } },
+  { slug: "tidecaller", title: "Tidecaller", orig: "", genre: { en: "Roguelike deckbuilder", ko: "로그라이크 덱빌딩" }, checks: 16, session: "02-claude-en-deckbuilder",
+    agent: { en: "designed in English with Claude Code", ko: "Claude Code로 영어 기획" },
+    en: "Every card raises or lowers one shared tide, shown by a pole standing in the sea. Hover a card to see where the water lands; reach 10 to Crest and strike every enemy, then break the Moon-Eater's eclipse.",
+    ko: "모든 카드가 바다에 꽂힌 조수 막대 하나를 올리거나 내립니다. 카드에 마우스를 올리면 물이 어디까지 차오를지 보이고, 10이면 크레스트로 모든 적을 강타합니다. 마지막엔 문이터의 일식을 깨세요.",
+    from: { en: "the final card pool and the run curve", ko: "최종 카드 24장과 런 곡선" } },
+  { slug: "hoshiyobi-island", title: "Hoshiyobi Island", orig: "星喚びの島", genre: { en: "Transparent gacha demo", ko: "투명한 가챠 데모" }, checks: 13, session: "03-claude-ja-gacha-review",
+    agent: { en: "designed in Japanese with Claude Code", ko: "Claude Code로 일본어 기획" },
+    en: "Summon at an aurora-lit shrine. Sixteen hand-drawn creatures, plain card reveals and the banner from the monetization review: the rates plaque, the 50/50 guarantee and your exact chance sit beside the altar. Free stars only; English or Japanese.",
+    ko: "오로라가 흐르는 신사에서 별을 불러 소환합니다. 손으로 그린 크리처 16종과 담백한 카드 공개, 과금 리뷰를 거친 배너를 담았습니다. 제단 옆 제공 비율 패찰, 50/50 확정, 정확한 획득 확률을 언제든 볼 수 있어요. 무료 재화만 써요. 영어/일본어.",
+    from: { en: "the economy config and the monetization review", ko: "경제 설정과 과금 설계 리뷰" } },
+  { slug: "low-tide", title: "Low Tide", orig: "", genre: { en: "Horror chapter", ko: "호러 챕터" }, checks: 11, session: "04-codex-en-horror-lighthouse",
+    agent: { en: "designed in English with Codex", ko: "Codex로 영어 기획" },
+    en: "Explore a flooding lighthouse by lantern light while the keeper hunts by sound. Lighting, a minimap, spatial audio with directional captions, reduced flashing and touch controls.",
+    ko: "물이 차오르는 등대를 랜턴 불빛에 의지해 탐색하세요. 관리자는 소리로 쫓아옵니다. 조명, 미니맵, 방향 자막이 붙은 공간 음향, 섬광 줄이기, 터치 조작을 갖췄습니다.",
+    from: { en: "the revised beat list and the accessibility checklist", ko: "수정한 비트 리스트와 접근성 체크리스트" } },
+  { slug: "garden-guardians", title: "Garden Guardians", orig: "Jardín de Guardianes", genre: { en: "Tower defense", ko: "타워 디펜스" }, checks: 12, session: "05-agy-es-garden-td",
+    agent: { en: "designed in Spanish with Antigravity", ko: "Antigravity로 스페인어 기획" },
+    en: "Different plants side by side pollinate for bonus damage. Waves are telegraphed; fertilize and prune mid-wave so you never just watch.",
+    ko: "다른 식물을 이웃해 심으면 수분 보너스가 붙습니다. 웨이브는 미리 예고되고, 비료와 가지치기로 웨이브 중에도 손을 쓸 수 있어요.",
+    from: { en: "rebalanced 12-tower cost table", ko: "재조정된 타워 12종 비용표" } },
+  { slug: "stardust-mine", title: "Stardust Mine", orig: "星尘矿场", genre: { en: "Idle mining", ko: "방치형 채굴" }, checks: 14, session: "06-codex-zh-idle-mining",
+    agent: { en: "designed in Chinese with Codex", ko: "Codex로 중국어 기획" },
+    en: "Rigs sprout on five painted planets and stream ore to an orbiting hauler. Every price and chapter length comes from the economy model, and the mine keeps running while you are away. English or Chinese.",
+    ko: "다섯 행성에 채굴 리그가 늘어나고, 광석이 궤도의 수송선으로 날아갑니다. 가격과 챕터 길이는 모두 경제 모델 그대로이고, 자리를 비운 동안에도 채굴이 이어집니다. 영어와 중국어를 지원합니다.",
+    from: { en: "the economy model and the five-chapter prestige plan", ko: "경제 모델과 5장 환생 설계" } },
+];
+const I18N = {
+  en: { title: "The arcade<span>Eight games designed with ai-game-designer</span>", lede: "Each game was built from the documents one showcase session wrote: briefs, beat lists, card pools, cost tables and economy models. Three agents wrote them in five languages.",
+        play: "Play", tests: "self-tests pass", built: "Built from",
+        note: "Every game is one HTML file with procedural art and sound, and runs in any modern browser. Add ?test=1 to a game's address to watch its self-tests check the design's numbers and send a bot through it from start to finish.",
+        foot: "Original concepts and code, MIT licensed. Plugin and design docs:" },
+  ko: { title: "아케이드<span>ai-game-designer로 기획한 게임 8개</span>", lede: "게임마다 쇼케이스 세션 하나가 쓴 기획 문서로 만들었습니다. 브리프, 비트 리스트, 카드 풀, 비용표, 경제 모델이 그 바탕이고, 에이전트 세 종류가 다섯 개 언어로 썼습니다.",
+        play: "플레이", tests: "개 자체 테스트 통과", built: "바탕 문서",
+        note: "모든 게임은 절차적 아트와 사운드를 담은 HTML 파일 하나라 최신 브라우저면 바로 돌아갑니다. 게임 주소 끝에 ?test=1을 붙이면 자체 테스트가 기획 수치를 대조하고, 봇이 처음부터 끝까지 플레이합니다.",
+        foot: "오리지널 콘셉트와 코드, MIT 라이선스. 플러그인과 기획 문서:" },
+};
+let lang = (navigator.language || "en").startsWith("ko") ? "ko" : "en";
+function render() {
+  const t = I18N[lang]; document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach((el) => (el.innerHTML = t[el.dataset.i18n]));
+  document.getElementById("lang").textContent = lang === "en" ? "한국어" : "English";
+  document.getElementById("grid").innerHTML = GAMES.map((g) => { const c = COVER[g.slug];
+    return `<article class="box" style="--spine:${c.spine};--tf:${c.font};--tc:${c.color};--ts:${c.shadow}">
+    <a class="cover" href="${g.slug}/" style="background-image:url('screenshots/${g.slug}.png')" aria-label="${t.play} ${g.title}"><b>${c.name}</b></a>
+    <h2>${g.genre[lang]}, ${g.agent[lang]}</h2>
+    <p>${g[lang]}</p>
+    <div class="from">${t.built}: <a href="../showcase/${g.session}/">${g.from[lang]}</a></div>
+    <div class="row"><a class="play" href="${g.slug}/">${t.play}</a><span class="tests">${g.checks} ${t.tests}</span></div></article>`; }).join("");
+}
+document.getElementById("lang").onclick = () => { lang = lang === "en" ? "ko" : "en"; render(); };
+const p = new URLSearchParams(location.search); if (p.get("lang") === "ko" || p.get("lang") === "en") lang = p.get("lang");
+render();
+</script>
+</body>
+</html>

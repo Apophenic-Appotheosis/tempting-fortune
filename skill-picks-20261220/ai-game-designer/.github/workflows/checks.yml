@@ -1,0 +1,62 @@
+# Runs the same checks CONTRIBUTING.md asks for before a commit: script self-tests, every script on
+# its bundled examples, the game self-tests (headless Chrome), and the AI-look audits.
+name: checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Script self-tests
+        run: |
+          S=plugins/game-designer/skills
+          python3 $S/gdd-art-direction/scripts/pixel_audit.py selftest
+          python3 $S/gdd-art-direction/scripts/palette_ramp.py selftest
+          python3 $S/gdd-art-direction/scripts/doc_lint.py selftest
+          python3 $S/playable-prototype/scripts/slop_audit.py selftest
+      - name: Scripts on the bundled examples (no matplotlib)
+        run: |
+          S=plugins/game-designer/skills; O=$RUNNER_TEMP/out
+          python3 $S/fun-curve/scripts/fun_curve.py $S/fun-curve/examples/roguelite-20min-run.csv --out $O/fc
+          python3 $S/fun-curve/scripts/fun_curve.py $S/fun-curve/examples/horror-chapter-flawed.json --out $O/fc2
+          python3 $S/balance-economy/scripts/economy_sim.py $S/balance-economy/examples/f2p-economy.json --out $O/eco
+          python3 $S/balance-economy/scripts/cost_curve.py $S/balance-economy/examples/card-set.csv --out $O/cc
+          python3 $S/balance-economy/scripts/progression_curve.py --curve all --levels 20 --first 100 --out $O/xp
+          python3 $S/design-review/scripts/playtest_report.py $S/design-review/examples/playtest-log.csv --out $O/pt
+      - name: AI-look audits (games and the skill docs)
+        run: |
+          python3 plugins/game-designer/skills/playable-prototype/scripts/slop_audit.py games/*/index.html plugins/game-designer/skills/playable-prototype/assets/
+          python3 plugins/game-designer/skills/gdd-art-direction/scripts/doc_lint.py plugins/game-designer/skills/*/SKILL.md plugins/game-designer/skills/*/references/*.md
+  games:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Game and template self-tests, runtime errors, screenshots
+        env:
+          CHROME: google-chrome
+        run: |
+          P=plugins/game-designer/skills/playable-prototype
+          python3 $P/scripts/check.py games/ --title --sheet --budget 15000 --shots $RUNNER_TEMP/shots
+          for t in $P/assets/template*.html; do python3 $P/scripts/check.py "$t" --title --shots $RUNNER_TEMP/shots; done
+      - name: Real-input smoke play (title, start, pause)
+        env:
+          CHROME: google-chrome
+        run: |
+          python3 plugins/game-designer/skills/playable-prototype/scripts/play.py games/tidecaller/index.html \
+            "wait 1.5; key Enter; wait 1.5; expect UI.screen === 'map'; key Escape; wait 0.5; expect document.getElementById('modal').classList.contains('show'); shot pause" \
+            --out $RUNNER_TEMP/shots/play
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/shots

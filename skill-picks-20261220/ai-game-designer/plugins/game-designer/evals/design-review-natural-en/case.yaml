@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: design-review-natural-en
+description: "A plain request for honest feedback on an idea should trigger design-review."
+tags: [trigger, en, design-review, natural]
+execution:
+  prompt: "Be brutally honest: is this idea any good? A cozy fishing game where every fish you catch writes one line of a poem, and at the end of the season you read the poem your catches made."
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read, Glob, Grep]
+runs: 1
+graders:
+  - type: tool_used
+    name: skill-fired
+    tool: Skill
+    input_match: "design-review|game-design"
+    min: 1
+  - type: llm
+    name: useful-answer
+    criteria: "The response gives specific strengths and risks of this concept (e.g. whether the poem creates decisions, loop repetition, scope of writing) and the cheapest test of its riskiest assumption, not generic encouragement."

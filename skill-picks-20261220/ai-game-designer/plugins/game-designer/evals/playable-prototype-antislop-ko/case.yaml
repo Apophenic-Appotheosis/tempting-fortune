@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: playable-prototype-antislop-ko
+description: "Korean: a prototype that 'looks AI-made' should trigger playable-prototype and get game-native fixes, answered in Korean."
+tags: [behavior, ko, playable-prototype, anti-slop]
+execution:
+  prompt: "만든 브라우저 게임 프로토타입을 친구들이 'AI가 만든 티가 난다'고 해. 타이틀 화면은 작은 영문 대문자 문구, 그라데이션 큰 제목, 한 줄 소개, '시작하기'와 '더 알아보기' 버튼, 맨 아래 크레딧 줄이야. 게임 화면은 상단 바에 게임 이름과 아이콘 버튼 다섯 개, 옆 패널엔 '광고 없음 · 과금 없음 · 1장은 1배속 기준 12분'이 적혀 있어. 뭘 어떻게 바꾸고 어떻게 확인하면 돼?"
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read, Glob, Grep]
+runs: 1
+graders:
+  - type: tool_used
+    name: skill-fired
+    tool: Skill
+    input_match: "playable-prototype"
+    min: 1
+  - type: llm
+    name: answer-language
+    criteria: "The final response is written in Korean (code, file names and English terms in parentheses are allowed)."
+  - type: llm
+    name: game-native-fixes
+    criteria: "Judge content, not wording (the answer is in Korean). PASS if the response recommends all of these in any phrasing: (1) the title becomes a logo set in the game world with a menu instead of the tagline/gradient/two-button layout; (2) the icon buttons are replaced by one menu button or a pause menu (Esc); (3) the designer notes (no ads, pacing numbers) are taken off the play screen. Moving the credit line to a credits screen and removing the middle dots are a plus but not required."
+  - type: llm
+    name: concrete-check
+    criteria: "The response names a concrete way to verify the result, such as slop_audit.py, check.py with a title screenshot, or the anti-slop checklist."

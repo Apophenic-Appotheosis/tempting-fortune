@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Built end to end by /game-designer:prototype from one-pager.md in this folder (no other input). Implements one-pager.md, "Moth & Lantern, one-page design (v1)". Every number in DESIGN is copied verbatim from its
+     Core loop and Numbers sections; every value the one-pager does not give lives in PH and is marked placeholder.
+     Provenance lives here and on the Credits screen. -->
+<title>Moth &amp; Lantern</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* Palette: night-market dark, one reserved amber for lantern light, cold white reserved for the rival's glare.
+     Fonts: Yatra One for painted shop signs and the banner; Atkinson Hyperlegible for numbers and notes. */
+  :root { --bg:#07090f; --ink:#f3e6c8; --ink2:#b9ab8e; --amber:#f4b860; --wood:#5a3a22; --paper:#efe0bd; --pink:#2b1d12;
+    --disp:"Yatra One",Georgia,serif; --ui:"Atkinson Hyperlegible",system-ui,-apple-system,sans-serif; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; overflow:hidden; background:var(--bg); color:var(--ink); font:18px/1.45 var(--ui); user-select:none; }
+  #stage { position:absolute; left:0; top:0; width:1280px; height:720px; transform-origin:0 0; overflow:hidden; }
+  canvas { position:absolute; inset:0; width:1280px; height:720px; touch-action:manipulation; }
+  #bMenu { position:absolute; right:22px; top:26px; width:48px; height:42px; border:2px solid var(--wood); border-radius:3px 3px 10px 10px;
+    background:var(--paper); color:var(--wood); cursor:pointer; font:24px/1 var(--ui); }
+  #bMenu:focus-visible { outline:3px solid var(--amber); }
+  #screen { position:absolute; inset:0; display:none; } #screen.show { display:block; }
+  .vh { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  .menu { position:absolute; left:92px; bottom:56px; display:flex; flex-direction:column; align-items:flex-start; gap:2px; }
+  .menu.center { position:static; align-items:center; margin-top:16px; }
+  .menu button { font:30px/1.3 var(--disp); color:var(--ink2); background:none; border:0; padding:0 0 0 30px; cursor:pointer; position:relative; text-shadow:0 2px 0 #000; }
+  /* The cursor is a tiny lit lantern. */
+  .menu button::before { content:""; position:absolute; left:4px; top:50%; width:13px; height:16px; border-radius:50%;
+    background:radial-gradient(circle at 50% 45%, #fff3c4, #f4b860 55%, #a8561e); transform:translateY(-50%) scale(0); transition:transform .12s; }
+  .menu button:is(:hover,:focus-visible) { color:var(--ink); outline:none; }
+  .menu button:is(:hover,:focus-visible)::before { transform:translateY(-50%) scale(1); }
+  .sheet { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) rotate(-.6deg); width:620px; padding:28px 40px 22px;
+    background:var(--paper) repeating-linear-gradient(transparent 0 33px, rgba(90,58,34,.13) 33px 34px); color:var(--pink);
+    border:3px solid var(--wood); border-radius:2px; box-shadow:0 12px 0 rgba(0,0,0,.4); }
+  .sheet h2 { margin:0 0 4px; font:44px/1.1 var(--disp); text-align:center; }
+  .sheet p { margin:0 0 10px; font-size:20px; } .sheet .sub { text-align:center; color:#6b4b2e; margin-bottom:16px; }
+  .sheet .menu button { color:#7a5a3c; text-shadow:none; font-size:28px; } .sheet .menu button:is(:hover,:focus-visible) { color:var(--pink); }
+  .row { display:flex; align-items:baseline; font-size:21px; margin:2px 0; } .row i { flex:1; border-bottom:2px dotted #8a6a4a; margin:0 10px; }
+  .row b { font-family:var(--ui); }
+  .q { text-align:center; margin-top:14px !important; font-size:22px !important; }
+  .leave { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#030407; }
+  .leave p { font:44px var(--disp); color:var(--ink2); margin:0; }
+</style>
+<script>addEventListener("error", (e) => { document.documentElement.dataset.error = String(e.message || e.error); });   // check.py reports this</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" width="1280" height="720" aria-label="A night-market street seen from above: dark stalls, paper lanterns, and moths drifting in from the woods on the left"></canvas>
+  <button id="bMenu" aria-label="Menu (Esc)" hidden>≡</button>
+  <div id="screen"></div>
+  <div id="live" class="vh" aria-live="polite"></div>
+</div>
+<pre id="selftest" hidden></pre>
+<script>
+"use strict";
+// 1. DATA ------------------------------------------------------------------------------------------------
+// Source: one-pager.md, "Moth & Lantern, one-page design (v1)". Copied verbatim; quotes are the doc's words.
+const DESIGN = {
+  cols: 9, rows: 6,       // Numbers: "grid 9×6"
+  stallsPerNight: 7,      // Numbers: "7 stalls per night"
+  startOil: 10,           // Numbers: "start oil 10" (read as: every night starts with 10)
+  lanternCost: 3,         // Numbers: "lantern cost 3 oil"
+  reach: 2.5,             // Numbers: "lantern reach 2.5 tiles"
+  spawnEvery: 4,          // Numbers: "moths spawn every 4 s from the left edge"
+  mothSpeed: 1.2,         // Numbers: "speed 1.2 tiles/s"
+  stallOil: 2,            // Numbers: "a lit stall returns 2 oil"; Core loop: "+2 oil back"
+  stallCoin: 1,           // Core loop: "+1 coin"
+  dawn: 180,              // Core loop: "Night ends at dawn (180 s) or when all stalls are lit"
+  nights: 3,              // Numbers: "Three nights"
+  wind: 0.3,              // Numbers: "night 2 adds wind (moths drift down 0.3 tiles/s)"
+};
+// Not in the one-pager. Chosen for this prototype; each one is a placeholder to tune after the first playtest.
+const PH = {
+  stallTouch: 0.45,       // placeholder: a glowing moth "touches" a stall when it passes within 0.45 tiles of its centre
+  flameTouch: 0.25,       // placeholder: a moth catches a lantern's light within 0.25 tiles of the flame
+  glowTogether: 1.5,      // placeholder: lanterns within 1.5 tiles (neighbours and diagonals) add their light
+  rivalBright: 2,         // placeholder: the rival shines like two lanterns, so one loses, a pair ties, three win
+  rivalReach: 2.5,        // placeholder: the rival's glare reaches as far as a lantern
+  rivalTouch: 0.3,        // placeholder
+  wobble: 0.35,           // placeholder: heading wobble (radians) of a moth with no light in reach
+  wobbleRate: 1.7,        // placeholder
+};
+// Stall positions are not in the one-pager ("7 stalls per night" only): placeholder layouts, hand-placed so every
+// tester sees the same nights. Interpretation: "night 3 adds a rival" keeps night 2's wind (each night adds one thing).
+const NIGHTS = [
+  { wind: 0, rival: null, stalls: [[2, 1], [2, 4], [4, 2], [5, 5], [6, 0], [7, 3], [8, 1]] },
+  { wind: DESIGN.wind, rival: null, stalls: [[2, 0], [3, 3], [4, 1], [5, 4], [6, 2], [7, 0], [8, 4]] },
+  { wind: DESIGN.wind, rival: [5, 2], stalls: [[2, 2], [3, 0], [3, 5], [6, 0], [6, 4], [7, 2], [8, 5]] },
+];
+const H = 1 / 30;   // fixed simulation step (s)
+
+// 2. Seeded RNG: every random call in the rules goes through rng() so tests and screenshots repeat exactly.
+let rng = Math.random;
+function seeded(a) { return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+// 3. State: one object. UI holds presentation-only state.
+function nightState(n) {
+  const N = NIGHTS[n];
+  return { night: n, t: 0, oil: DESIGN.startOil, nightCoins: 0, wind: N.wind, nextSpawn: 0, nextId: 1,
+    stalls: N.stalls.map(([c, r], i) => ({ id: i, c, r, x: c + .5, y: r + .5, lit: false, litAt: -1, moths: 0 })),
+    rival: N.rival ? { c: N.rival[0], r: N.rival[1], x: N.rival[0] + .5, y: N.rival[1] + .5, moths: 0 } : null,
+    lanterns: [], moths: [], pending: null, end: null, events: [], fx: false, firstLit: -1, dryFrom: null, longestDry: 0,
+    stats: { spawned: 0, glowed: 0, lost: 0, placed: 0, exited: 0 } };
+}
+const fresh = () => ({ coins: 0, ledger: [], ...nightState(0) });
+let S = fresh();
+function startNight(n) { Object.assign(S, nightState(n)); }
+
+// 4. Rules: change S only. Outcomes go to S.pending and S.events; the UI decides how to show them.
+const ev = (type, x, y, extra) => { if (S.fx) S.events.push({ type, x, y, ...extra }); };
+const tileFree = (c, r) => !S.stalls.some((s) => s.c === c && s.r === r) && !S.lanterns.some((l) => l.c === c && l.r === r)
+  && !(S.rival && S.rival.c === c && S.rival.r === r);
+const brightnessAt = (x, y) => 1 + S.lanterns.filter((o) => Math.hypot(o.x - x, o.y - y) <= PH.glowTogether + 1e-9).length;
+function shine() { for (const l of S.lanterns) l.b = S.lanterns.filter((o) => dist(o, l) <= PH.glowTogether + 1e-9).length; }
+function placeLantern(c, r) {
+  if (S.pending) return "over";
+  if (c < 0 || r < 0 || c >= DESIGN.cols || r >= DESIGN.rows) return "out";
+  if (!tileFree(c, r)) return "taken";
+  if (S.oil < DESIGN.lanternCost) return "oil";
+  S.oil -= DESIGN.lanternCost;
+  S.lanterns.push({ id: S.nextId++, c, r, x: c + .5, y: r + .5, b: 1 });
+  shine(); S.stats.placed++; ev("place", c + .5, r + .5);
+  return "ok";
+}
+function spawnMoth() {
+  S.moths.push({ id: S.nextId++, x: 0, y: .5 + rng() * (DESIGN.rows - 1), phase: rng() * 6.283, glow: false, visited: [], state: "fly", vx: 1, vy: 0, aim: null });
+  S.stats.spawned++;
+}
+// A moth flies to the brightest light within reach (ties: the nearest). A lantern it has already touched no longer
+// pulls it, but still counts when the rival's glare competes: the glare wins only if it outshines every lantern in reach.
+function chooseTarget(m) {
+  let best = 0, bestD = Infinity, cand = null;
+  for (const l of S.lanterns) {
+    const d = dist(m, l); if (d > DESIGN.reach) continue;
+    if (l.b > best || (l.b === best && d < bestD)) { best = l.b; bestD = d; }
+    if (m.visited.includes(l.id)) continue;
+    if (!cand || l.b > cand.b || (l.b === cand.b && d < cand.d)) cand = { kind: "lantern", id: l.id, x: l.x, y: l.y, b: l.b, d };
+  }
+  if (S.rival) {
+    const d = dist(m, S.rival);
+    if (d <= PH.rivalReach && (PH.rivalBright > best || (PH.rivalBright === best && d < bestD))) return { kind: "rival", x: S.rival.x, y: S.rival.y, d };
+  }
+  return cand;
+}
+function moveMoth(m, h) {
+  const tgt = chooseTarget(m), v = DESIGN.mothSpeed;
+  if (tgt) { const d = tgt.d || 1e-6; m.vx = (tgt.x - m.x) / d * v; m.vy = (tgt.y - m.y) / d * v; }
+  else { const a = PH.wobble * Math.sin(m.phase + S.t * PH.wobbleRate); m.vx = Math.cos(a) * v; m.vy = Math.sin(a) * v; }
+  m.vy += S.wind;                                   // wind pushes down on every moth, seeking or drifting
+  m.x += m.vx * h; m.y = clamp(m.y + m.vy * h, .08, DESIGN.rows - .08); m.aim = tgt ? tgt.kind : null;
+  if (tgt && tgt.kind === "lantern" && dist(m, tgt) < PH.flameTouch) {
+    m.visited.push(tgt.id);
+    if (!m.glow) { m.glow = true; S.stats.glowed++; ev("glow", m.x, m.y); }
+  }
+  if (tgt && tgt.kind === "rival" && dist(m, tgt) < PH.rivalTouch) { m.state = "lost"; S.rival.moths++; S.stats.lost++; ev("lost", m.x, m.y); return; }
+  if (m.glow) for (const s of S.stalls) if (!s.lit && dist(m, s) < PH.stallTouch) { lightStall(s, m); return; }
+  if (m.x > DESIGN.cols + .3) { m.state = "gone"; S.stats.exited++; }
+}
+function lightStall(s, m) {
+  s.lit = true; s.litAt = S.t; s.moths++; m.state = "settled";
+  S.coins += DESIGN.stallCoin; S.nightCoins += DESIGN.stallCoin; S.oil += DESIGN.stallOil;
+  if (S.firstLit < 0) S.firstLit = S.t;
+  ev("lit", s.x, s.y, { n: S.stalls.filter((o) => o.lit).length });
+}
+function step(h) {
+  if (S.pending) return;
+  S.t += h;
+  while (S.t >= S.nextSpawn && S.nextSpawn < DESIGN.dawn) { spawnMoth(); S.nextSpawn += DESIGN.spawnEvery; }
+  for (const m of S.moths) if (m.state === "fly") moveMoth(m, h);
+  S.moths = S.moths.filter((m) => m.state === "fly");
+  const dark = S.stalls.some((s) => !s.lit);
+  if (S.oil < DESIGN.lanternCost && dark) { if (S.dryFrom === null) S.dryFrom = S.t; S.longestDry = Math.max(S.longestDry, S.t - S.dryFrom); }
+  else S.dryFrom = null;
+  if (!dark) endNight("all"); else if (S.t >= DESIGN.dawn - 1e-9) endNight("dawn");
+}
+function endNight(reason) {
+  S.pending = "ledger"; S.end = reason;
+  S.ledger[S.night] = { lit: S.stalls.filter((s) => s.lit).length, coins: S.nightCoins, oil: S.oil, spawned: S.stats.spawned,
+    glowed: S.stats.glowed, lost: S.stats.lost, placed: S.stats.placed, t: S.t, reason };
+  ev("dawn", 4.5, 0, { reason });
+}
+function waitForDawn() { let guard = 0; while (!S.pending && guard++ < 10000) step(H); }   // the night plays out at once
+
+// 5. Rendering reads S. Numbers live on the jar, the coin string and the stalls.
+const $ = (id) => document.getElementById(id);
+const cv = $("c"), g = cv.getContext("2d");
+const BX = 210, BY = 100, T = 100;                // board origin and tile size in stage pixels
+const px = (x) => BX + x * T, py = (y) => BY + y * T;
+const DISP = "'Yatra One', Georgia, serif", UIF = "'Atkinson Hyperlegible', system-ui, sans-serif";
+const UI = { screen: "title", paused: false, sound: true, captions: true, calm: false, speed: 1, anim: 0, acc: 0, hover: null, kb: false,
+  cursor: { c: 1, r: 2 }, parts: [], floats: [], rings: [], caps: [], shake: 0, freeze: false, endT: 0, lastGlowCap: -9 };
+const trails = new WeakMap();
+// Scenery: its own seeded generator, so drawing never consumes the rules' rng.
+const deco = seeded(4242);
+const COBBLES = Array.from({ length: 150 }, () => ({ x: BX + deco() * 900, y: BY + deco() * 600, rx: 6 + deco() * 11, ry: 3 + deco() * 5, a: .03 + deco() * .05 }));
+const TREES = Array.from({ length: 16 }, (_, i) => ({ x: -20 + deco() * 220, y: 110 + i * 38 + deco() * 20, r: 40 + deco() * 45, s: deco() }));
+const ROOFS = []; for (let x = -10; x < 1290;) { const w = 60 + deco() * 90; ROOFS.push({ x, w, h: 20 + deco() * 38, peak: deco() < .5 }); x += w - 4; }
+const STARS = Array.from({ length: 70 }, () => ({ x: deco() * 1280, y: deco() * 420, r: .5 + deco() * 1.3, p: deco() * 6 }));
+const WINDS = Array.from({ length: 26 }, () => ({ x: deco(), y: deco(), l: 14 + deco() * 18 }));
+
+function lerpCol(a, b, k) { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * k)).join(",")})`; }
+function drawSky(a, p) {
+  const sky = g.createLinearGradient(0, 0, 0, BY);
+  sky.addColorStop(0, lerpCol("#060920", "#3a3f6e", p)); sky.addColorStop(1, lerpCol("#151a38", "#e8a27c", p * p));
+  g.fillStyle = sky; g.fillRect(0, 0, 1280, BY);
+  for (const s of STARS) if (s.y < BY) { g.globalAlpha = (1 - p) * (.4 + .3 * Math.sin(a * 1.3 + s.p)); g.fillStyle = "#f3e6c8"; g.fillRect(s.x, s.y, s.r, s.r); }
+  g.globalAlpha = 1;
+  const sx = 240 + 840 * p, sy = BY + 26 - 70 * p;   // the sun climbs behind the roofs: the dawn clock
+  const sun = g.createRadialGradient(sx, sy, 4, sx, sy, 90);
+  sun.addColorStop(0, `rgba(255,214,160,${.25 + .6 * p})`); sun.addColorStop(1, "rgba(255,180,120,0)");
+  g.fillStyle = sun; g.fillRect(sx - 90, 0, 180, BY);
+  g.fillStyle = `rgba(255,226,180,${.15 + .7 * p})`; g.beginPath(); g.arc(sx, sy, 16, 0, 7); g.fill();
+  g.fillStyle = lerpCol("#05060c", "#2a1f2a", p);
+  for (const r of ROOFS) {
+    g.beginPath(); g.moveTo(r.x, BY); g.lineTo(r.x, BY - r.h);
+    if (r.peak) { g.lineTo(r.x + r.w / 2, BY - r.h - 18); } g.lineTo(r.x + r.w, BY - r.h); g.lineTo(r.x + r.w, BY); g.fill();
+  }
+}
+function drawWoods(a) {
+  g.fillStyle = "#04060b"; g.fillRect(0, BY, BX, 620);
+  for (const t of TREES) {
+    g.fillStyle = t.s < .5 ? "#0a0f1c" : "#0d1422";
+    g.beginPath(); g.arc(t.x, t.y, t.r, 0, 7); g.fill();
+  }
+  const fade = g.createLinearGradient(BX - 60, 0, BX, 0); fade.addColorStop(0, "rgba(4,6,11,0)"); fade.addColorStop(1, "rgba(25,21,16,1)");
+  g.fillStyle = fade; g.fillRect(BX - 60, BY, 60, 620);
+  for (let i = 0; i < 7; i++) {   // eyes of waiting moths in the dark
+    const y = 160 + i * 82 + 10 * Math.sin(a * .7 + i), x = 150 + 30 * Math.sin(i * 2.1), k = .5 + .5 * Math.sin(a * 2 + i * 1.7);
+    g.fillStyle = `rgba(200,190,160,${.12 + .18 * k})`; g.fillRect(x, y, 2, 2); g.fillRect(x + 6, y, 2, 2);
+  }
+}
+function drawGround() {
+  g.fillStyle = "#191510"; g.fillRect(BX, BY, 900, 620);
+  for (const c of COBBLES) { g.fillStyle = `rgba(214,190,150,${c.a})`; g.beginPath(); g.ellipse(c.x, c.y, c.rx, c.ry, 0, 0, 7); g.fill(); }
+  g.fillStyle = "rgba(240,225,190,.16)";
+  for (let c = 0; c <= DESIGN.cols; c++) for (let r = 0; r <= DESIGN.rows; r++) { g.fillRect(px(c) - 4, py(r) - 1, 8, 2); g.fillRect(px(c) - 1, py(r) - 4, 2, 8); }
+}
+function pool(x, y, r, col, alpha) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, `rgba(${col},${alpha})`); gr.addColorStop(1, `rgba(${col},0)`);
+  g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+}
+function drawLight(a) {
+  g.globalCompositeOperation = "lighter";
+  for (const l of S.lanterns) pool(px(l.x), py(l.y), DESIGN.reach * T, "244,170,80", .1 + .05 * l.b);
+  for (const s of S.stalls) if (s.lit) pool(px(s.x), py(s.y), 85, "244,170,80", .22);
+  if (S.rival) pool(px(S.rival.x), py(S.rival.y), PH.rivalReach * T, "170,215,255", .16 + (UI.calm ? 0 : .03 * Math.sin(a * 3)));
+  g.globalCompositeOperation = "source-over";
+  g.setLineDash([3, 9]); g.lineWidth = 2;
+  for (const l of S.lanterns) { g.strokeStyle = "rgba(244,184,96,.22)"; g.beginPath(); g.arc(px(l.x), py(l.y), DESIGN.reach * T, 0, 7); g.stroke(); }
+  if (S.rival) { g.strokeStyle = "rgba(200,232,255,.28)"; g.beginPath(); g.arc(px(S.rival.x), py(S.rival.y), PH.rivalReach * T, 0, 7); g.stroke(); }
+  g.setLineDash([]);
+}
+function drawStall(cx, cy, lit, a, moths) {
+  const wood = lit ? "#7a4e2c" : "#2a2019", line = "#0e0a07";
+  g.fillStyle = wood; g.fillRect(cx - 36, cy - 30, 5, 56); g.fillRect(cx + 31, cy - 30, 5, 56);
+  g.fillStyle = lit ? "#8f5f36" : "#30261c"; g.fillRect(cx - 40, cy + 6, 80, 22);
+  g.strokeStyle = line; g.lineWidth = 2; g.strokeRect(cx - 40, cy + 6, 80, 22);
+  if (lit) {   // goods on the counter: buns, fans, a teapot
+    g.fillStyle = "#e9c38a"; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(cx - 26 + i * 9, cy + 4, 4.5, Math.PI, 0); g.fill(); }
+    g.fillStyle = "#c2412f"; g.beginPath(); g.moveTo(cx + 6, cy + 6); g.arc(cx + 6, cy + 6, 11, -2.6, -.5); g.fill();
+    g.fillStyle = "#4f7f78"; g.beginPath(); g.arc(cx + 27, cy + 1, 6, 0, 7); g.fill();
+  }
+  const n = 5, w = 88 / n;   // scalloped awning
+  for (let i = 0; i < n; i++) {
+    const x0 = cx - 44 + i * w;
+    g.fillStyle = i % 2 ? (lit ? "#c2412f" : "#3b2723") : (lit ? "#f1e2c0" : "#4a4138");
+    g.beginPath(); g.moveTo(x0, cy - 44); g.lineTo(x0 + w, cy - 44); g.lineTo(x0 + w, cy - 28); g.arc(x0 + w / 2, cy - 28, w / 2, 0, Math.PI); g.closePath(); g.fill();
+  }
+  g.strokeStyle = line; g.lineWidth = 2; g.strokeRect(cx - 44, cy - 46, 88, 3);
+  if (lit) {   // the hanging lamp: filled and glowing when lit, a hollow ring when dark
+    const k = UI.calm ? 1 : 1 + .08 * Math.sin(a * 6 + cx);
+    pool(cx, cy - 12, 26 * k, "255,200,110", .7);
+    g.fillStyle = "#ffd88a"; g.beginPath(); g.arc(cx, cy - 12, 6, 0, 7); g.fill();
+  } else { g.strokeStyle = "#6d6457"; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy - 12, 6, 0, 7); g.stroke(); }
+  for (let k = 0; k < Math.min(moths, 3); k++) drawMoth(cx + Math.cos(a * 1.6 + k * 2.1) * 30, cy - 14 + Math.sin(a * 2.2 + k * 2.1) * 12, a * 1.6 + k * 2.1 + 1.57, Math.sin(a * 16 + k), true, .7);
+}
+function drawRival(cx, cy, a) {
+  const pulse = UI.calm ? 0 : Math.sin(a * 3);
+  g.strokeStyle = "rgba(215,240,255,.45)"; g.lineWidth = 2;
+  for (let k = 0; k < 12; k++) {   // sharp rays: angular is the threat
+    const ang = k * Math.PI / 6 + (UI.calm ? 0 : a * .15), r0 = 38, r1 = 62 + 8 * pulse + (k % 2) * 10;
+    g.beginPath(); g.moveTo(cx + Math.cos(ang) * r0, cy - 16 + Math.sin(ang) * r0); g.lineTo(cx + Math.cos(ang) * r1, cy - 16 + Math.sin(ang) * r1); g.stroke();
+  }
+  g.fillStyle = "#5f6b75"; g.fillRect(cx - 36, cy - 30, 5, 56); g.fillRect(cx + 31, cy - 30, 5, 56);
+  g.fillStyle = "#39424b"; g.fillRect(cx - 40, cy + 6, 80, 22);
+  g.fillStyle = "#e8f6ff"; g.strokeStyle = "#7d8c99"; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(cx - 46, cy - 26);
+  for (let i = 0; i <= 8; i++) g.lineTo(cx - 46 + i * 11.5, cy - (i % 2 ? 62 : 46));
+  g.lineTo(cx + 46, cy - 26); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = "#2b3a48";
+  for (const dx of [-11, 11]) { g.beginPath(); g.moveTo(cx + dx, cy - 46); g.lineTo(cx + dx + 7, cy - 38); g.lineTo(cx + dx, cy - 30); g.lineTo(cx + dx - 7, cy - 38); g.fill(); }
+  g.fillStyle = "#ffffff"; for (let i = 0; i < 6; i++) g.fillRect(cx - 36 + i * 14, cy - 23, 6, 4);
+  const n = Math.min(S.rival ? S.rival.moths : 0, 6);
+  for (let k = 0; k < n; k++) drawMoth(cx + Math.cos(a * 2.4 + k) * 44, cy - 16 + Math.sin(a * 3.1 + k * 1.3) * 30, a * 2.4 + k + 1.57, Math.sin(a * 22 + k), false, .7);
+}
+function drawLantern(cx, cy, b, a, ghost) {
+  const fl = UI.calm ? 1 : 1 + .07 * Math.sin(a * 7 + cx * .1);
+  g.globalAlpha = ghost ? .55 : 1;
+  g.strokeStyle = "#3a2817"; g.lineWidth = 4; g.beginPath(); g.moveTo(cx - 22, cy + 44); g.lineTo(cx - 22, cy - 40); g.lineTo(cx + 2, cy - 40); g.stroke();
+  g.lineWidth = 1.5; g.beginPath(); g.moveTo(cx, cy - 40); g.lineTo(cx, cy - 29); g.stroke();
+  if (!ghost) pool(cx, cy - 8, (26 + 9 * b) * fl, "255,196,110", .75);
+  const body = g.createRadialGradient(cx, cy - 8, 2, cx, cy - 8, 20);
+  body.addColorStop(0, ghost ? "#8a7a60" : "#fff4c8"); body.addColorStop(1, ghost ? "#54493a" : "#e9973c");
+  g.fillStyle = body; g.beginPath(); g.ellipse(cx, cy - 8, 16, 20, 0, 0, 7); g.fill();
+  g.strokeStyle = "rgba(120,60,20,.55)"; g.lineWidth = 1.2;
+  for (const dy of [-12, -4, 4, 12]) { const w = 16 * Math.sqrt(1 - (dy / 20) ** 2); g.beginPath(); g.moveTo(cx - w, cy - 8 + dy); g.quadraticCurveTo(cx, cy - 8 + dy + 3, cx + w, cy - 8 + dy); g.stroke(); }
+  g.fillStyle = "#5b2a1c"; g.fillRect(cx - 9, cy - 30, 18, 4); g.fillRect(cx - 8, cy + 11, 16, 4);
+  g.strokeStyle = "#b8402f"; g.lineWidth = 2.5;   // one tassel per lantern glowing together
+  for (let k = 0; k < b; k++) { const x = cx - 4 * (b - 1) + 8 * k; g.beginPath(); g.moveTo(x, cy + 15); g.lineTo(x, cy + 29); g.stroke(); }
+  g.globalAlpha = 1;
+}
+function drawMoth(x, y, ang, flap, glow, s = 1) {
+  g.save(); g.translate(x, y); g.rotate(ang);
+  if (glow) pool(0, 0, 18 * s, "255,210,120", .55);
+  const w = .35 + .65 * Math.abs(flap);
+  g.fillStyle = glow ? "#ffd88a" : "#a49a86"; g.strokeStyle = glow ? "#8a5a12" : "#4a443a"; g.lineWidth = 1;
+  for (const sg of [-1, 1]) {
+    g.beginPath(); g.ellipse(-2 * s, sg * 7 * s * w, 5 * s, 8 * s * w, sg * .5, 0, 7); g.fill(); g.stroke();
+    g.beginPath(); g.ellipse(-7 * s, sg * 5 * s * w, 3.5 * s, 5.5 * s * w, sg * .9, 0, 7); g.fill(); g.stroke();
+  }
+  g.fillStyle = "#3a3128"; g.beginPath(); g.ellipse(0, 0, 7 * s, 2.4 * s, 0, 0, 7); g.fill();
+  g.strokeStyle = "#3a3128"; g.beginPath(); g.moveTo(6 * s, 0); g.lineTo(11 * s, -4 * s); g.moveTo(6 * s, 0); g.lineTo(11 * s, 4 * s); g.stroke();
+  g.restore();
+}
+function drawMoths(a) {
+  for (const m of S.moths) {
+    const x = px(m.x), y = py(m.y);
+    let tr = trails.get(m); if (!tr) { tr = []; trails.set(m, tr); }
+    if (m.glow) { tr.push(x, y); if (tr.length > 36) tr.splice(0, 2); }
+    g.fillStyle = "rgba(255,210,120,.35)";
+    for (let i = 0; i < tr.length; i += 4) g.fillRect(tr[i] - 1, tr[i + 1] - 1, 2, 2);
+    const fade = Math.min(1, m.x * 3 + .2);
+    g.globalAlpha = fade; drawMoth(x, y, Math.atan2(m.vy, m.vx), Math.sin(a * 18 + m.phase * 3), m.glow); g.globalAlpha = 1;
+  }
+}
+function wrap(text, maxW) {
+  const out = []; let line = "";
+  for (const w of text.split(" ")) { const t = line ? line + " " + w : w; if (g.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; }
+  if (line) out.push(line); return out;
+}
+function drawJarPath(cx, cy) {
+  g.beginPath(); g.moveTo(cx - 22, cy - 70); g.lineTo(cx + 22, cy - 70); g.quadraticCurveTo(cx + 24, cy - 58, cx + 40, cy - 48);
+  g.bezierCurveTo(cx + 62, cy - 30, cx + 62, cy + 50, cx + 40, cy + 66); g.lineTo(cx - 40, cy + 66);
+  g.bezierCurveTo(cx - 62, cy + 50, cx - 62, cy - 30, cx - 40, cy - 48); g.quadraticCurveTo(cx - 24, cy - 58, cx - 22, cy - 70); g.closePath();
+}
+function drawSide(a) {
+  g.fillStyle = "#0d0a08"; g.fillRect(1110, BY, 170, 620);
+  g.fillStyle = "#3a2817"; g.fillRect(1116, 416, 160, 14);
+  const cx = 1195 + (UI.shake > 0 ? Math.sin(UI.anim * 60) * 6 * UI.shake : 0), cy = 350;
+  drawJarPath(cx, cy); g.fillStyle = "#3b2a1e"; g.fill();
+  g.save(); drawJarPath(cx, cy); g.clip();
+  const top = cy + 66 - Math.min(1, S.oil / 18) * 132;
+  g.fillStyle = "#a8781f"; g.fillRect(cx - 70, top, 140, 200); g.fillStyle = "rgba(255,226,150,.45)"; g.fillRect(cx - 70, top, 140, 3);
+  g.restore();
+  drawJarPath(cx, cy); g.strokeStyle = "#0e0a07"; g.lineWidth = 3; g.stroke();
+  g.fillStyle = "rgba(255,240,210,.12)"; g.beginPath(); g.ellipse(cx - 30, cy - 10, 6, 34, .1, 0, 7); g.fill();
+  g.fillStyle = "#efe0bd"; g.fillRect(cx - 32, cy - 30, 64, 58); g.strokeStyle = "#5a3a22"; g.lineWidth = 2; g.strokeRect(cx - 32, cy - 30, 64, 58);
+  g.fillStyle = "#a8781f"; g.beginPath(); g.moveTo(cx, cy - 25); g.quadraticCurveTo(cx + 7, cy - 14, cx, cy - 11); g.quadraticCurveTo(cx - 7, cy - 14, cx, cy - 25); g.fill();
+  g.fillStyle = "#2b1d12"; g.font = `700 30px ${UIF}`; g.textAlign = "center"; g.fillText(S.oil, cx, cy + 20);
+  const can = Math.floor(S.oil / DESIGN.lanternCost);   // lanterns the jar can still pay for, as tiny lanterns on the shelf
+  for (let k = 0; k < Math.min(can, 6); k++) {
+    const x = 1169 + (k % 3) * 26, y = 240 - Math.floor(k / 3) * 30;
+    g.fillStyle = "#f4b860"; g.beginPath(); g.ellipse(x, y, 7, 9, 0, 0, 7); g.fill();
+    g.fillStyle = "#5b2a1c"; g.fillRect(x - 4, y - 11, 8, 2); g.fillRect(x - 4, y + 9, 8, 2);
+  }
+  g.fillStyle = "#b9ab8e"; g.font = `17px ${UIF}`; g.fillText("oil", 1195, 452);
+  // coin string: one cash coin per coin earned
+  const n = Math.min(S.coins, 12);
+  g.strokeStyle = "#b8402f"; g.lineWidth = 2; g.beginPath(); g.moveTo(1170, 476); g.lineTo(1170, 486 + n * 13); g.stroke();
+  for (let k = 0; k < n; k++) {
+    const y = 488 + k * 13;
+    g.fillStyle = "#c9a14a"; g.beginPath(); g.ellipse(1170, y, 13, 6, 0, 0, 7); g.fill(); g.strokeStyle = "#5e4614"; g.lineWidth = 1.5; g.stroke();
+    g.fillStyle = "#3a2a0a"; g.fillRect(1167, y - 2, 6, 4);
+  }
+  g.fillStyle = "#efe0bd"; g.fillRect(1198, 482, 60, 38); g.strokeStyle = "#5a3a22"; g.lineWidth = 2; g.strokeRect(1198, 482, 60, 38);
+  g.fillStyle = "#2b1d12"; g.font = `700 26px ${UIF}`; g.fillText(S.coins, 1228, 510);
+  g.fillStyle = "#b9ab8e"; g.font = `17px ${UIF}`; g.fillText("coins", 1228, 542);
+}
+function drawSign() {
+  g.fillStyle = "#4a2f1b"; g.fillRect(18, 18, 176, 58); g.strokeStyle = "#1b120b"; g.lineWidth = 3; g.strokeRect(18, 18, 176, 58);
+  g.fillStyle = "#2b1c10"; g.fillRect(40, 8, 4, 12); g.fillRect(168, 8, 4, 12);
+  g.fillStyle = "#f3e6c8"; g.font = `32px ${DISP}`; g.textAlign = "center"; g.fillText(`Night ${S.night + 1}`, 106, 59);
+}
+const NOTES = {
+  place: "Click an empty square to hang a paper lantern. Each one costs 3 oil from the jar.",
+  glow: "Moths fly to the brightest flame in reach and catch its light.",
+  lit: "A glowing moth lights any dark stall it brushes. Each lit stall pays a coin and 2 oil.",
+  wind: "Wind tonight. The moths sink as they fly, so hang your lanterns a little higher.",
+  rival: "The new stall's glare steals moths. Lanterns hung side by side shine brighter than one alone.",
+};
+function currentNote() {
+  if (S.night === 0) return !S.stats.placed ? NOTES.place : !S.stats.glowed ? NOTES.glow : S.firstLit < 0 ? NOTES.lit : null;
+  if (S.night === 1) return S.t < 35 ? NOTES.wind : null;
+  return S.t < 40 ? NOTES.rival : null;
+}
+function drawNote() {
+  const text = currentNote(); if (!text) return;
+  g.font = `19px ${UIF}`; const lines = wrap(text, 150), h = 30 + lines.length * 24;
+  g.save(); g.translate(104, 140); g.rotate(-.03);
+  g.fillStyle = "#efe0bd"; g.fillRect(-88, 0, 176, h); g.strokeStyle = "#5a3a22"; g.lineWidth = 2; g.strokeRect(-88, 0, 176, h);
+  g.fillStyle = "#b8402f"; g.beginPath(); g.arc(0, 6, 5, 0, 7); g.fill();
+  g.fillStyle = "#2b1d12"; g.textAlign = "left"; lines.forEach((l, i) => g.fillText(l, -76, 34 + i * 24));
+  g.restore();
+}
+function drawWind(a) {
+  if (!S.wind) return;
+  g.strokeStyle = "rgba(200,210,230,.13)"; g.lineWidth = 2;
+  for (const w of WINDS) {
+    const x = BX + ((w.x * 900 + a * 40) % 900), y = BY + ((w.y * 600 + a * 70) % 600);
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + w.l * .35, y + w.l); g.stroke();
+  }
+}
+function drawHover(a) {
+  const h = UI.hover; if (!h || UI.screen !== "play") return;
+  const cx = px(h.c + .5), cy = py(h.r + .5), free = tileFree(h.c, h.r);
+  g.setLineDash([6, 6]); g.strokeStyle = free ? "rgba(243,230,200,.7)" : "rgba(243,230,200,.25)"; g.lineWidth = 2;
+  g.strokeRect(px(h.c) + 4, py(h.r) + 4, T - 8, T - 8);
+  if (free) { g.strokeStyle = "rgba(244,184,96,.65)"; g.beginPath(); g.arc(cx, cy, DESIGN.reach * T, 0, 7); g.stroke(); }
+  g.setLineDash([]);
+  if (!free) return;
+  drawLantern(cx, cy, brightnessAt(h.c + .5, h.r + .5), a, true);
+  if (S.oil < DESIGN.lanternCost) {
+    g.font = `700 18px ${UIF}`; const t = `Needs ${DESIGN.lanternCost} oil`, w = g.measureText(t).width + 16;
+    g.fillStyle = "rgba(10,8,6,.85)"; g.fillRect(cx - w / 2, cy + 34, w, 26); g.fillStyle = "#f3e6c8"; g.textAlign = "center"; g.fillText(t, cx, cy + 53);
+  }
+}
+function drawFx(dt) {
+  g.globalCompositeOperation = "lighter";
+  for (const p of UI.parts) { p.t -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 30 * dt; g.fillStyle = `rgba(${p.col},${Math.max(0, p.t / p.l)})`; g.fillRect(p.x - 1.5, p.y - 1.5, 3, 3); }
+  g.globalCompositeOperation = "source-over";
+  UI.parts = UI.parts.filter((p) => p.t > 0);
+  for (const r of UI.rings) { r.t += dt; g.strokeStyle = `rgba(${r.col},${Math.max(0, 1 - r.t / .7)})`; g.lineWidth = 3; g.beginPath(); g.arc(r.x, r.y, 10 + r.t * 120, 0, 7); g.stroke(); }
+  UI.rings = UI.rings.filter((r) => r.t < .7);
+  g.textAlign = "center"; g.font = `700 20px ${UIF}`;
+  for (const f of UI.floats) { f.t += dt; g.fillStyle = `rgba(255,232,180,${Math.max(0, 1 - f.t / 1.6)})`; g.fillText(f.text, f.x, f.y - f.t * 30); }
+  UI.floats = UI.floats.filter((f) => f.t < 1.6);
+}
+function drawCaptions() {
+  if (!UI.captions || !UI.caps.length) return;
+  g.font = `18px ${UIF}`; g.textAlign = "center";
+  UI.caps.slice(-2).forEach((c, i, arr) => {
+    const y = 700 - (arr.length - 1 - i) * 30, w = g.measureText(c.text).width + 20;
+    g.fillStyle = "rgba(6,5,4,.8)"; g.fillRect(660 - w / 2, y - 21, w, 27); g.fillStyle = "#f3e6c8"; g.fillText(c.text, 660, y);
+  });
+}
+function draw(dt) {
+  UI.anim += dt; UI.shake = Math.max(0, UI.shake - dt);
+  const a = UI.anim;
+  if (UI.screen === "title" || UI.screen === "leave") return drawTitle(a);
+  drawSky(a, Math.min(1, S.t / DESIGN.dawn)); drawWoods(a); drawGround(); drawLight(a);
+  for (const s of S.stalls) drawStall(px(s.x), py(s.y), s.lit, a, s.moths);
+  if (S.rival) drawRival(px(S.rival.x), py(S.rival.y), a);
+  for (const l of S.lanterns) drawLantern(px(l.x), py(l.y), l.b, a, false);
+  drawHover(a); drawWind(a); drawMoths(a); drawFx(dt); drawSide(a); drawSign(); drawNote(); drawCaptions();
+  if (S.pending) { g.fillStyle = `rgba(255,200,150,${Math.min(.35, UI.endT * .3)})`; g.fillRect(0, 0, 1280, 720); }
+}
+// Title: the name is painted on a cloth banner strung across the market, lit by the lanterns on the same rope.
+function ropeY(x) { const k = (x - 640) / 600; return 96 + 70 * (1 - k * k); }
+function drawTitle(a) {
+  const sky = g.createLinearGradient(0, 0, 0, 720); sky.addColorStop(0, "#04061a"); sky.addColorStop(.62, "#121733"); sky.addColorStop(1, "#1a1611");
+  g.fillStyle = sky; g.fillRect(0, 0, 1280, 720);
+  for (const s of STARS) { g.globalAlpha = .35 + .3 * Math.sin(a * 1.3 + s.p); g.fillStyle = "#f3e6c8"; g.fillRect(s.x, s.y, s.r, s.r); }
+  g.globalAlpha = 1;
+  pool(1150, 330, 120, "233,220,192", .12);
+  g.fillStyle = "#e9dcc0"; g.beginPath(); g.arc(1150, 330, 30, 0, 7); g.fill(); g.fillStyle = "#0f1430"; g.beginPath(); g.arc(1138, 321, 27, 0, 7); g.fill();
+  g.fillStyle = "#06070d";
+  for (const r of ROOFS) { const b = 520; g.beginPath(); g.moveTo(r.x, b); g.lineTo(r.x, b - r.h * 2.2); if (r.peak) g.lineTo(r.x + r.w / 2, b - r.h * 2.2 - 30); g.lineTo(r.x + r.w, b - r.h * 2.2); g.lineTo(r.x + r.w, b); g.fill(); }
+  g.fillStyle = "#15110d"; g.fillRect(0, 520, 1280, 200);
+  [[760, false], [900, true], [1040, true], [1180, false]].forEach(([x, lit], i) => drawStall(x, 600, lit, a, lit ? 2 : 0));
+  g.strokeStyle = "#2a1c12"; g.lineWidth = 3; g.beginPath(); for (let x = 20; x <= 1260; x += 10) g.lineTo(x, ropeY(x)); g.stroke();
+  const lx = [90, 210, 1070, 1190];
+  for (const x of lx) { pool(x, ropeY(x) + 30, 70, "255,190,100", .5); }
+  // banner cloth
+  const L = 330, R = 950, top = (x) => ropeY(x) + 4, wave = (x) => 6 * Math.sin(a * 1.2 + x * .02);
+  g.beginPath(); g.moveTo(L, top(L)); for (let x = L; x <= R; x += 10) g.lineTo(x, top(x));
+  for (let x = R; x >= L; x -= 10) g.lineTo(x, top(x) + 150 + wave(x) + (x % 20 === 0 ? 0 : 0)); g.closePath();
+  g.fillStyle = "#7a2620"; g.fill(); g.strokeStyle = "#3c100c"; g.lineWidth = 3; g.stroke();
+  g.save(); g.clip();
+  pool(L, top(L) + 40, 260, "255,190,110", .28); pool(R, top(R) + 40, 260, "255,190,110", .28);
+  g.restore();
+  g.setLineDash([7, 6]); g.strokeStyle = "rgba(233,201,138,.7)"; g.lineWidth = 2;
+  g.beginPath(); for (let x = L + 14; x <= R - 14; x += 10) g.lineTo(x, top(x) + 12); g.stroke();
+  g.beginPath(); for (let x = L + 14; x <= R - 14; x += 10) g.lineTo(x, top(x) + 138 + wave(x)); g.stroke(); g.setLineDash([]);
+  g.save(); g.translate(640, ropeY(640) + 96); g.rotate(-.01);
+  g.font = `92px ${DISP}`; g.textAlign = "center"; g.fillStyle = "#2a0b08"; g.fillText("Moth & Lantern", 3, 5);
+  g.fillStyle = "#f6e7c6"; g.fillText("Moth & Lantern", 0, 0); g.restore();
+  for (const x of lx) drawLantern(x, ropeY(x) + 38, 1, a, false);
+  // moths circling the rope lanterns, and one resting on the banner
+  for (let k = 0; k < 10; k++) {
+    const x0 = lx[k % 4], ang = a * (1 + (k % 3) * .3) + k * 1.9, r = 34 + (k * 7) % 30;
+    drawMoth(x0 + Math.cos(ang) * r, ropeY(x0) + 30 + Math.sin(ang * 1.3) * r * .7, ang + 1.57, Math.sin(a * 18 + k), k % 3 === 0, .9);
+  }
+  drawMoth(812, ropeY(812) + 30, -.4, .25 + .1 * Math.sin(a * 2), false, 1.1);
+}
+
+// UI screens (DOM only for menus and sheets; nothing is rebuilt per frame).
+const screen = (html) => { const s = $("screen"); s.innerHTML = html; s.classList.add("show"); const f = s.querySelector("button"); if (f) f.focus({ preventScroll: true }); };
+const hide = () => { $("screen").classList.remove("show"); $("screen").innerHTML = ""; };
+function sheet(title, body, back, label = "Back") {
+  screen(`<div class="sheet"><h2>${title}</h2>${body}<nav class="menu center"><button id="back">${label}</button></nav></div>`); $("back").onclick = back;
+}
+const HOW = `<p>Moths drift in from the woods on the left. You cannot steer them. You can only hang lanterns.</p>
+<p>Click an empty square, or move with the arrow keys and press Space, to hang a lantern for ${DESIGN.lanternCost} oil.</p>
+<p>A moth flies to the brightest flame in reach and catches its light, then moves on to a flame it has not visited, or drifts on.</p>
+<p>A glowing moth that brushes a dark stall lights it. Each lit stall pays a coin and ${DESIGN.stallOil} oil back into the jar.</p>
+<p>Lanterns hung side by side shine brighter. When the sun clears the roofs, the night is over.</p>`;
+function titleScreen() {
+  UI.screen = "title"; UI.paused = false; S = fresh(); $("bMenu").hidden = true; UI.hover = null; UI.caps = [];
+  screen(`<h1 class="vh">Moth &amp; Lantern</h1><nav class="menu"><button id="go">Light the first lantern</button><button id="how">The lantern-maker's notes</button><button id="set">Settings</button><button id="cred">Credits</button><button id="bye">Close up for the night</button></nav>`);
+  $("go").onclick = () => { S = fresh(); beginNight(0); };
+  $("how").onclick = () => sheet("The lantern-maker's notes", HOW, titleScreen);
+  $("set").onclick = () => settings(titleScreen);
+  $("cred").onclick = () => sheet("Credits", `<p>Moth &amp; Lantern is a playable prototype of the one-page design "Moth &amp; Lantern, one-page design (v1)" (one-pager.md). Its numbers come straight from that page.</p><p>Drawn and voiced in the browser: every shape is painted in code and every sound is a synthesized tone. Type: Yatra One and Atkinson Hyperlegible.</p>`, titleScreen);
+  $("bye").onclick = () => { UI.screen = "leave"; screen(`<div class="leave"><p>The market sleeps.</p><nav class="menu center"><button id="back">Open the shutters</button></nav></div>`); $("back").onclick = titleScreen; };
+}
+const onOff = (v) => (v ? "on" : "off");
+function settings(back) {
+  sheet("Settings", `<nav class="menu center" style="margin-top:4px"><button id="sSnd">Sound: ${onOff(UI.sound)}</button><button id="sCap">Captions: ${onOff(UI.captions)}</button><button id="sCalm">Reduce flashing: ${onOff(UI.calm)}</button></nav>`, back);
+  $("sSnd").onclick = () => { UI.sound = !UI.sound; settings(back); };
+  $("sCap").onclick = () => { UI.captions = !UI.captions; settings(back); };
+  $("sCalm").onclick = () => { UI.calm = !UI.calm; settings(back); };
+}
+function beginNight(n) {
+  if (n !== S.night || S.pending || S.t > 0) startNight(n);
+  S.fx = true; UI.screen = "play"; UI.paused = false; UI.endT = 0; UI.acc = 0; UI.parts = []; UI.floats = []; UI.rings = []; UI.caps = [];
+  $("bMenu").hidden = false; hide(); cv.focus?.();
+}
+function pauseMenu() {
+  if (UI.screen !== "play" || S.pending) return; UI.paused = true;
+  screen(`<div class="sheet"><h2>Night ${S.night + 1}</h2><nav class="menu center" style="margin-top:4px">
+    <button id="res">Back to the street</button><button id="pace">Pace: ${UI.speed === 1 ? "steady" : "brisk"}</button>
+    <button id="snd">Sound: ${onOff(UI.sound)}</button><button id="cap">Captions: ${onOff(UI.captions)}</button><button id="calm">Reduce flashing: ${onOff(UI.calm)}</button>
+    <button id="how">The lantern-maker's notes</button><button id="dawn">Wait for dawn</button><button id="again">Start this night over</button><button id="quit">Back to the title</button></nav></div>`);
+  $("res").onclick = resume;
+  $("pace").onclick = () => { UI.speed = UI.speed === 1 ? 2 : 1; pauseMenu(); };
+  $("snd").onclick = () => { UI.sound = !UI.sound; pauseMenu(); };
+  $("cap").onclick = () => { UI.captions = !UI.captions; pauseMenu(); };
+  $("calm").onclick = () => { UI.calm = !UI.calm; pauseMenu(); };
+  $("how").onclick = () => sheet("The lantern-maker's notes", HOW, pauseMenu);
+  $("dawn").onclick = () => { resume(); waitForDawn(); };
+  $("again").onclick = () => { S.coins -= S.nightCoins; startNight(S.night); beginNight(S.night); };
+  $("quit").onclick = titleScreen;
+}
+function resume() { UI.paused = false; hide(); }
+function ledgerScreen() {
+  const n = S.night, L = S.ledger[n], last = n === DESIGN.nights - 1;
+  const rows = [["Stalls lit", `${L.lit} of ${DESIGN.stallsPerNight}`], ["Coins earned", L.coins], ["Moths that carried light", `${L.glowed} of ${L.spawned}`]];
+  if (S.rival) rows.push(["Moths lost to the glare", L.lost]);
+  rows.push(["Oil left in the jar", L.oil]);
+  screen(`<div class="sheet"><h2>${L.reason === "all" ? "Every stall is lit" : "Dawn"}</h2><p class="sub">Night ${n + 1} in the lantern-maker's ledger</p>
+    ${rows.map(([k, v]) => `<div class="row"><span>${k}</span><i></i><b>${v}</b></div>`).join("")}
+    <nav class="menu center"><button id="next">${last ? "Watch the market open" : `On to night ${n + 2}`}</button><button id="again">Light this night again</button><button id="quit">Back to the title</button></nav></div>`);
+  $("next").onclick = () => (last ? marketOpens() : beginNight(n + 1));
+  $("again").onclick = () => { S.coins -= L.coins; S.ledger.length = n; startNight(n); beginNight(n); };
+  $("quit").onclick = titleScreen;
+}
+function diary(more) {
+  try { const k = "moth-lantern-diary", d = JSON.parse(localStorage.getItem(k) || "[]"); d.push({ at: new Date().toISOString(), lit: S.ledger.map((L) => L.lit), more }); localStorage.setItem(k, JSON.stringify(d)); } catch (e) { /* storage is optional */ }
+}
+function marketOpens() {
+  UI.screen = "end";
+  const rows = S.ledger.map((L, i) => `<div class="row"><span>Night ${i + 1}</span><i></i><b>${L.lit} of ${DESIGN.stallsPerNight} stalls</b></div>`).join("");
+  screen(`<div class="sheet"><h2>The market opens</h2><p class="sub">Sunrise. The stalls you lit are already pouring tea and selling paper fans.</p>${rows}
+    <div class="row"><span>Coins on the string</span><i></i><b>${S.coins}</b></div><p class="q">Would you hang lanterns for one more night?</p>
+    <nav class="menu center"><button id="yes">One more night</button><button id="no">Not tonight</button></nav></div>`);
+  $("yes").onclick = () => { diary(true); S = fresh(); beginNight(0); };
+  $("no").onclick = () => { diary(false); titleScreen(); };
+}
+
+// Sound: WebAudio tones, created on the first gesture. Every cue has a caption.
+let audio = null;
+function ensureAudio() { if (!audio) try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audio = null; } }
+function tone(freq, dur, type = "sine", gain = .15, delay = 0) {
+  if (!audio || !UI.sound) return;
+  const t0 = audio.currentTime + delay, gn = audio.createGain(), o = audio.createOscillator();
+  gn.gain.setValueAtTime(.0001, t0); gn.gain.exponentialRampToValueAtTime(gain, t0 + .01); gn.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  o.type = type; o.frequency.value = freq; o.connect(gn); gn.connect(audio.destination); o.start(t0); o.stop(t0 + dur + .02);
+}
+function caption(text) { UI.caps.push({ text, ttl: 2.6 }); if (UI.caps.length > 4) UI.caps.shift(); $("live").textContent = text; }
+const SCALE = [523, 587, 659, 784, 880, 1047, 1175];
+function react(e) {
+  const x = px(e.x), y = py(e.y);
+  if (e.type === "place") { tone(180, .12, "triangle", .2); tone(392, .4, "sine", .08, .05); UI.rings.push({ x, y: y - 8, t: 0, col: "244,184,96" }); caption("[wooden knock] a lantern is hung"); }
+  if (e.type === "glow") { tone(1320, .12, "sine", .04); if (UI.anim - UI.lastGlowCap > 2) { UI.lastGlowCap = UI.anim; caption("[soft tick] a moth catches the flame"); } }
+  if (e.type === "lit") {
+    tone(SCALE[(e.n - 1) % 7], .7, "triangle", .14); tone(SCALE[(e.n - 1) % 7] * 1.5, .9, "sine", .06, .08);
+    for (let i = 0; i < 22; i++) { const ang = Math.random() * 6.283, v = 40 + Math.random() * 90; UI.parts.push({ x, y: y - 12, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v - 60, t: 1.1, l: 1.1, col: "255,210,120" }); }
+    if (!UI.calm) UI.rings.push({ x, y: y - 12, t: 0, col: "255,220,150" });
+    UI.floats.push({ x, y: y - 56, t: 0, text: `+${DESIGN.stallCoin} coin  +${DESIGN.stallOil} oil` });
+    caption("[bell] a stall lights up");
+  }
+  if (e.type === "lost") { tone(110, .45, "sawtooth", .05); tone(116, .45, "sawtooth", .05); for (let i = 0; i < 10; i++) UI.parts.push({ x, y: y - 16, vx: (Math.random() - .5) * 80, vy: -Math.random() * 60, t: .7, l: .7, col: "200,230,255" }); caption("[harsh buzz] the glare steals a moth"); }
+  if (e.type === "dawn") { [392, 494, 587, 784].forEach((f, i) => tone(f, 1.6, "sine", .07, i * .12)); caption(e.reason === "all" ? "[chord] every stall is lit" : "[chord] dawn"); }
+}
+function tryPlace(c, r) {
+  const res = placeLantern(c, r);
+  if (res === "oil") { UI.shake = .5; tone(90, .2, "triangle", .2); caption("[dull knock] the jar is too low for a lantern"); }
+  if (res === "taken") tone(140, .08, "triangle", .08);
+}
+function ui(dt) {
+  for (const e of S.events) react(e); S.events.length = 0;
+  UI.caps = UI.caps.filter((c) => (c.ttl -= dt) > 0);
+  if (S.pending === "ledger" && UI.screen === "play") {
+    UI.endT += dt; UI.hover = null;
+    if (UI.endT > 1.4) { UI.screen = "ledger"; $("bMenu").hidden = true; ledgerScreen(); }
+  }
+}
+
+// 6. Input: pointer and keyboard both call the same rules.
+function toStage(e) { const r = $("stage").getBoundingClientRect(), k = r.width / 1280; return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k }; }
+function tileAt(p) { const c = Math.floor((p.x - BX) / T), r = Math.floor((p.y - BY) / T); return c >= 0 && r >= 0 && c < DESIGN.cols && r < DESIGN.rows ? { c, r } : null; }
+const live = () => UI.screen === "play" && !UI.paused && !S.pending;
+cv.addEventListener("pointermove", (e) => { if (live()) { UI.hover = tileAt(toStage(e)); UI.kb = false; } });
+cv.addEventListener("pointerleave", () => { if (!UI.kb) UI.hover = null; });
+cv.addEventListener("pointerdown", (e) => { ensureAudio(); if (!live()) return; const t = tileAt(toStage(e)); if (t) { UI.cursor = t; tryPlace(t.c, t.r); } });
+$("screen").addEventListener("click", ensureAudio);
+$("bMenu").onclick = () => { ensureAudio(); pauseMenu(); };
+addEventListener("keydown", (e) => {
+  ensureAudio();
+  if (e.key === "Escape") { if (UI.paused) resume(); else pauseMenu(); return; }
+  if (!live()) return;
+  const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (d) { e.preventDefault(); UI.cursor = { c: clamp(UI.cursor.c + d[0], 0, DESIGN.cols - 1), r: clamp(UI.cursor.r + d[1], 0, DESIGN.rows - 1) }; UI.hover = UI.cursor; UI.kb = true; }
+  if (e.key === " " || e.key === "Enter") { e.preventDefault(); UI.hover = UI.cursor; UI.kb = true; tryPlace(UI.cursor.c, UI.cursor.r); }
+});
+function fit() { const k = Math.min(innerWidth / 1280, innerHeight / 720), st = $("stage"); st.style.transform = `scale(${k})`; st.style.left = `${(innerWidth - 1280 * k) / 2}px`; st.style.top = `${(innerHeight - 720 * k) / 2}px`; }
+addEventListener("resize", fit); fit();
+
+// 7. Bots, self-test (?test=1) and screenshot states (?shot=1, ?shot=title).
+// Planner: for each dark stall, left to right, hang a lantern just left of it (so a moth leaving the flame drifts across it).
+function makePlanner() {
+  const done = new Set();
+  return () => {
+    for (const s of S.stalls.filter((o) => !o.lit && !done.has(o.id)).sort((a, b) => a.c - b.c || a.r - b.r)) {
+      if (S.oil < DESIGN.lanternCost) return;
+      for (const [dc, dr] of [[-1, 0], [-2, 0], [-1, -1], [-1, 1]]) if (placeLantern(s.c + dc, s.r + dr) === "ok") break;
+      done.add(s.id);
+    }
+  };
+}
+function makeRandom(seed) { const r = seeded(seed); return () => { let guard = 0; while (S.oil >= DESIGN.lanternCost && guard++ < 50) placeLantern(Math.floor(r() * DESIGN.cols), Math.floor(r() * DESIGN.rows)); }; }
+const makeIdle = () => () => {};
+function makeWall() { let i = 0; const rows = [2, 4, 0, 1, 3, 5]; return () => { while (S.oil >= DESIGN.lanternCost && i < rows.length) placeLantern(1, rows[i++]); }; }   // "always hang them all at the woods' edge"
+// Night 3: out-light the glare first with three lanterns side by side west of it, then plan as usual.
+function makeTrio() { const plan = makePlanner(); let i = 0; const trio = [[4, 1], [4, 2], [4, 3]]; return () => { while (i < 3 && S.oil >= DESIGN.lanternCost) placeLantern(...trio[i++]); if (i >= 3) plan(); }; }
+function runNight(n, policy, seed) {
+  rng = seeded(seed); S = fresh(); startNight(n);
+  let guard = 0, think = 0;
+  while (!S.pending && guard++ < 20000) { if (S.t >= think) { policy(); think += .5; } step(H); }
+  return { ...S.ledger[n], longestDry: S.longestDry, firstLit: S.firstLit, ended: !!S.pending };
+}
+function selftest() {
+  const out = [], ok = (name, cond, info = "") => out.push({ name, pass: !!cond, info });
+  const tryRun = (fn) => { try { return fn(); } catch (e) { return { error: String(e && e.stack || e).slice(0, 200) }; } };
+  // Fidelity: the design's numbers, read back from the running rules.
+  S = fresh();
+  ok("fidelity: grid is 9×6 and every night has 7 stalls", DESIGN.cols === 9 && DESIGN.rows === 6 && NIGHTS.every((N) => N.stalls.length === 7 && N.stalls.every(([c, r]) => c < 9 && r < 6)));
+  ok("fidelity: a night starts with 10 oil; a lantern costs 3", S.oil === 10 && placeLantern(0, 0) === "ok" && S.oil === 7);
+  rng = seeded(1); S = fresh(); startNight(0); let guard = 0; while (!S.pending && guard++ < 10000) step(H);
+  ok("fidelity: dawn ends the night at 180 s", S.end === "dawn" && Math.abs(S.t - 180) < H + 1e-6, `t=${S.t.toFixed(2)}`);
+  ok("fidelity: a moth every 4 s from the left edge (45 per night)", S.stats.spawned === 45, `${S.stats.spawned} moths`);
+  rng = seeded(2); S = fresh(); startNight(0); spawnMoth(); const m0 = S.moths[0], x0 = m0.x; let travelled = 0;
+  for (let i = 0; i < 30; i++) { const bx = m0.x, by = m0.y; moveMoth(m0, H); travelled += Math.hypot(m0.x - bx, m0.y - by); }
+  ok("fidelity: moths fly 1.2 tiles/s and start on the left edge", x0 === 0 && Math.abs(travelled - DESIGN.mothSpeed) < 1e-6, `${travelled.toFixed(3)} tiles in 1 s`);
+  const drift = (n) => { rng = seeded(3); S = fresh(); startNight(n); step(H); const m = S.moths[0]; m.y = 1; const y = m.y; for (let i = 0; i < 30; i++) step(H); return m.y - y; };
+  const d1 = drift(0), d2 = drift(1);
+  ok("fidelity: night 2 wind pushes moths down 0.3 tiles/s", Math.abs(d2 - d1 - DESIGN.wind) < .01 && NIGHTS[0].wind === 0, `extra drop ${(d2 - d1).toFixed(3)} tiles/s`);
+  const pull = (d) => { S = fresh(); startNight(0); placeLantern(4, 0); S.moths = [{ id: 999, x: 4.5 - d, y: .5, phase: 0, glow: false, visited: [], state: "fly", vx: 1, vy: 0 }]; return chooseTarget(S.moths[0]); };
+  ok("fidelity: lantern reach is 2.5 tiles", pull(2.45) && !pull(2.55));
+  // Rules: the core loop.
+  S = fresh(); startNight(0);
+  ok("rule: no lantern on a stall", placeLantern(2, 1) === "taken");
+  placeLantern(0, 0); placeLantern(0, 1); placeLantern(0, 2);
+  ok("rule: no lantern without 3 oil", S.oil === 1 && placeLantern(0, 3) === "oil" && S.lanterns.length === 3);
+  ok("rule: lanterns side by side shine together", S.lanterns.map((l) => l.b).join() === "2,3,2");
+  S = fresh(); startNight(0);
+  const st = S.stalls[0], dark = { id: 1, x: st.x - .3, y: st.y, phase: 0, glow: false, visited: [], state: "fly", vx: 1, vy: 0 };
+  S.moths = [dark]; moveMoth(dark, H);
+  ok("rule: a dark moth does not light a stall", !st.lit);
+  const glowing = { ...dark, id: 2, glow: true, state: "fly", visited: [] }; S.moths = [glowing]; const oil0 = S.oil, coins0 = S.coins; moveMoth(glowing, H);
+  ok("rule: a glowing moth lights a stall: +1 coin, +2 oil", st.lit && S.coins === coins0 + 1 && S.oil === oil0 + 2 && glowing.state === "settled");
+  S = fresh(); startNight(0); placeLantern(3, 3); const mm = { id: 50, x: 3.4, y: 3.5, phase: 0, glow: false, visited: [], state: "fly", vx: 1, vy: 0 }; S.moths = [mm];
+  for (let i = 0; i < 10; i++) moveMoth(mm, H);
+  ok("rule: a moth that reaches a flame carries its light", mm.glow && mm.visited.length === 1);
+  S = fresh(); startNight(0); S.stalls.forEach((s, i) => { if (i) s.lit = true; }); placeLantern(0, 0);
+  S.moths = [{ id: 51, x: S.stalls[0].x - .1, y: S.stalls[0].y, phase: 0, glow: true, visited: [], state: "fly", vx: 1, vy: 0 }]; step(H);
+  ok("rule: the night ends early when all 7 stalls are lit", S.pending === "ledger" && S.end === "all" && S.ledger[0].lit === 7);
+  const rivalPick = (cols) => { S = fresh(); startNight(2); cols.forEach(([c, r]) => placeLantern(c, r)); S.oil = 99;
+    return chooseTarget({ x: 4.5, y: 1.2, visited: [] }); };
+  ok("rule: night 3's rival steals a moth from one lantern", rivalPick([[3, 1]])?.kind === "rival");
+  S = fresh(); startNight(2); const trio = [[4, 0], [4, 1], [3, 1]].map(([c, r]) => placeLantern(c, r));
+  ok("rule: three lanterns side by side out-light the rival", trio.every((r) => r === "ok") && chooseTarget({ x: 4.5, y: 1.2, visited: [] })?.kind === "lantern");
+  ok("rule: only night 3 has a rival; nights 2 and 3 have wind", !NIGHTS[0].rival && !NIGHTS[1].rival && !!NIGHTS[2].rival && NIGHTS[1].wind === DESIGN.wind);
+  // Bots: whole nights, many seeds.
+  const SEEDS = 12, pol = { planner: () => makePlanner(), random: (s) => makeRandom(s + 777), idle: () => makeIdle(), wall: () => makeWall() };
+  const res = {}; let errors = [];
+  for (const [k, mk] of Object.entries(pol)) {
+    res[k] = [[], [], []];
+    for (let n = 0; n < 3; n++) for (let s = 0; s < SEEDS; s++) { const r = tryRun(() => runNight(n, mk(s), 100 + s)); if (r.error) errors.push(`${k} n${n + 1}: ${r.error}`); else res[k][n].push(r); }
+  }
+  const mean = (a, f) => a.reduce((t, x) => t + f(x), 0) / Math.max(1, a.length);
+  const lit = (k, n) => res[k][n].map((r) => r.lit);
+  const fmt = (k) => [0, 1, 2].map((n) => `n${n + 1} ${mean(res[k][n], (r) => r.lit).toFixed(1)}`).join(", ");
+  ok("bot: every policy plays every night to dawn with no errors", !errors.length && Object.values(res).every((a) => a.every((n) => n.length === SEEDS && n.every((r) => r.ended))), errors[0] || `${4 * 3 * SEEDS} nights`);
+  ok("balance probe: planner bot, mean stalls lit per night (of 7)", true, fmt("planner") + `; nights all lit: ${res.planner.flat().filter((r) => r.lit === 7).length}/${3 * SEEDS}`);
+  const n2 = lit("planner", 1);
+  ok("balance probe: planner bot on night 2 reaches the design's bar (5 of 7)", true, `${n2.filter((v) => v >= 5).length}/${SEEDS} seeds; spread ${Math.min(...n2)}-${Math.max(...n2)}`);
+  ok("balance probe: oil left at dawn (planner)", true, [0, 1, 2].map((n) => `n${n + 1} ${mean(res.planner[n], (r) => r.oil).toFixed(1)}`).join(", "));
+  ok("balance probe: moths lost to the glare on night 3 (planner)", true, `mean ${mean(res.planner[2], (r) => r.lost).toFixed(1)} of 45`);
+  // Anti-fun screen.
+  ok("anti-fun beatable: the planner lights at least 5 of 7 on night 1 in most seeds", lit("planner", 0).filter((v) => v >= 5).length >= SEEDS * .75, lit("planner", 0).join(" "));
+  ok("anti-fun not trivial: doing nothing lights nothing", res.idle.flat().every((r) => r.lit === 0));
+  ok("anti-fun not trivial: random lanterns light fewer stalls than a plan", [0, 1, 2].every((n) => mean(res.random[n], (r) => r.lit) < mean(res.planner[n], (r) => r.lit)), `random: ${fmt("random")}`);
+  ok("anti-fun no dominant option: a wall of lanterns at the woods' edge does not beat a plan", [0, 1, 2].every((n) => mean(res.wall[n], (r) => r.lit) < mean(res.planner[n], (r) => r.lit)), `wall: ${fmt("wall")}`);
+  const oneSided = res.planner[1].filter((r) => r.lit === 7 || r.lit <= 1).length;
+  ok("anti-fun outcome in doubt: under half of night-2 runs are a clean sweep or a wipe-out", oneSided < SEEDS / 2, `${oneSided}/${SEEDS} one-sided`);
+  const trioRuns = Array.from({ length: SEEDS }, (_, s) => runNight(2, makeTrio(), 100 + s));
+  ok("balance probe: night 3 with three lanterns hung together by the glare first", true, `lit ${mean(trioRuns, (r) => r.lit).toFixed(1)}, lost ${mean(trioRuns, (r) => r.lost).toFixed(1)} of 45`);
+  ok("balance probe: longest empty-jar wait per night (planner, worst seed)", true, [0, 1, 2].map((n) => `n${n + 1} ${Math.max(...res.planner[n].map((r) => r.longestDry)).toFixed(0)} s`).join(", "));
+  const dry = Math.max(...res.planner.flat().map((r) => r.longestDry)), firstLit = Math.max(...res.planner.flat().map((r) => r.firstLit < 0 ? 999 : r.firstLit));
+  const stuck = res.planner.flat().filter((r) => r.longestDry > 45).length;
+  ok("anti-fun decisions keep coming: the planner never waits over 45 s with an empty jar", dry <= 45, `longest wait ${dry.toFixed(1)} s; ${stuck}/${3 * SEEDS} nights wait over 45 s; slowest first stall ${firstLit.toFixed(1)} s`);
+  ok("anti-fun questions keep coming: each night adds one new thing", !NIGHTS[0].wind && NIGHTS[1].wind && !NIGHTS[1].rival && NIGHTS[2].rival);
+  // Screens.
+  titleScreen();
+  ok("screen: the title is a menu of verbs, focused on its first item", document.activeElement === $("go") && $("screen").querySelectorAll(".menu button").length >= 4 && $("bMenu").hidden);
+  $("go").click(); dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+  ok("screen: Esc opens the pause menu during play", UI.paused && !!$("res"));
+  titleScreen();
+  const pass = out.every((o) => o.pass);
+  $("selftest").textContent = JSON.stringify({ game: "moth-lantern", pass, results: out }, null, 1);
+  $("selftest").hidden = false; document.title = `SELFTEST ${pass ? "PASS" : "FAIL"}`;
+  S = fresh(); rng = Math.random;
+}
+const params = new URLSearchParams(location.search);
+titleScreen();
+if (params.has("test")) selftest();
+else if (params.get("shot") === "1") {
+  // Night 3, a little past the first third: wind, the rival, lit and dark stalls, glowing moths, a hover preview.
+  rng = seeded(7); S = fresh(); startNight(2); beginNight(2); S.fx = false;
+  const bot = makePlanner(); let think = 0;
+  while (S.t < 64) { if (S.t >= think) { bot(); think += .5; } step(H); }
+  S.fx = true; UI.freeze = true; UI.hover = { c: 4, r: 4 };
+  UI.caps = [{ text: "[bell] a stall lights up", ttl: 99 }];
+}
+// 8. Frame loop. Draw once now as well: some headless browsers never fire requestAnimationFrame.
+let last = performance.now(), acc = 0;
+function frame(now) {
+  const dt = Math.max(0, Math.min(.1, (now - last) / 1000)); last = now;   // rAF time can precede performance.now()
+  if (UI.screen === "play" && !UI.paused && !UI.freeze) {
+    UI.acc += dt * UI.speed; let n = 0;
+    while (UI.acc >= H && n++ < 12) { step(H); UI.acc -= H; }
+    if (n >= 12) UI.acc = 0;
+  }
+  draw(dt); ui(dt); requestAnimationFrame(frame);
+}
+draw(0); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

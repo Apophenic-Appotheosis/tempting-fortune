@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Garden Guardians</title>
+<meta name="description" content="A tower defense where neighbouring plants pollinate each other. Original prototype designed with ai-game-designer.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;700;800&family=Mali:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream:#fff8e6; --paper:#fdf1d3; --ink:#2d2a1f; --ink2:#6b6449; --leaf:#4f9a3e; --leaf2:#2f6b2a; --honey:#f6b93b; --honey2:#c9831a;
+    --wood:#8a5a34; --wood2:#5e3a1f; --red:#e4573d; --frost:#7fd0f5;
+    --disp:"Grandstander",system-ui,sans-serif; --sans:"Mali",system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; overflow:hidden; background:#24461d; color:var(--ink); font:15px/1.4 var(--sans); -webkit-user-select:none; user-select:none; }
+  #stage { position:absolute; left:0; top:0; width:1280px; height:720px; transform-origin:0 0; overflow:hidden; background:#3d7a2f; }
+  #cv { position:absolute; left:0; top:0; width:1280px; height:720px; }
+  #world { position:absolute; inset:0; }
+
+  /* ---- top bar ---- */
+  #top { position:absolute; left:0; right:0; top:0; height:80px; display:flex; align-items:center; gap:14px; padding:0 18px; z-index:5;
+    background:linear-gradient(#2f5f24,#2a5520); border-bottom:4px solid #1f4318; box-shadow:0 4px 0 rgba(0,0,0,.12); color:var(--cream); }
+  .pill { display:flex; align-items:center; gap:7px; height:44px; padding:0 14px 0 8px; border-radius:22px; background:#fff8e6; color:var(--ink); font:800 20px var(--disp); box-shadow:inset 0 -3px 0 rgba(0,0,0,.12),0 2px 0 rgba(0,0,0,.2); }
+  .pill img, .pill svg { width:30px; height:30px; }
+  .pill.bump { animation:bump .3s; } @keyframes bump { 40% { transform:scale(1.12); } }
+  .pill.hurt { animation:hurt .45s; } @keyframes hurt { 30% { background:#ffd2c8; transform:translateX(-4px); } 60% { transform:translateX(4px); } }
+  .wave { flex-direction:column; justify-content:center; align-items:flex-start; gap:3px; padding:0 14px; font-size:15px; }
+  .wave .dots { display:flex; gap:3px; } .wave .dots i { width:10px; height:6px; border-radius:3px; background:#d9cfb0; } .wave .dots i.on { background:var(--leaf); } .wave .dots i.boss { background:var(--red); }
+  #next { display:flex; align-items:center; gap:6px; margin-left:auto; font:700 14px var(--sans); color:#cfe8b8; }
+  #next .ch { display:flex; align-items:center; gap:3px; height:38px; padding:0 9px 0 4px; border-radius:19px; background:rgba(0,0,0,.22); color:#fff; font:800 15px var(--disp); letter-spacing:0; text-transform:none; }
+  #next .ch img { width:30px; height:30px; } #next .ch.armor { box-shadow:inset 0 0 0 2px #b9c7d8; } #next .ch.boss { box-shadow:inset 0 0 0 2px #ff8a7a; }
+  .ib { height:42px; min-width:42px; padding:0 10px; border-radius:12px; border:0; background:#fff8e6; color:var(--ink); font:800 15px var(--disp); cursor:pointer; box-shadow:inset 0 -3px 0 rgba(0,0,0,.12),0 2px 0 rgba(0,0,0,.25); display:grid; place-items:center; }
+  .ib:active { transform:translateY(2px); box-shadow:inset 0 -1px 0 rgba(0,0,0,.12); } .ib svg { width:20px; height:20px; } .ib.off { color:#a39a7c; } .ib.on { background:#ffe39a; }
+
+  /* ---- potting bench ---- */
+  #panel { position:absolute; left:1022px; top:88px; width:246px; height:620px; z-index:5; padding:12px 10px 10px; border-radius:16px;
+    background:repeating-linear-gradient(0deg,#8a5a34 0 38px,#7d5130 38px 40px),#8a5a34; border:4px solid #5e3a1f; box-shadow:inset 0 0 0 2px rgba(255,255,255,.08),0 6px 0 rgba(0,0,0,.25); display:flex; flex-direction:column; gap:8px; }
+  #panel h3 { margin:0 2px; font:700 17px var(--disp); color:var(--cream); text-shadow:0 2px 0 #4a2c14; display:flex; justify-content:space-between; align-items:baseline; }
+  #panel h3 small { font:700 12px var(--sans); color:#f3d9b3; opacity:.85; }
+  #packets { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+  .pk { position:relative; height:102px; border-radius:10px; border:0; padding:6px 4px 5px; background:var(--paper); cursor:pointer; display:flex; flex-direction:column; align-items:center; font:inherit; color:var(--ink);
+    box-shadow:0 3px 0 rgba(0,0,0,.28); overflow:hidden; transition:transform .12s; }
+  .pk::before { content:""; position:absolute; left:0; right:0; top:0; height:26px; background:var(--c); opacity:.9; }
+  .pk::after { content:""; position:absolute; left:0; right:0; top:24px; height:6px; background:repeating-linear-gradient(90deg,transparent 0 6px,rgba(0,0,0,.12) 6px 8px); }
+  .pk img { position:relative; width:52px; height:52px; margin-top:-4px; }
+  .pk b { position:relative; font:700 13.5px/1.05 var(--disp); text-align:center; }
+  .pk i { position:relative; font:700 9.5px var(--sans); font-style:normal; color:var(--ink2); white-space:nowrap; }
+  .pk .cost { position:absolute; right:4px; top:4px; display:flex; align-items:center; gap:2px; padding:1px 6px 1px 3px; border-radius:10px; background:#fff8e6; font:800 12.5px var(--disp); box-shadow:0 1px 0 rgba(0,0,0,.2); }
+  .pk .cost svg { width:14px; height:14px; }
+  .pk .key { position:absolute; left:5px; top:5px; width:17px; height:17px; border-radius:5px; background:rgba(255,255,255,.75); font:800 11px var(--sans); display:grid; place-items:center; }
+  .pk:hover { transform:translateY(-2px); }
+  .pk.sel { box-shadow:0 0 0 3px #fff3a6,0 0 0 6px var(--honey),0 3px 0 rgba(0,0,0,.28); }
+  .pk.poor { filter:grayscale(.8) brightness(.85); } .pk.poor .cost { color:var(--red); }
+  #detail { flex:1; border-radius:12px; background:var(--cream); padding:10px 11px; box-shadow:0 3px 0 rgba(0,0,0,.25); font-size:13px; display:flex; flex-direction:column; gap:5px; min-height:0; }
+  #detail .t { font:700 17px/1.1 var(--disp); display:flex; justify-content:space-between; align-items:center; }
+  #detail .t span { font:800 11px var(--sans); color:var(--honey2); letter-spacing:.06em; }
+  #detail .d { color:var(--ink2); font-weight:700; line-height:1.35; }
+  #detail .st { display:flex; gap:6px; flex-wrap:wrap; }
+  #detail .st b { font:800 12px var(--sans); padding:2px 7px; border-radius:8px; background:#efe3c2; }
+  #detail .st b.pol { background:#fff0a6; color:#8a5a00; } #detail .st b.boost { background:#d9f5c4; color:#2f6b2a; }
+  #detail .btns { display:grid; grid-template-columns:1fr 1fr 1fr; gap:5px; margin-top:auto; }
+  .tb { border:0; border-radius:10px; padding:7px 2px 5px; font:800 11.5px/1.15 var(--sans); cursor:pointer; color:var(--ink); background:#efe3c2; box-shadow:inset 0 -3px 0 rgba(0,0,0,.12); display:flex; flex-direction:column; align-items:center; gap:2px; }
+  .tb svg { width:22px; height:22px; } .tb:disabled { opacity:.45; cursor:default; } .tb:not(:disabled):hover { background:#fff3c4; }
+  .tb kbd { font:800 9.5px var(--sans); opacity:.55; }
+  #go { flex:none; height:58px; border-radius:16px; border:0; cursor:pointer; font:700 20px var(--disp); color:#fff; background:linear-gradient(#78c95a,#4f9a3e); box-shadow:inset 0 -5px 0 #2f6b2a,0 4px 0 rgba(0,0,0,.3); text-shadow:0 2px 0 #2f6b2a; }
+  #go:active { transform:translateY(2px); } #go small { display:block; font:800 11px var(--sans); letter-spacing:.06em; text-shadow:none; opacity:.9; }
+  #go:disabled { background:linear-gradient(#b9b19a,#9a917a); box-shadow:inset 0 -5px 0 #7a7360; cursor:default; text-shadow:none; }
+  #go.ready { animation:ready 1.3s ease-in-out infinite; } @keyframes ready { 50% { box-shadow:inset 0 -5px 0 #2f6b2a,0 0 0 5px rgba(255,230,120,.75); } }
+
+  /* ---- banner, screens, tips ---- */
+  #banner { position:absolute; left:16px; width:992px; top:250px; text-align:center; opacity:0; z-index:6; pointer-events:none; }
+  #banner.show { animation:banner var(--dur,1.6s) ease-out forwards; }
+  #banner h2 { margin:0; font:700 60px/1 var(--disp); color:#fff; -webkit-text-stroke:3px #2f6b2a; paint-order:stroke fill; text-shadow:0 6px 0 rgba(0,0,0,.2); }
+  #banner.red h2 { -webkit-text-stroke-color:#8a2a1b; } #banner.gold h2 { color:#ffe28a; -webkit-text-stroke-color:#8a5a00; }
+  #banner p { display:inline-block; margin:10px 0 0; padding:6px 14px; border-radius:14px; background:rgba(255,248,230,.95); font:800 15px var(--sans); color:var(--ink); }
+  @keyframes banner { 0% { opacity:0; transform:scale(.7); } 12% { opacity:1; transform:scale(1.06); } 20% { transform:scale(1); } 78% { opacity:1; } 100% { opacity:0; transform:translateY(-14px); } }
+  #screen, #modal { position:absolute; inset:0; display:none; align-items:center; justify-content:center; z-index:8; }
+  #screen { background:radial-gradient(ellipse at 50% 45%,rgba(30,60,20,.35),rgba(14,30,10,.82)); }
+  #screen.title { background:linear-gradient(rgba(20,45,14,.15),rgba(20,45,14,.6)); }
+  #modal { z-index:9; background:rgba(14,30,10,.78); }
+  #screen.show, #modal.show { display:flex; animation:fade .35s; } @keyframes fade { from { opacity:0; } }
+  .card { width:min(860px,90%); padding:30px 34px 28px; border-radius:26px; background:var(--cream); text-align:center; box-shadow:0 10px 0 rgba(0,0,0,.25),0 30px 60px rgba(0,0,0,.35); border:4px solid #e7d6a8; position:relative; }
+  .kicker { font:20px var(--disp); color:var(--leaf); }
+  .card h2 { margin:8px 0 8px; font:700 46px/1.05 var(--disp); }
+  .muted { color:var(--ink2); font-weight:700; max-width:600px; margin:0 auto; }
+  .row { display:flex; gap:12px; justify-content:center; align-items:center; margin-top:22px; }
+  .btn { display:inline-block; text-decoration:none; font:700 19px var(--disp); padding:13px 30px; border-radius:18px; border:0; cursor:pointer; color:#fff; background:linear-gradient(#78c95a,#4f9a3e); box-shadow:inset 0 -5px 0 #2f6b2a,0 4px 0 rgba(0,0,0,.25); text-shadow:0 2px 0 #2f6b2a; }
+  .btn:active { transform:translateY(2px); }
+  .btn.alt { background:#efe3c2; color:var(--ink); text-shadow:none; box-shadow:inset 0 -5px 0 #d4c39a,0 4px 0 rgba(0,0,0,.2); }
+  .title-wrap { text-align:center; margin-top:-30px; }
+  .title-wrap h1 { margin:0; font:800 92px/0.95 var(--disp); color:#fff; -webkit-text-stroke:6px #2f6b2a; paint-order:stroke fill; text-shadow:0 10px 0 rgba(0,0,0,.22); letter-spacing:.01em; }
+  .title-wrap h1 span { color:#ffe28a; -webkit-text-stroke-color:#8a5a00; }
+  /* Title menu: wooden plant markers pushed into the soil at uneven heights. */
+  .seeds { display:flex; gap:26px; justify-content:center; align-items:flex-start; margin-top:34px; }
+  .seeds button, .seeds a { position:relative; padding:9px 16px 10px; border:3px solid #4a2f17; border-radius:3px; background:linear-gradient(#c58d55,#a8723f); color:#fff6e2;
+    font:700 21px/1.1 var(--disp); text-shadow:0 2px 0 #4a2f17; cursor:pointer; text-decoration:none; box-shadow:0 4px 0 rgba(40,25,10,.35); transition:transform .12s; }
+  .seeds button::after, .seeds a::after { content:""; position:absolute; left:50%; top:100%; width:10px; height:46px; margin-left:-5px; background:linear-gradient(90deg,#8a5a2e,#6b4220); border:2px solid #4a2f17; border-top:0; z-index:-1; }
+  .seeds > :nth-child(1) { transform:rotate(-3deg); } .seeds > :nth-child(2) { transform:translateY(18px) rotate(2deg); }
+  .seeds > :nth-child(3) { transform:translateY(6px) rotate(-1deg); } .seeds > :nth-child(4) { transform:translateY(22px) rotate(3deg); }
+  .seeds :is(button,a):is(:hover,:focus-visible) { filter:brightness(1.12); outline:3px solid #ffe28a; outline-offset:2px; }
+  .seeds .first { font-size:25px; background:linear-gradient(#e0a964,#c0843f); }
+  .card .seeds { margin-top:20px; } .card .seeds > * { transform:none; } .card .seeds :is(button,a)::after { display:none; }   /* signs on the table, not in the soil */
+  .seeds small { display:block; font:600 13px var(--sans); opacity:.85; margin-top:2px; text-shadow:none; }
+  /* How to play reads like a printed manual page, not a grid of cards. */
+  .how { columns:2; column-gap:44px; text-align:left; margin-top:18px; }
+  .how div { break-inside:avoid; padding:0 0 12px; margin-bottom:12px; border-bottom:1px solid rgba(90,61,34,.25); font:600 15px/1.5 var(--sans); color:#4b4532; }
+  .how b { display:block; font:700 19px var(--disp); color:var(--ink); margin-bottom:2px; }
+  /* Summaries read like a ledger in the world, not a row of stat cards. */
+  .stats { display:grid; grid-template-columns:repeat(2,minmax(0,250px)); gap:6px 40px; justify-content:center; margin:22px 0 12px; text-align:left; }
+  .stat { display:flex; align-items:baseline; gap:8px; padding:0; background:none; border:0; border-radius:0; }
+  .stat span { order:1; font:600 16px var(--sans); color:#6b5a40; } .stat::before { content:""; order:2; flex:1; border-bottom:2px dotted rgba(90,61,34,.35); }
+  .stat b { order:3; display:inline; font:800 24px var(--disp); }
+  #coach { position:absolute; z-index:7; width:290px; padding:13px 15px; border-radius:16px; background:var(--cream); border:3px solid var(--honey); box-shadow:0 6px 0 rgba(0,0,0,.2); font:700 14px/1.4 var(--sans); display:none; }
+  #coach.show { display:block; animation:fade .3s; } #coach b { color:var(--leaf2); }
+  #coach .step { font:15px var(--disp); color:var(--honey2); margin-bottom:4px; }
+  #coach button { margin-top:8px; border:0; border-radius:10px; padding:5px 11px; font:800 12.5px var(--sans); background:#efe3c2; cursor:pointer; }
+  #coach::after { content:""; position:absolute; width:16px; height:16px; background:var(--cream); border-right:3px solid var(--honey); border-top:3px solid var(--honey); transform:rotate(45deg); right:-10px; top:40px; }
+  #coach.left::after { right:auto; left:-10px; transform:rotate(-135deg); }
+  #tip { position:absolute; z-index:10; max-width:250px; padding:9px 12px; border-radius:12px; background:var(--cream); border:2px solid #e2cf9c; font:700 13px/1.4 var(--sans); pointer-events:none; display:none; box-shadow:0 6px 16px rgba(0,0,0,.25); }
+  #tip.show { display:block; } #tip b { color:var(--leaf2); }
+  #rotate { position:fixed; left:12px; right:12px; top:12px; z-index:20; padding:12px 14px; border-radius:12px; background:var(--cream); font:700 14px var(--sans); display:none; }
+  #rotate.show { display:block; } #rotate button { float:right; background:none; border:0; font-size:18px; cursor:pointer; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  .shot #screen.show { animation:none; }
+</style>
+<script>addEventListener("error", (e) => { document.documentElement.dataset.error = String(e.message || e.error); });   // check.py reports this</script>
+</head>
+<body>
+<div id="stage">
+  <div id="world"><canvas id="cv"></canvas></div>
+  <div id="top">
+    <div class="pill" id="pNectar" data-tip="<b>Nectar</b><br>Plant seeds and upgrade. Squashed pests drop nectar, and each cleared wave pays a bonus."></div>
+    <div class="pill" id="pLives" data-tip="<b>Flowers</b><br>Each pest that reaches the flower bed takes one (the Locust Queen takes five)."></div>
+    <div class="pill wave" id="pWave"></div>
+    <div id="next"></div>
+    <button class="ib" id="bSpeed" data-tip="Game speed">1×</button>
+    <button class="ib" id="bPause" data-tip="Pause (Space)"></button>
+    <button class="ib" id="bMenu" data-tip="Menu (Esc)" aria-label="Menu"><svg viewBox="0 0 16 16" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg></button>
+  </div>
+  <div id="panel">
+    <h3>Seeds <small>1–6</small></h3>
+    <div id="packets"></div>
+    <div id="detail"></div>
+    <button id="go"></button>
+  </div>
+  <div id="banner"><h2></h2><p></p></div>
+  <div id="coach"></div>
+  <div id="screen"></div>
+  <div id="modal"></div>
+  <div id="tip"></div>
+</div>
+<div id="rotate"><button id="rotX" aria-label="Dismiss">×</button>Turn your phone sideways for the best view.</div>
+<div class="sr" aria-live="polite" id="live"></div>
+<pre id="selftest" hidden></pre>
+
+<script>
+"use strict";
+// =====================================================================================
+// RULES. Numbers from the design (showcase/05-agy-es-garden-td).
+// Towers: towers_rebalanced_data.csv (name, cost, dps, range, aoe_radius, slow_pct).
+// =====================================================================================
+const TOWERS = [
+  { id: "pea",    name: "Brote Guisante",      en: "Pea Sprout",        cost: 110, dps: 22, range: 3.0, aoe: 0,   slow: 0,  rof: 1.6, color: "#7bd389" },
+  { id: "cactus", name: "Cactus Espinoso",     en: "Thorn Cactus",      cost: 150, dps: 36, range: 4.0, aoe: 0,   slow: 0,  rof: 1.2, color: "#5fbf77", pierce: true },
+  { id: "spore",  name: "Seta Esporífera",     en: "Spore Cap",         cost: 190, dps: 30, range: 3.0, aoe: 1.8, slow: 0,  rof: 0.8, color: "#ef8354" },
+  { id: "rose",   name: "Rosa Francotiradora", en: "Sniper Rose",       cost: 205, dps: 50, range: 5.5, aoe: 0,   slow: 0,  rof: 0.5, color: "#ef476f" },
+  { id: "lily",   name: "Lirio Glacial",       en: "Frost Lily",        cost: 185, dps: 10, range: 3.2, aoe: 1.2, slow: 45, rof: 1.0, color: "#8fdcff" },
+  { id: "sun",    name: "Girasol Radiante",    en: "Radiant Sunflower", cost: 95,  dps: 8,  range: 2.0, aoe: 0,   slow: 25, rof: 1.0, color: "#ffd166" },
+];
+const BLURB = { pea: "Steady single shots. Cheap and reliable.", cactus: "Thorns pierce armor. Your answer to beetles.", spore: "Bursting spores hit every pest nearby.",
+  rose: "Long-range sniper petals. Slow but heavy.", lily: "A frost burst that slows a whole group by 45%.", sun: "A warm pulse that slows by 25%. The cheapest seed." };
+const PESTS = {
+  aphid:  { name: "Aphid",  hp: 40,  speed: 1.6, bounty: 6,  color: "#a7c957", r: 9 },
+  beetle: { name: "Beetle", hp: 120, speed: 0.9, bounty: 14, color: "#6d597a", r: 13, armor: 0.5 },
+  snail:  { name: "Snail",  hp: 260, speed: 0.55, bounty: 22, color: "#d4a373", r: 15 },
+  queen:  { name: "Locust Queen", hp: 1800, speed: 0.5, bounty: 200, color: "#bc4749", r: 22, armor: 0.3 },
+};
+// Waves are telegraphed: the next wave's composition is always shown.
+const WAVES = [
+  [["aphid", 8]], [["aphid", 12]], [["aphid", 8], ["beetle", 3]], [["beetle", 6]], [["aphid", 14], ["snail", 2]],
+  [["beetle", 8], ["snail", 2]], [["aphid", 20], ["beetle", 6]], [["snail", 6], ["beetle", 6]], [["aphid", 24], ["snail", 5], ["beetle", 8]], [["queen", 1], ["beetle", 10]],
+];
+const COLS = 16, ROWS = 10, TILE = 60;
+const PATH = [[0, 2], [5, 2], [5, 7], [10, 7], [10, 1], [13, 1], [13, 8], [15, 8], [16, 8]];   // waypoints (tile coords)
+
+let rng = Math.random;
+function seeded(a) { return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const pathTiles = new Set();
+for (let i = 0; i < PATH.length - 1; i++) {
+  const [x0, y0] = PATH[i], [x1, y1] = PATH[i + 1];
+  for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) for (let y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) pathTiles.add(x + "," + y);
+}
+const pathLen = PATH.slice(1).reduce((s, p, i) => s + Math.abs(p[0] - PATH[i][0]) + Math.abs(p[1] - PATH[i][1]), 0);
+function posAt(d) {          // distance along path (tiles) -> pixel position
+  for (let i = 0; i < PATH.length - 1; i++) {
+    const [x0, y0] = PATH[i], [x1, y1] = PATH[i + 1], seg = Math.abs(x1 - x0) + Math.abs(y1 - y0);
+    if (d <= seg) { const t = seg ? d / seg : 0; return [(x0 + (x1 - x0) * t + .5) * TILE, (y0 + (y1 - y0) * t + .5) * TILE]; }
+    d -= seg;
+  }
+  const [x, y] = PATH[PATH.length - 1]; return [(x + .5) * TILE, (y + .5) * TILE];
+}
+
+// Rules record events; the screen plays them back (particles, sounds, banners).
+let fxOn = true;
+const emit = (e) => { if (fxOn) S.events.push(e); };
+let S;
+function fresh() { return { nectar: 260, lives: 15, wave: 0, running: false, towers: [], pests: [], shots: [], spawnQ: [], spawnT: 0, sel: "pea", picked: null, speed: 1, fertCd: 0, result: "",
+  events: [], stats: { kills: 0, earned: 0, planted: 0, leaks: 0 } }; }
+const towerAt = (x, y) => S.towers.find((t) => t.x === x && t.y === y);
+const NEIGH = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+function neighbourKinds(id, x, y) {
+  const kinds = new Set();
+  for (const [dx, dy] of NEIGH) { const n = towerAt(x + dx, y + dy); if (n && n.def.id !== id) kinds.add(n.def.id); }
+  return kinds;
+}
+function neighbourBonus(t) { return Math.min(0.3, neighbourKinds(t.def.id, t.x, t.y).size * 0.1); }
+const canPlant = (x, y) => x >= 0 && y >= 0 && x < COLS && y < ROWS && !pathTiles.has(x + "," + y) && !towerAt(x, y);
+function place(id, x, y) {
+  const def = TOWERS.find((d) => d.id === id);
+  if (!def || !canPlant(x, y) || S.nectar < def.cost) return null;
+  S.nectar -= def.cost; const t = { def, x, y, cd: 0, lvl: 1, spent: def.cost, boost: 0, kick: 0, aim: 0 }; S.towers.push(t); S.stats.planted++;
+  emit({ t: "plant", tower: t }); return t;
+}
+function prune(t) { const i = S.towers.indexOf(t); if (i < 0) return 0; const back = Math.floor(t.spent * 0.8); S.nectar += back; S.towers.splice(i, 1); emit({ t: "prune", x: t.x, y: t.y, back }); return back; }
+const upCost = (t) => Math.round(t.def.cost * (t.lvl === 1 ? 0.75 : 1.25));
+function upgrade(t) { if (t.lvl >= 3 || S.nectar < upCost(t)) return false; S.nectar -= upCost(t); t.spent += upCost(t); t.lvl++; emit({ t: "upgrade", tower: t }); return true; }
+function fertilize(t) { if (!t || S.fertCd > 0) return false; t.boost = 5; S.fertCd = 20; emit({ t: "fert", tower: t }); return true; }
+const stat = (t) => { const m = 1 + 0.4 * (t.lvl - 1); return { dps: t.def.dps * m * (1 + neighbourBonus(t)), range: t.def.range * (1 + 0.1 * (t.lvl - 1)) }; };
+
+function startWave() {
+  if (S.running || S.wave >= WAVES.length || S.result) return;
+  S.spawnQ = []; for (const [k, n] of WAVES[S.wave]) for (let i = 0; i < n; i++) S.spawnQ.push(k);
+  if (S.wave === 9) S.spawnQ.sort((a, b) => (a === "queen") - (b === "queen"));   // escorts first, queen last
+  S.running = true; S.spawnT = 0; emit({ t: "wave", n: S.wave + 1 });
+}
+function damage(p, amount, pierce) {
+  const dmg = amount * (p.def.armor && !pierce ? 1 - p.def.armor : 1); p.hp -= dmg; p.hitT = 0.12;
+  if (p.hp <= 0 && !p.dead) { p.dead = true; S.nectar += p.def.bounty; S.stats.kills++; S.stats.earned += p.def.bounty; const [x, y] = posAt(p.d); emit({ t: "kill", key: p.key, x, y, bounty: p.def.bounty }); }
+}
+function step(dt) {
+  if (S.result) return;
+  S.fertCd = Math.max(0, S.fertCd - dt);
+  if (S.running) {
+    S.spawnT -= dt;
+    if (S.spawnQ.length && S.spawnT <= 0) { const k = S.spawnQ.shift(); S.pests.push({ def: PESTS[k], key: k, hp: PESTS[k].hp, maxHp: PESTS[k].hp, d: 0, slowT: 0, slow: 0, anim: rng() * 10, hitT: 0 }); S.spawnT = k === "aphid" ? 0.55 : 1.1; if (k === "queen") emit({ t: "queen" }); }
+  }
+  for (const p of S.pests) {
+    if (p.dead) continue;
+    p.slowT = Math.max(0, p.slowT - dt); p.hitT = Math.max(0, p.hitT - dt); const sp = p.def.speed * (p.slowT > 0 ? 1 - p.slow : 1);
+    p.d += sp * dt; p.anim += sp * dt * 6;
+    if (p.d >= pathLen) { p.dead = true; p.leaked = true; const lost = p.key === "queen" ? 5 : 1; S.lives -= lost; S.stats.leaks += lost; emit({ t: "leak", lost }); }
+  }
+  for (const t of S.towers) {
+    t.boost = Math.max(0, t.boost - dt); t.kick = Math.max(0, t.kick - dt); t.cd -= dt * (t.boost > 0 ? 2 : 1);
+    if (t.cd > 0) continue;
+    const { dps, range } = stat(t), [tx, ty] = [(t.x + .5) * TILE, (t.y + .5) * TILE];
+    let best = null, bestD = -1;
+    for (const p of S.pests) { if (p.dead) continue; const [px, py] = posAt(p.d); if (Math.hypot(px - tx, py - ty) <= range * TILE && p.d > bestD) { best = p; bestD = p.d; } }
+    if (!best) continue;
+    t.cd = 1 / t.def.rof; const perShot = dps / t.def.rof, [bx, by] = posAt(best.d);
+    t.kick = 0.2; t.aim = Math.atan2(by - ty, bx - tx);
+    if (t.def.aoe) { for (const p of S.pests) { if (p.dead) continue; const [px, py] = posAt(p.d); if (Math.hypot(px - bx, py - by) <= t.def.aoe * TILE) { damage(p, perShot, t.def.pierce); if (t.def.slow) { p.slow = Math.max(p.slow, t.def.slow / 100); p.slowT = 1.5; } } } }
+    else { damage(best, perShot, t.def.pierce); if (t.def.slow) { best.slow = Math.max(best.slow, t.def.slow / 100); best.slowT = 1.5; } }
+    S.shots.push({ x0: tx, y0: ty - 22, x1: bx, y1: by, t: 0.2, max: 0.2, id: t.def.id, aoe: t.def.aoe });
+    emit({ t: "shot", id: t.def.id });
+  }
+  S.shots.forEach((s) => (s.t -= dt)); S.shots = S.shots.filter((s) => s.t > 0);
+  S.pests = S.pests.filter((p) => !p.dead);
+  if (S.lives <= 0) { S.lives = 0; S.result = "lose"; S.running = false; emit({ t: "end", win: false }); }
+  else if (S.running && !S.spawnQ.length && !S.pests.length) {
+    const bonus = 40 + S.wave * 10; S.running = false; S.nectar += bonus; S.stats.earned += bonus; S.wave++;
+    if (S.wave >= WAVES.length) { S.result = "win"; emit({ t: "end", win: true }); } else emit({ t: "cleared", n: S.wave, bonus });
+  }
+}
+
+// =====================================================================================
+// PRESENTATION
+// =====================================================================================
+const $ = (id) => document.getElementById(id);
+const setHTML = (el, html) => { if (el._html !== html) { el._html = html; el.innerHTML = html; } };
+const STW = 1280, STH = 720, MAP = { x: 16, y: 88, s: 62 / 60 };
+const rnd = (a, b) => a + Math.random() * (b - a);
+const SET = (() => { const d = { sound: true, coach: true }; try { return { ...d, ...JSON.parse(localStorage.getItem("gardenguardians") || "{}") }; } catch (e) { return d; } })();
+function saveSet() { try { localStorage.setItem("gardenguardians", JSON.stringify(SET)); } catch (e) { /* storage is optional */ } }
+const UI = { screen: "title", paused: false, hover: null, parts: [], floats: [], flies: [], shake: 0, coach: -1, born: new Map(), bedHurt: 0 };
+
+// ---- icons ----------------------------------------------------------------------------
+const IC = {
+  honey: `<svg viewBox="0 0 32 32"><path d="M9 9h14l2 4v11c0 3-2 5-5 5h-8c-3 0-5-2-5-5V13z" fill="#f6b93b" stroke="#7a4a0c" stroke-width="2"/><rect x="8" y="5" width="16" height="5" rx="2" fill="#c9831a" stroke="#7a4a0c" stroke-width="2"/><path d="M11 16c3 2 7 2 10 0" stroke="#fff3c4" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
+  flower: `<svg viewBox="0 0 32 32"><g fill="#ff8fb8" stroke="#a0335b" stroke-width="1.6">${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="16" cy="9" rx="5" ry="6.5" transform="rotate(${a} 16 16)"/>`).join("")}</g><circle cx="16" cy="16" r="4.6" fill="#ffd84d" stroke="#a0335b" stroke-width="1.6"/></svg>`,
+  pause: `<svg viewBox="0 0 20 20"><rect x="4" y="3" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="12" y="3" width="4" height="14" rx="1.5" fill="currentColor"/></svg>`,
+  play: `<svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg>`,
+  sound: `<svg viewBox="0 0 20 20"><path fill="currentColor" d="M3 7h3l5-4v14l-5-4H3z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M14 7c1.3 1.6 1.3 4.4 0 6"/></svg>`,
+  mute: `<svg viewBox="0 0 20 20"><path fill="currentColor" d="M3 7h3l5-4v14l-5-4H3z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M14 8l4 4M18 8l-4 4"/></svg>`,
+  up: `<svg viewBox="0 0 24 24"><path d="M12 3l7 8h-4v9H9v-9H5z" fill="#4f9a3e" stroke="#2f6b2a" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
+  fert: `<svg viewBox="0 0 24 24"><path d="M12 21C12 13 6 12 4 6c5 0 8 3 8 8 0-6 3-10 8-11-1 6-5 8-8 10" fill="#7cc95a" stroke="#2f6b2a" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
+  prune: `<svg viewBox="0 0 24 24"><g fill="none" stroke="#5e3a1f" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M8 15L18 4M16 15L6 4"/></g></svg>`,
+};
+
+// ---- painting helpers --------------------------------------------------------------------
+const OUT = "#1f3a1c";
+function lin(g, x0, y0, x1, y1, stops) { const gr = g.createLinearGradient(x0, y0, x1, y1); stops.forEach((c, i) => gr.addColorStop(i / (stops.length - 1), c)); return gr; }
+function rad(g, x, y, r0, r1, stops) { const gr = g.createRadialGradient(x, y, r0, x, y, r1); stops.forEach((c, i) => gr.addColorStop(i / (stops.length - 1), c)); return gr; }
+function fillOut(g, fill, lw = 2.2, col = OUT) { g.fillStyle = fill; g.fill(); g.lineWidth = lw; g.strokeStyle = col; g.stroke(); }
+function ell(g, x, y, rx, ry, rot = 0) { g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); }
+function leaf(g, x0, y0, x1, y1, col, w = 7) {
+  const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, nx = -(y1 - y0), ny = x1 - x0, l = Math.hypot(nx, ny) || 1;
+  g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx + nx / l * w, my + ny / l * w, x1, y1); g.quadraticCurveTo(mx - nx / l * w, my - ny / l * w, x0, y0);
+  fillOut(g, col, 1.8);
+  g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 1; g.stroke();
+}
+function stem(g, pts, col = "#3f8a3a", w = 5) {
+  g.lineCap = "round"; g.lineJoin = "round";
+  for (const [c, lw] of [[OUT, w + 3], [col, w]]) { g.beginPath(); g.moveTo(pts[0], pts[1]); g.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]); g.strokeStyle = c; g.lineWidth = lw; g.stroke(); }
+}
+function face(g, aim) {      // turn a head toward its target, mirroring when the target is behind
+  let a = aim || 0; if (Math.cos(a) < 0) { g.scale(-1, 1); a = Math.PI - a; }
+  a = Math.atan2(Math.sin(a), Math.cos(a)); g.rotate(Math.max(-0.55, Math.min(0.55, a)));
+}
+
+// ---- plants (front view, base at 0,0) ------------------------------------------------------
+const PLANT = {
+  pea(g, o, t) {
+    stem(g, [0, 0, -5, -14, 0, -26]); leaf(g, -1, -6, -18, -13, "#62b85a"); leaf(g, 1, -11, 17, -17, "#4fa84a");
+    g.save(); g.translate(0, -34); face(g, o.aim);
+    g.beginPath(); g.roundRect(6, -6, 14, 12, 4); fillOut(g, "#3f8f35");
+    ell(g, 20, 0, 4.2, 5.2); fillOut(g, "#173315", 1.6);
+    ell(g, 0, 0, 14, 13); fillOut(g, lin(g, 8, -12, -8, 12, ["#c6f58a", "#6cc24a", "#3c8a30"]));
+    g.beginPath(); g.arc(-3, -4, 8, Math.PI * 1.1, Math.PI * 1.6); g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 2.4; g.stroke();
+    ell(g, 3, -3, 2.8, 3.4); g.fillStyle = "#14240f"; g.fill(); ell(g, 3.8, -4.2, 1, 1.1); g.fillStyle = "#fff"; g.fill();
+    g.beginPath(); g.moveTo(-10, -9); g.quadraticCurveTo(-16, -20, -6, -18); fillOut(g, "#4fa84a", 1.6);
+    g.restore();
+  },
+  cactus(g) {
+    const body = (x, y, w, h) => { g.beginPath(); g.roundRect(x, y, w, h, w / 2); };
+    body(-22, -32, 12, 20); fillOut(g, lin(g, -10, -32, -22, -12, ["#9be08a", "#3f8f45"]));
+    body(10, -40, 12, 22); fillOut(g, lin(g, 22, -40, 10, -18, ["#9be08a", "#3f8f45"]));
+    g.beginPath(); g.roundRect(-16, -18, 10, 8, 4); fillOut(g, "#4fa152"); g.beginPath(); g.roundRect(6, -26, 10, 8, 4); fillOut(g, "#4fa152");
+    body(-10, -48, 20, 48); fillOut(g, lin(g, 10, -48, -10, 0, ["#a8ea92", "#5bb85a", "#2f7a3e"]));
+    g.strokeStyle = "#2a6a35"; g.lineWidth = 1.6; for (const x of [-4, 3]) { g.beginPath(); g.moveTo(x, -43); g.lineTo(x, -4); g.stroke(); }
+    g.fillStyle = "#fffbe8"; for (let y = -40; y < -4; y += 8) for (const x of [-9, 0.5, 9]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + (x < 0 ? -4 : x > 1 ? 4 : 0), y - 2); g.lineTo(x, y + 1.5); g.fill(); }
+    g.fillStyle = "#ff8fb8"; for (let k = 0; k < 5; k++) { ell(g, Math.cos(k * 1.26) * 4, -50 + Math.sin(k * 1.26) * 3, 3.6, 2.4, k * 1.26); g.fill(); }
+    ell(g, 0, -50, 2.4, 2.4); g.fillStyle = "#ffd84d"; g.fill();
+  },
+  spore(g, o, t) {
+    g.beginPath(); g.moveTo(-7, 0); g.quadraticCurveTo(-8, -14, -5, -22); g.lineTo(5, -22); g.quadraticCurveTo(8, -14, 7, 0); g.closePath(); fillOut(g, lin(g, 6, -22, -6, 0, ["#fff6dd", "#d9c49a"]));
+    g.beginPath(); g.moveTo(-24, -21); g.quadraticCurveTo(-24, -46, 0, -47); g.quadraticCurveTo(24, -46, 24, -21); g.quadraticCurveTo(0, -15, -24, -21); g.closePath();
+    fillOut(g, lin(g, 14, -46, -14, -18, ["#ffb07c", "#ef6d45", "#b83a27"]));
+    g.fillStyle = "#fff8ec"; for (const [x, y, r] of [[-11, -34, 4.4], [6, -39, 3.6], [14, -28, 3], [-2, -26, 2.6]]) { ell(g, x, y, r, r * .85); g.fill(); }
+    g.beginPath(); g.moveTo(-18, -20); g.quadraticCurveTo(0, -14, 18, -20); g.strokeStyle = "rgba(90,30,20,.35)"; g.lineWidth = 1.4; g.stroke();
+    for (let k = 0; k < 3; k++) { const a = t * 1.4 + k * 2.1; g.globalAlpha = .55 + .35 * Math.sin(a * 2); ell(g, Math.sin(a) * 14, -54 - ((t * 10 + k * 7) % 14), 2.2, 2.2); g.fillStyle = "#ffe0a8"; g.fill(); }
+    g.globalAlpha = 1;
+  },
+  rose(g, o) {
+    stem(g, [0, 0, 6, -22, 0, -40], "#2f6b3a", 4);
+    g.fillStyle = "#2f6b3a"; for (const [x, y, s] of [[3, -12, 1], [3, -28, -1]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 6 * s, y - 2); g.lineTo(x, y - 4); g.fill(); }
+    leaf(g, 2, -18, -16, -26, "#4f9a4a"); leaf(g, 3, -24, 17, -30, "#5aa851");
+    g.save(); g.translate(0, -46); face(g, (o.aim || 0) * 0.5);
+    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; ell(g, Math.cos(a) * 8, Math.sin(a) * 6, 9, 6.5, a); fillOut(g, lin(g, 0, -10, 0, 10, ["#ff7ea6", "#d72660"]), 1.6); }
+    for (let k = 0; k < 4; k++) { const a = k / 4 * Math.PI * 2 + .4; ell(g, Math.cos(a) * 4, Math.sin(a) * 3.5, 6, 4.4, a); fillOut(g, "#ff9dba", 1.2); }
+    g.beginPath(); g.arc(0, 0, 4.4, 0, Math.PI * 1.6); g.strokeStyle = "#9b0f45"; g.lineWidth = 2; g.stroke();
+    g.restore();
+  },
+  lily(g, o, t) {
+    leaf(g, -2, -2, -22, -10, "#5fbf9b", 8); leaf(g, 2, -2, 22, -12, "#4fae8c", 8); stem(g, [0, 0, -2, -14, 0, -24], "#3f9a7a", 4);
+    g.save(); g.translate(0, -30);
+    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 - Math.PI / 2; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(Math.cos(a - .5) * 12, Math.sin(a - .5) * 12, Math.cos(a) * 19, Math.sin(a) * 19); g.quadraticCurveTo(Math.cos(a + .5) * 12, Math.sin(a + .5) * 12, 0, 0);
+      fillOut(g, lin(g, 0, 0, Math.cos(a) * 19, Math.sin(a) * 19, ["#e8fbff", "#9fe2ff", "#5ab8e6"]), 1.6, "#24506a"); }
+    g.beginPath(); g.moveTo(0, -6); g.lineTo(4, 0); g.lineTo(0, 6); g.lineTo(-4, 0); g.closePath(); g.fillStyle = "#ffffff"; g.shadowColor = "#bff0ff"; g.shadowBlur = 10; g.fill(); g.shadowBlur = 0;
+    g.restore();
+    g.fillStyle = "#ffffff"; for (let k = 0; k < 3; k++) { const a = t * 1.2 + k * 2.1; g.globalAlpha = .4 + .5 * Math.max(0, Math.sin(a * 2.3)); g.fillRect(Math.cos(a) * 22 - 1, -34 + Math.sin(a) * 12 - 1, 2.4, 2.4); }
+    g.globalAlpha = 1;
+  },
+  sun(g, o) {
+    stem(g, [0, 0, 3, -20, 0, -36], "#3f8a3a", 5); leaf(g, 1, -12, -17, -18, "#55a94a"); leaf(g, 2, -20, 17, -25, "#4b9e43");
+    g.save(); g.translate(0, -44);
+    if (o.kick) { g.globalAlpha = o.kick * 3; ell(g, 0, 0, 26 + (0.2 - o.kick) * 60, 26 + (0.2 - o.kick) * 60); g.strokeStyle = "#ffd84d"; g.lineWidth = 3; g.stroke(); g.globalAlpha = 1; }
+    for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; ell(g, Math.cos(a) * 14, Math.sin(a) * 14, 8, 4, a); fillOut(g, k % 2 ? "#ffcf3a" : "#ffdf6b", 1.4, "#8a5a00"); }
+    ell(g, 0, 0, 10, 10); fillOut(g, rad(g, -2, -2, 1, 11, ["#a8672a", "#6b3d17"]), 1.8, "#3f2510");
+    g.fillStyle = "#4a2a0f"; for (let k = 0; k < 9; k++) { const a = k * 2.4, r = 2 + (k % 3) * 2.6; ell(g, Math.cos(a) * r, Math.sin(a) * r, 1.1, 1.1); g.fill(); }
+    g.restore();
+  },
+};
+function drawPlant(g, id, x, y, o = {}) {
+  const t = o.t || 0, s = (o.s || 1) * (1 + 0.1 * ((o.lvl || 1) - 1)), kick = o.kick || 0;
+  g.save(); g.translate(x, y + 20);
+  ell(g, 0, 2, 22, 7); g.fillStyle = "rgba(20,40,10,.28)"; g.fill();
+  ell(g, 0, 0, 15, 5); g.fillStyle = "#6b4a2b"; g.fill();
+  g.scale(s * (1 + kick * .35), s * (1 - kick * .45)); g.rotate(Math.sin(t * 2 + x * 0.05) * 0.035);
+  PLANT[id](g, o, t);
+  g.restore();
+}
+
+// ---- pests (top-down, facing +x) -------------------------------------------------------------
+const PEST = {
+  aphid(g, t) {
+    g.strokeStyle = OUT; g.lineWidth = 1.6; for (let i = 0; i < 3; i++) for (const s of [-1, 1]) { const w = Math.sin(t * 12 + i * 2 + (s > 0 ? 1.5 : 0)) * 3; g.beginPath(); g.moveTo(-4 + i * 4, s * 5); g.lineTo(-6 + i * 4 + w, s * 11); g.stroke(); }
+    ell(g, -2, 0, 11, 8); fillOut(g, lin(g, 0, -8, 0, 8, ["#d8f57a", "#8cc63f", "#4f8a26"]), 1.8);
+    ell(g, 8, 0, 5, 4.6); fillOut(g, "#7ab33a", 1.6);
+    g.strokeStyle = OUT; g.lineWidth = 1.2; g.beginPath(); g.moveTo(12, -2); g.quadraticCurveTo(17, -6, 19, -9); g.moveTo(12, 2); g.quadraticCurveTo(17, 6, 19, 9); g.stroke();
+    ell(g, 10, -2, 1.4, 1.4); g.fillStyle = "#111"; g.fill(); ell(g, 10, 2, 1.4, 1.4); g.fill();
+    ell(g, -5, -3, 4, 2); g.fillStyle = "rgba(255,255,255,.45)"; g.fill();
+  },
+  beetle(g, t) {
+    g.strokeStyle = OUT; g.lineWidth = 2.2; for (let i = 0; i < 3; i++) for (const s of [-1, 1]) { const w = Math.sin(t * 10 + i * 2 + (s > 0 ? 1.5 : 0)) * 3; g.beginPath(); g.moveTo(-6 + i * 6, s * 8); g.lineTo(-9 + i * 6 + w, s * 16); g.stroke(); }
+    ell(g, 13, 0, 6, 6); fillOut(g, "#2a2033", 1.8);
+    g.strokeStyle = OUT; g.lineWidth = 2; g.beginPath(); g.moveTo(17, -3); g.quadraticCurveTo(23, -6, 22, -1); g.moveTo(17, 3); g.quadraticCurveTo(23, 6, 22, 1); g.stroke();
+    ell(g, -2, 0, 15, 12); fillOut(g, lin(g, 0, -12, 0, 12, ["#b597e8", "#6d4fa0", "#3a2766"]), 2);
+    g.beginPath(); g.moveTo(-17, 0); g.lineTo(12, 0); g.strokeStyle = "#241840"; g.lineWidth = 1.6; g.stroke();
+    g.beginPath(); g.arc(-2, 0, 15.5, -2.4, -0.7); g.strokeStyle = "#d9e2ee"; g.lineWidth = 2.4; g.stroke();
+    ell(g, -6, -5, 6, 2.4, -.3); g.fillStyle = "rgba(255,255,255,.5)"; g.fill();
+  },
+  snail(g, t) {
+    const sq = 1 + Math.sin(t * 3) * 0.06;
+    ell(g, 3, 0, 20 * sq, 8); fillOut(g, lin(g, 0, -8, 0, 8, ["#e6efc4", "#b9c98c"]), 1.8);
+    g.strokeStyle = OUT; g.lineWidth = 1.6; g.beginPath(); g.moveTo(18, -3); g.lineTo(26, -8); g.moveTo(18, 3); g.lineTo(26, 8); g.stroke();
+    ell(g, 26, -8, 2.2, 2.2); g.fillStyle = "#111"; g.fill(); ell(g, 26, 8, 2.2, 2.2); g.fill();
+    ell(g, -4, 0, 14, 13); fillOut(g, rad(g, -8, -5, 2, 15, ["#f7d3a0", "#d49a5c", "#8f5a2c"]), 2);
+    g.beginPath(); for (let a = 0; a < 11; a += .3) { const r = 1.4 + a * 1.05; g[a ? "lineTo" : "moveTo"](-4 + Math.cos(a) * r, Math.sin(a) * r); } g.strokeStyle = "#6b3d17"; g.lineWidth = 1.6; g.stroke();
+  },
+  queen(g, t) {
+    const f = 0.7 + 0.3 * Math.abs(Math.sin(t * 30));
+    g.globalAlpha = .55; for (const s of [-1, 1]) { ell(g, -4, s * 18 * f, 22, 9 * f, s * .25); fillOut(g, "#f1e6c9", 1.2, "#8a6a3a"); } g.globalAlpha = 1;
+    g.strokeStyle = OUT; g.lineWidth = 2.4; for (let i = 0; i < 3; i++) for (const s of [-1, 1]) { const w = Math.sin(t * 8 + i * 2) * 3; g.beginPath(); g.moveTo(-2 + i * 7, s * 9); g.lineTo(-5 + i * 8 + w, s * 20); g.stroke(); }
+    ell(g, -16, 0, 17, 9); fillOut(g, lin(g, 0, -9, 0, 9, ["#e57a5a", "#b8442f", "#6e1f19"]), 2);
+    g.strokeStyle = "rgba(60,15,10,.5)"; g.lineWidth = 1.4; for (const x of [-24, -16, -8]) { g.beginPath(); g.moveTo(x, -8); g.lineTo(x, 8); g.stroke(); }
+    ell(g, 4, 0, 10, 10); fillOut(g, lin(g, 0, -10, 0, 10, ["#d65a42", "#8a2a1b"]), 2);
+    ell(g, 17, 0, 8, 8); fillOut(g, "#9a2f1f", 2);
+    ell(g, 20, -4, 2.6, 2.6); g.fillStyle = "#ffe14d"; g.fill(); ell(g, 20, 4, 2.6, 2.6); g.fill();
+    g.beginPath(); g.moveTo(11, -7); g.lineTo(13, -12); g.lineTo(15, -8); g.lineTo(17, -13); g.lineTo(19, -8); g.lineTo(21, -12); g.lineTo(22, -6); g.closePath(); fillOut(g, "#ffd23f", 1.4, "#7a4a0c");
+  },
+};
+function drawPest(g, key, x, y, a, t, o = {}) {
+  const r = PESTS[key].r;
+  g.save(); g.translate(x, y);
+  ell(g, 1, 4, r * 1.25, r * .6); g.fillStyle = "rgba(20,30,10,.25)"; g.fill();
+  g.rotate(a); if (o.hit) { g.filter = "brightness(2.2)"; }
+  PEST[key](g, t);
+  g.filter = "none"; g.restore();
+  if (o.slow) { g.save(); g.globalAlpha = .45; ell(g, x, y, r * 1.35, r * 1.1); g.fillStyle = "#bfeaff"; g.fill(); g.globalAlpha = 1; g.font = "700 12px Mali"; g.fillStyle = "#2a6a9a"; g.textAlign = "center"; g.fillText("❄", x, y - r - 13); g.restore(); }
+}
+
+// ---- prerendered icons for the DOM --------------------------------------------------------------
+function iconURL(draw, w = 120, h = 120) { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); draw(g); return c.toDataURL(); }
+const PLANT_IMG = Object.fromEntries(TOWERS.map((d) => [d.id, iconURL((g) => { g.scale(1.55, 1.55); drawPlant(g, d.id, 38.7, 44, { aim: 0 }); })]));
+const PEST_IMG = Object.fromEntries(Object.keys(PESTS).map((k) => [k, iconURL((g) => { const s = k === "queen" ? 1.15 : 1.9; g.translate(40, 40); g.scale(s, s); g.rotate(-Math.PI / 2); PEST[k](g, 1); }, 80, 80)]));
+
+// ---- static garden (rendered once) -----------------------------------------------------------------
+const BG = document.createElement("canvas"); BG.width = 1920; BG.height = 1200;
+(function paintGarden() {
+  const g = BG.getContext("2d"), SR = seeded(42); g.scale(2, 2);
+  g.fillStyle = lin(g, 0, 0, 960, 600, ["#6fbe52", "#5aa845", "#4d9a3c"]); g.fillRect(0, 0, 960, 600);
+  for (let i = 0; i < 140; i++) { const x = SR() * 960, y = SR() * 600, r = 20 + SR() * 60; g.fillStyle = SR() < .5 ? "rgba(255,255,200,.05)" : "rgba(20,70,20,.06)"; ell(g, x, y, r, r * .7); g.fill(); }
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (!pathTiles.has(x + "," + y) && (x + y) % 2) { g.fillStyle = "rgba(255,255,255,.035)"; g.fillRect(x * TILE, y * TILE, TILE, TILE); }
+  // path: a worn dirt track with soft edges and pebbles
+  const pts = [[-1, 2], ...PATH.slice(0, -1), [17, 8]].map(([x, y]) => [(x + .5) * TILE, (y + .5) * TILE]);
+  const trace = () => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); };
+  g.lineJoin = "round"; g.lineCap = "round";
+  trace(); g.strokeStyle = "rgba(40,60,20,.35)"; g.lineWidth = 64; g.stroke();
+  trace(); g.strokeStyle = "#8a5c34"; g.lineWidth = 58; g.stroke();
+  trace(); g.strokeStyle = "#b8834f"; g.lineWidth = 48; g.stroke();
+  trace(); g.strokeStyle = "rgba(220,170,110,.45)"; g.lineWidth = 22; g.stroke();
+  for (let i = 0; i < 260; i++) { const d = SR() * pathLen, [x, y] = posAt(d); ell(g, x + (SR() - .5) * 40, y + (SR() - .5) * 40, 1.2 + SR() * 2.4, 1 + SR() * 1.6); g.fillStyle = SR() < .5 ? "#7a5030" : "#d9b07a"; g.fill(); }
+  // grass tufts and tiny wildflowers off the path
+  for (let i = 0; i < 520; i++) {
+    const x = SR() * 960, y = SR() * 600, tk = `${Math.floor(x / TILE)},${Math.floor(y / TILE)}`; if (pathTiles.has(tk)) continue;
+    if (SR() < .82) { g.strokeStyle = SR() < .5 ? "#3f8a33" : "#8fd36a"; g.lineWidth = 1.4; g.beginPath(); for (const dx of [-3, 0, 3]) { g.moveTo(x + dx, y); g.lineTo(x + dx * 1.6 + (SR() - .5) * 3, y - 5 - SR() * 5); } g.stroke(); }
+    else { g.fillStyle = ["#ffffff", "#ffe066", "#ffb3d1", "#c9b8ff"][Math.floor(SR() * 4)]; for (let k = 0; k < 5; k++) { ell(g, x + Math.cos(k * 1.26) * 2.4, y + Math.sin(k * 1.26) * 2.4, 1.8, 1.8); g.fill(); } ell(g, x, y, 1.3, 1.3); g.fillStyle = "#e0a000"; g.fill(); }
+  }
+  // the burrow the pests come from
+  ell(g, 6, 150, 34, 24); g.fillStyle = "#6b4426"; g.fill(); ell(g, 6, 150, 22, 15); g.fillStyle = "#2a1a0e"; g.fill();
+  // the stone edge of the flower bed
+  ell(g, 936, 512, 48, 40); g.fillStyle = "#7a5634"; g.fill(); g.lineWidth = 5; g.strokeStyle = "#cdbb98"; g.setLineDash([9, 4]); g.stroke(); g.setLineDash([]);
+})();
+const BED = (() => { const SR = seeded(7), out = []; for (let i = 0; i < 15; i++) { const a = i * 2.39996, r = 6 + Math.sqrt(i) * 8.6; out.push([936 + Math.cos(a) * r * 1.1, 512 + Math.sin(a) * r * .9, ["#ff8fb8", "#ffe066", "#ffffff", "#c9a8ff", "#ff9e6b"][i % 5], SR() * 6]); } return out.sort((a, b) => a[1] - b[1]); })();
+function drawBed(g, t) {
+  BED.forEach(([x, y, c, ph], i) => {
+    const alive = i < S.lives, sway = Math.sin(t * 2 + ph) * 1.5;
+    g.strokeStyle = alive ? "#2f6b2a" : "#7a6a3a"; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y + 8); g.quadraticCurveTo(x + sway, y + 2, x + (alive ? sway : 6), y + (alive ? -4 : 2)); g.stroke();
+    const fx = x + (alive ? sway : 6), fy = y + (alive ? -4 : 3);
+    g.fillStyle = alive ? c : "#8a6a44"; for (let k = 0; k < 5; k++) { ell(g, fx + Math.cos(k * 1.26) * 3.4, fy + Math.sin(k * 1.26) * (alive ? 3.4 : 1.8), 2.8, alive ? 2.8 : 1.6); g.fill(); }
+    ell(g, fx, fy, 1.8, 1.8); g.fillStyle = alive ? "#e09a00" : "#5e4528"; g.fill();
+  });
+}
+
+// ---- canvas, scaling ---------------------------------------------------------------------------------
+const cv = $("cv"), g = cv.getContext("2d"); let K = 1;
+function fit() {
+  const W = innerWidth, H = innerHeight; K = Math.min(W / STW, H / STH);
+  const st = $("stage"); st.style.transform = `scale(${K})`; st.style.left = `${(W - STW * K) / 2}px`; st.style.top = `${(H - STH * K) / 2}px`;
+  const R = Math.min(2, (devicePixelRatio || 1) * K); cv.width = Math.round(STW * R); cv.height = Math.round(STH * R); g.setTransform(R, 0, 0, R, 0, 0);
+  $("rotate").classList.toggle("show", W < H && W < 760 && !UI.rotX);
+}
+const toMap = (sx, sy) => [(sx - MAP.x) / MAP.s, (sy - MAP.y) / MAP.s];
+const toStage = (mx, my) => [MAP.x + mx * MAP.s, MAP.y + my * MAP.s];
+function stagePt(ev) { const r = $("stage").getBoundingClientRect(); return { x: (ev.clientX - r.left) / K, y: (ev.clientY - r.top) / K }; }
+
+// ---- sound -----------------------------------------------------------------------------------------------
+const AU = { ctx: null, out: null, nbuf: null, last: {} };
+function audioInit() {
+  if (AU.ctx) { if (AU.ctx.state === "suspended") AU.ctx.resume(); return; }
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)(); AU.ctx = ctx;
+    AU.out = ctx.createGain(); AU.out.gain.value = SET.sound ? 0.5 : 0; AU.out.connect(ctx.destination);
+    const n = ctx.sampleRate, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; AU.nbuf = b;
+    // ambience: soft wind and the odd bird chirp
+    const src = ctx.createBufferSource(), lp = ctx.createBiquadFilter(), gn = ctx.createGain(); src.buffer = b; src.loop = true; lp.type = "lowpass"; lp.frequency.value = 300; gn.gain.value = 0.025;
+    src.connect(lp); lp.connect(gn); gn.connect(AU.out); src.start();
+    setInterval(() => { if (SET.sound && UI.screen === "play" && Math.random() < .5) { const f = rnd(2200, 3200); tone(f, 0.09, "sine", 0.03, 0, f * 1.3); tone(f * 1.1, 0.08, "sine", 0.025, 0.12, f * 1.4); } }, 2600);
+  } catch (e) { AU.ctx = null; }
+}
+function tone(f, dur, type = "sine", peak = 0.15, delay = 0, f2 = 0) {
+  if (!AU.ctx) return; const t0 = AU.ctx.currentTime + delay, o = AU.ctx.createOscillator(), gn = AU.ctx.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+  gn.gain.setValueAtTime(0.0001, t0); gn.gain.exponentialRampToValueAtTime(peak, t0 + 0.01); gn.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(gn); gn.connect(AU.out); o.start(t0); o.stop(t0 + dur + 0.05);
+}
+function hiss(dur, type, f1, f2, peak = 0.1, delay = 0, q = 1) {
+  if (!AU.ctx) return; const t0 = AU.ctx.currentTime + delay, s = AU.ctx.createBufferSource(), fl = AU.ctx.createBiquadFilter(), gn = AU.ctx.createGain();
+  s.buffer = AU.nbuf; fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(f1, t0); fl.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+  gn.gain.setValueAtTime(0.0001, t0); gn.gain.exponentialRampToValueAtTime(peak, t0 + 0.01); gn.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  s.connect(fl); fl.connect(gn); gn.connect(AU.out); s.start(t0, Math.random() * .5); s.stop(t0 + dur + 0.05);
+}
+function throttle(key, ms) { const now = performance.now(); if (now - (AU.last[key] || 0) < ms) return false; AU.last[key] = now; return true; }
+const sfx = {
+  plant() { tone(420, 0.12, "sine", 0.18, 0, 820); hiss(0.12, "bandpass", 900, 400, 0.08, 0, 2); },
+  shot(id) { if (!throttle("shot" + id, 110)) return;
+    if (id === "pea") tone(520, 0.07, "square", 0.03, 0, 300); else if (id === "cactus") hiss(0.06, "highpass", 4000, 2000, 0.05);
+    else if (id === "spore") hiss(0.18, "lowpass", 1200, 300, 0.07); else if (id === "rose") tone(1400, 0.12, "triangle", 0.05, 0, 700);
+    else if (id === "lily") tone(1800, 0.2, "sine", 0.04, 0, 2400); else tone(300, 0.18, "sine", 0.04, 0, 600); },
+  pop(big) { if (!throttle("pop", 45)) return; tone(big ? 300 : 700, 0.09, "sine", 0.12, 0, big ? 140 : 1200); },
+  coin() { if (!throttle("coin", 70)) return; tone(1320, 0.07, "sine", 0.05); tone(1760, 0.09, "sine", 0.04, 0.05); },
+  leak() { tone(523, 0.3, "triangle", 0.12, 0, 330); tone(392, 0.4, "triangle", 0.1, 0.12, 262); },
+  wave() { [392, 523, 659].forEach((f, i) => tone(f, 0.22, "triangle", 0.09, i * 0.08)); },
+  clear() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.3, "sine", 0.09, i * 0.07)); },
+  queen() { tone(98, 1.2, "sawtooth", 0.06, 0, 70); tone(147, 1.2, "sine", 0.12, 0.1, 110); },
+  up() { [660, 880, 1100].forEach((f, i) => tone(f, 0.14, "sine", 0.08, i * 0.06)); },
+  fert() { hiss(0.4, "bandpass", 600, 2400, 0.08, 0, 1.5); tone(740, 0.3, "sine", 0.07, 0.05, 1100); },
+  prune() { hiss(0.08, "highpass", 3000, 5000, 0.12); hiss(0.08, "highpass", 3000, 5000, 0.12, 0.09); },
+  win() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.6, "triangle", 0.1, i * 0.11)); },
+  lose() { [392, 349, 311, 262].forEach((f, i) => tone(f, 0.6, "sine", 0.1, i * 0.18)); },
+  ui() { tone(700, 0.05, "sine", 0.05); }, nope() { tone(200, 0.12, "square", 0.04); },
+};
+
+// ---- effects -----------------------------------------------------------------------------------------------
+function burst(x, y, n, colors, kind = "dot", spd = 140) {
+  for (let i = 0; i < n; i++) { const a = rnd(0, Math.PI * 2), v = rnd(spd * .35, spd); UI.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (kind === "leaf" ? 40 : 0), life: 0, max: rnd(.4, .8), r: rnd(2, 4.2), c: colors[i % colors.length], kind, rot: rnd(0, 6) }); }
+}
+function floatTxt(x, y, txt, color = "#fff", size = 18) { UI.floats.push({ x, y, txt, color, size, life: 0 }); }
+function banner(title, sub, cls = "", dur = 1600) {
+  const b = $("banner"); b.className = cls; b.querySelector("h2").textContent = title; const p = b.querySelector("p"); p.textContent = sub || ""; p.style.display = sub ? "" : "none";
+  b.style.setProperty("--dur", `${dur}ms`); void b.offsetWidth; b.classList.add("show"); $("live").textContent = `${title}. ${sub || ""}`;
+}
+function bump(id, cls = "bump") { const el = $(id); el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+function drainEvents() {
+  const now = performance.now();
+  for (const e of S.events.splice(0)) {
+    if (e.t === "kill") { const [x, y] = toStage(e.x, e.y); burst(x, y, e.key === "queen" ? 40 : 12, [PESTS[e.key].color, "#fff6c4", "#ffffff"]); floatTxt(x, y - 16, `+${e.bounty}`, "#ffe28a", e.key === "queen" ? 30 : 18); sfx.pop(e.key !== "aphid"); sfx.coin(); bump("pNectar"); if (e.key === "queen") UI.shake = .5; }
+    else if (e.t === "leak") { const [x, y] = toStage(936, 512); burst(x, y, 12, ["#8a6a44", "#ff8fb8"]); floatTxt(x - 10, y - 50, `−${e.lost}`, "#ffb4a8", 26); sfx.leak(); bump("pLives", "hurt"); UI.shake = .25; UI.bedHurt = 1; }
+    else if (e.t === "plant") { UI.born.set(e.tower, now); const [x, y] = toStage((e.tower.x + .5) * TILE, (e.tower.y + .5) * TILE); burst(x, y + 16, 10, ["#8fd36a", "#6b4a2b", "#c6f58a"], "leaf", 90); sfx.plant(); coachAdvance(1); }
+    else if (e.t === "upgrade") { UI.born.set(e.tower, now); const [x, y] = toStage((e.tower.x + .5) * TILE, (e.tower.y + .5) * TILE); burst(x, y - 10, 16, ["#ffe28a", "#ffffff"], "dot", 120); floatTxt(x, y - 50, `Level ${e.tower.lvl}`, "#ffe28a", 18); sfx.up(); }
+    else if (e.t === "fert") { const [x, y] = toStage((e.tower.x + .5) * TILE, (e.tower.y + .5) * TILE); burst(x, y, 18, ["#9be564", "#d9f5c4"], "leaf", 110); floatTxt(x, y - 50, "2× speed", "#d9f5c4", 18); sfx.fert(); }
+    else if (e.t === "prune") { const [x, y] = toStage((e.x + .5) * TILE, (e.y + .5) * TILE); burst(x, y, 12, ["#62b85a", "#8a5c34"], "leaf", 100); floatTxt(x, y - 30, `+${e.back}`, "#ffe28a", 20); sfx.prune(); bump("pNectar"); }
+    else if (e.t === "shot") sfx.shot(e.id);
+    else if (e.t === "wave") { const w = WAVES[e.n - 1]; banner(e.n === 10 ? "Final wave" : `Wave ${e.n}`, w.map(([k, n]) => `${n} ${PESTS[k].name}${n > 1 && k !== "queen" ? "s" : ""}`).join(", "), e.n === 10 ? "red" : "", 1700); sfx.wave(); coachAdvance(2); }
+    else if (e.t === "queen") { banner("The Locust Queen", "Armored and huge. She takes five flowers if she gets through.", "red", 2400); sfx.queen(); UI.shake = .4; }
+    else if (e.t === "cleared") { banner(`Wave ${e.n} cleared`, `+${e.bonus} nectar bonus`, "gold", 1600); sfx.clear(); bump("pNectar"); }
+    else if (e.t === "end") setTimeout(() => endScreen(e.win), 1200);
+  }
+}
+
+// ---- drawing the frame ------------------------------------------------------------------------------------
+let lastT = performance.now(), clock = 0;
+function frame(now) {
+  const dt = Math.max(0, Math.min(0.05, (now - lastT) / 1000)); lastT = now; clock += dt;   // rAF time can precede performance.now(): never step backwards
+  if (UI.screen === "play" && !UI.paused) for (let i = 0; i < S.speed; i++) step(dt);
+  drainEvents(); render(dt, now); hud();
+  requestAnimationFrame(frame);
+}
+function render(dt, now) {
+  g.save();
+  if (UI.shake > 0) { UI.shake -= dt; const a = 7 * Math.min(1, UI.shake / .3); g.translate(rnd(-a, a), rnd(-a, a)); }
+  g.fillStyle = "#24461d"; g.fillRect(-20, -20, STW + 40, STH + 40);
+  g.save(); g.translate(MAP.x, MAP.y); g.scale(MAP.s, MAP.s);
+  g.save(); g.beginPath(); g.roundRect(0, 0, 960, 600, 14); g.clip();
+  g.drawImage(BG, 0, 0, 960, 600);
+  drawBed(g, clock);
+  if (UI.bedHurt > 0) { UI.bedHurt -= dt * 2; g.globalAlpha = Math.max(0, UI.bedHurt) * .5; ell(g, 936, 512, 50, 42); g.fillStyle = "#ff5a3d"; g.fill(); g.globalAlpha = 1; }
+  // pollination: golden pollen threads between different neighbours
+  g.setLineDash([2, 6]); g.lineCap = "round";
+  for (const t of S.towers) for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1]]) { const n = towerAt(t.x + dx, t.y + dy); if (n && n.def.id !== t.def.id) {
+    g.strokeStyle = "rgba(255,226,120,.9)"; g.lineWidth = 3; g.lineDashOffset = -clock * 12; g.beginPath(); g.moveTo((t.x + .5) * TILE, (t.y + .5) * TILE + 6); g.lineTo((n.x + .5) * TILE, (n.y + .5) * TILE + 6); g.stroke(); } }
+  g.setLineDash([]);
+  // hover: ghost plant, range, and the pollination it would get
+  const hv = UI.hover;
+  if (UI.screen === "play" && hv && !towerAt(hv.x, hv.y) && S.sel) {
+    const def = TOWERS.find((d) => d.id === S.sel), ok = canPlant(hv.x, hv.y), afford = S.nectar >= def.cost, cx = (hv.x + .5) * TILE, cy = (hv.y + .5) * TILE;
+    g.fillStyle = ok && afford ? "rgba(255,255,255,.18)" : "rgba(255,80,60,.28)"; g.beginPath(); g.roundRect(hv.x * TILE + 2, hv.y * TILE + 2, TILE - 4, TILE - 4, 8); g.fill();
+    if (ok) {
+      g.fillStyle = afford ? "rgba(255,255,255,.12)" : "rgba(255,80,60,.1)"; g.strokeStyle = afford ? "rgba(255,255,255,.75)" : "rgba(255,120,100,.8)"; g.lineWidth = 2; g.setLineDash([6, 6]);
+      ell(g, cx, cy, def.range * TILE, def.range * TILE); g.fill(); g.stroke(); g.setLineDash([]);
+      g.globalAlpha = .6; drawPlant(g, def.id, cx, cy, { t: clock }); g.globalAlpha = 1;
+      const kinds = neighbourKinds(def.id, hv.x, hv.y);
+      for (const [dx, dy] of NEIGH) { const n = towerAt(hv.x + dx, hv.y + dy); if (n && n.def.id !== def.id) { g.strokeStyle = "rgba(255,226,120,.95)"; g.lineWidth = 3; g.setLineDash([2, 6]); g.beginPath(); g.moveTo(cx, cy + 6); g.lineTo((n.x + .5) * TILE, (n.y + .5) * TILE + 6); g.stroke(); g.setLineDash([]); } }
+      if (kinds.size) { const txt = `+${Math.min(30, kinds.size * 10)}% pollination`; g.font = "800 13px Mali"; const w = g.measureText(txt).width + 16; g.fillStyle = "#fff3a6"; g.beginPath(); g.roundRect(cx - w / 2, cy - 64, w, 22, 11); g.fill(); g.fillStyle = "#7a4a00"; g.textAlign = "center"; g.fillText(txt, cx, cy - 48); }
+      if (!afford) { g.font = "800 13px Mali"; g.fillStyle = "#fff"; g.textAlign = "center"; g.fillText(`Need ${def.cost - Math.floor(S.nectar)} more nectar`, cx, cy + 46); }
+    }
+  }
+  if (S.picked) { const t = S.picked, r = stat(t).range * TILE; g.fillStyle = "rgba(255,255,255,.12)"; g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 2.4; ell(g, (t.x + .5) * TILE, (t.y + .5) * TILE, r, r); g.fill(); g.stroke(); }
+  // depth-sorted plants and pests
+  const items = [];
+  for (const t of S.towers) items.push({ y: (t.y + .5) * TILE + 20, f: () => drawTower(t, now) });
+  for (const p of S.pests) { const [x, y] = posAt(p.d), [x2, y2] = posAt(p.d + 0.05); items.push({ y, f: () => drawPest(g, p.key, x, y, Math.atan2(y2 - y, x2 - x), p.anim, { slow: p.slowT > 0, hit: p.hitT > 0 }) }); }
+  items.sort((a, b) => a.y - b.y).forEach((it) => it.f());
+  for (const p of S.pests) if (p.hp < p.maxHp) { const [x, y] = posAt(p.d), r = p.def.r, w = p.key === "queen" ? 60 : 30; g.fillStyle = "rgba(30,20,10,.7)"; g.beginPath(); g.roundRect(x - w / 2 - 1, y - r - 17, w + 2, 7, 3.5); g.fill(); g.fillStyle = p.def.armor ? "#c9d4e6" : "#ff6b4a"; g.beginPath(); g.roundRect(x - w / 2, y - r - 16, w * Math.max(0, p.hp / p.maxHp), 5, 2.5); g.fill(); }
+  // projectiles
+  for (const s of S.shots) {
+    const k = 1 - s.t / s.max, x = s.x0 + (s.x1 - s.x0) * Math.min(1, k * 1.6), y = s.y0 + (s.y1 - s.y0) * Math.min(1, k * 1.6) - Math.sin(Math.min(1, k * 1.6) * Math.PI) * 10;
+    if (s.id === "pea") { ell(g, x, y, 5, 5); fillOut(g, "#9be564", 1.4); }
+    else if (s.id === "cactus") { const a = Math.atan2(s.y1 - s.y0, s.x1 - s.x0); g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = "#fffbe8"; g.strokeStyle = OUT; g.lineWidth = 1; g.beginPath(); g.moveTo(8, 0); g.lineTo(-6, -2); g.lineTo(-6, 2); g.closePath(); g.fill(); g.stroke(); g.restore(); }
+    else if (s.id === "rose") { g.strokeStyle = "rgba(255,120,160,.7)"; g.lineWidth = 3; g.beginPath(); g.moveTo(s.x0, s.y0); g.lineTo(x, y); g.stroke(); ell(g, x, y, 5, 3, Math.atan2(s.y1 - s.y0, s.x1 - s.x0)); fillOut(g, "#ff7ea6", 1.2); }
+    else if (s.id === "spore") { if (k < .6) { ell(g, x, y, 6, 6); fillOut(g, "#ffd0a0", 1.2); } else { g.globalAlpha = (1 - k) * 2.2; ell(g, s.x1, s.y1, s.aoe * TILE * k, s.aoe * TILE * k); g.fillStyle = "rgba(255,176,124,.45)"; g.fill(); g.globalAlpha = 1; } }
+    else if (s.id === "lily") { g.globalAlpha = 1 - k; ell(g, s.x1, s.y1, s.aoe * TILE * (0.4 + k * .6), s.aoe * TILE * (0.4 + k * .6)); g.fillStyle = "rgba(191,234,255,.5)"; g.fill(); g.strokeStyle = "#e8fbff"; g.lineWidth = 2; g.stroke(); g.globalAlpha = 1; }
+    else { g.globalAlpha = (1 - k) * .8; g.strokeStyle = "#ffd84d"; g.lineWidth = 4; g.beginPath(); g.moveTo(s.x0, s.y0); g.lineTo(s.x1, s.y1); g.stroke(); g.globalAlpha = 1; }
+  }
+  // ambient butterflies
+  for (const b of UI.flies) { b.a += dt * .6; b.x += Math.cos(b.a) * 22 * dt; b.y += Math.sin(b.a * 1.7) * 16 * dt; if (b.x < -20) b.x = 980; if (b.x > 980) b.x = -20; const f = Math.abs(Math.sin(clock * 14 + b.p));
+    g.fillStyle = b.c; ell(g, b.x - 3 * f, b.y, 4 * f + 1, 3.4); g.fill(); ell(g, b.x + 3 * f, b.y, 4 * f + 1, 3.4); g.fill(); g.fillStyle = "#3a2a1a"; g.fillRect(b.x - .6, b.y - 3, 1.2, 6); }
+  g.restore();   // clip
+  g.lineWidth = 5; g.strokeStyle = "#1f4318"; g.beginPath(); g.roundRect(0, 0, 960, 600, 14); g.stroke();
+  g.restore();   // map transform
+  // particles and floating numbers in stage space
+  UI.parts = UI.parts.filter((p) => (p.life += dt) < p.max);
+  for (const p of UI.parts) { p.vy += (p.kind === "leaf" ? 160 : 260) * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += dt * 6; g.globalAlpha = 1 - p.life / p.max;
+    if (p.kind === "leaf") { g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.fillStyle = p.c; ell(g, 0, 0, p.r * 1.6, p.r * .8); g.fill(); g.restore(); } else { g.fillStyle = p.c; ell(g, p.x, p.y, p.r, p.r); g.fill(); } }
+  g.globalAlpha = 1;
+  UI.floats = UI.floats.filter((f) => (f.life += dt) < 1);
+  for (const f of UI.floats) { g.globalAlpha = Math.min(1, (1 - f.life) * 2); g.font = `700 ${f.size}px Grandstander, sans-serif`; g.textAlign = "center"; g.lineWidth = 4; g.strokeStyle = "rgba(40,30,10,.8)";
+    const y = f.y - f.life * 40; g.strokeText(f.txt, f.x, y); g.fillStyle = f.color; g.fillText(f.txt, f.x, y); }
+  g.globalAlpha = 1;
+  if (UI.paused && UI.screen === "play") { g.fillStyle = "rgba(20,40,14,.45)"; g.fillRect(MAP.x, MAP.y, 992, 620); g.font = "800 54px Grandstander"; g.textAlign = "center"; g.lineWidth = 6; g.strokeStyle = "#2f6b2a"; g.strokeText("Paused", MAP.x + 496, MAP.y + 320); g.fillStyle = "#fff"; g.fillText("Paused", MAP.x + 496, MAP.y + 320); }
+  g.restore();
+}
+function drawTower(t, now) {
+  const cx = (t.x + .5) * TILE, cy = (t.y + .5) * TILE, born = UI.born.get(t), age = born ? (now - born) / 1000 : 9;
+  const grow = age < .45 ? Math.max(.05, 1 + Math.sin(age / .45 * Math.PI * 1.25) * .25 * (age / .45) - (1 - age / .45) * .9) : 1;
+  if (t.boost > 0) { g.globalAlpha = .45 + .25 * Math.sin(clock * 8); ell(g, cx, cy + 20, 26, 9); g.fillStyle = "#c6f58a"; g.fill(); g.globalAlpha = 1; }
+  if (S.picked === t) { ell(g, cx, cy + 20, 27, 10); g.strokeStyle = "#fff3a6"; g.lineWidth = 3; g.stroke(); }
+  drawPlant(g, t.def.id, cx, cy, { lvl: t.lvl, t: clock, kick: t.kick, aim: t.aim, s: grow });
+  for (let k = 1; k < t.lvl; k++) { const x = cx - 8 + (k - 1) * 16 - (t.lvl === 2 ? -8 : 0); g.fillStyle = "#ffd23f"; g.strokeStyle = "#7a4a0c"; g.lineWidth = 1.4; g.beginPath();
+    for (let i = 0; i < 10; i++) { const r = i % 2 ? 2.6 : 6, a = -Math.PI / 2 + i * Math.PI / 5; g.lineTo(x + Math.cos(a) * r, cy + 27 + Math.sin(a) * r); } g.closePath(); g.fill(); g.stroke(); }
+  const pb = neighbourBonus(t);
+  if (pb > 0) { g.font = "800 10.5px Mali"; const txt = `+${Math.round(pb * 100)}%`, w = g.measureText(txt).width + 10; g.fillStyle = "#fff3a6"; g.beginPath(); g.roundRect(cx + 10, cy - 30, w, 15, 7.5); g.fill(); g.strokeStyle = "#c9831a"; g.lineWidth = 1.2; g.stroke(); g.fillStyle = "#7a4a00"; g.textAlign = "left"; g.fillText(txt, cx + 15, cy - 19); }
+}
+
+// ---- HUD (DOM, rebuilt only when it changes) ---------------------------------------------------------------
+function hud() {
+  setHTML($("pNectar"), `${IC.honey}${Math.floor(S.nectar)}`);
+  setHTML($("pLives"), `${IC.flower}${S.lives}`);
+  const shown = Math.min(S.wave + (S.running ? 1 : 0), 10);
+  setHTML($("pWave"), `<span>Wave ${Math.max(1, shown)} / 10</span><span class="dots">${Array.from({ length: 10 }, (_, i) => `<i class="${i < S.wave ? "on" : ""} ${i === 9 ? "boss" : ""}"></i>`).join("")}</span>`);
+  const nw = WAVES[S.wave];
+  setHTML($("next"), S.result || !nw ? "" : `${S.running ? "Now" : "Next"} ${nw.map(([k, n]) => `<span class="ch ${PESTS[k].armor ? "armor" : ""} ${k === "queen" ? "boss" : ""}" data-tip="<b>${PESTS[k].name}</b><br>${PESTS[k].hp} HP, speed ${PESTS[k].speed}${PESTS[k].armor ? `<br>Armored: takes ${100 - PESTS[k].armor * 100}% damage, except from Thorn Cactus` : ""}<br>Drops ${PESTS[k].bounty} nectar"><img src="${PEST_IMG[k]}" alt="">×${n}</span>`).join("")}`);
+  $("bSpeed").textContent = `${S.speed}×`; setHTML($("bPause"), UI.paused ? IC.play : IC.pause); $("bPause").classList.toggle("on", UI.paused);
+  setHTML($("packets"), TOWERS.map((d, i) => `<button class="pk ${S.sel === d.id && !S.picked ? "sel" : ""} ${S.nectar < d.cost ? "poor" : ""}" data-id="${d.id}" style="--c:${d.color}" data-tip="<b>${d.en}</b><br>${BLURB[d.id]}<br>${d.dps} dps, range ${d.range}${d.aoe ? `, area ${d.aoe}` : ""}${d.slow ? `, slow ${d.slow}%` : ""}${d.pierce ? ", pierces armor" : ""}">
+    <span class="key">${i + 1}</span><span class="cost">${IC.honey}${d.cost}</span><img src="${PLANT_IMG[d.id]}" alt=""><b>${d.en}</b></button>`).join(""));
+  const t = S.picked;
+  if (t) {
+    const st = stat(t), pb = neighbourBonus(t), maxed = t.lvl >= 3;
+    setHTML($("detail"), `<div class="t">${t.def.en}<span>${"★".repeat(t.lvl)}${"☆".repeat(3 - t.lvl)}</span></div>
+      <div class="st"><b>${st.dps.toFixed(1)} dps</b><b>range ${st.range.toFixed(1)}</b>${pb ? `<b class="pol">+${Math.round(pb * 100)}% pollination</b>` : ""}${t.boost > 0 ? `<b class="boost">2× for ${Math.ceil(t.boost)} s</b>` : ""}</div>
+      <div class="d">${BLURB[t.def.id]}</div>
+      <div class="btns"><button class="tb" id="tUp" ${maxed || S.nectar < upCost(t) ? "disabled" : ""}>${IC.up}${maxed ? "Max" : `Upgrade ${upCost(t)}`}<kbd>U</kbd></button>
+      <button class="tb" id="tFert" ${S.fertCd > 0 ? "disabled" : ""}>${IC.fert}${S.fertCd > 0 ? `${Math.ceil(S.fertCd)} s` : "Fertilize"}<kbd>F</kbd></button>
+      <button class="tb" id="tPrune">${IC.prune}Prune +${Math.floor(t.spent * .8)}<kbd>X</kbd></button></div>`);
+  } else {
+    const d = TOWERS.find((x) => x.id === S.sel);
+    setHTML($("detail"), d ? `<div class="t">${d.en}<span>${d.cost} nectar</span></div><div class="st"><b>${d.dps} dps</b><b>range ${d.range}</b>${d.aoe ? `<b>area ${d.aoe}</b>` : ""}${d.slow ? `<b>slow ${d.slow}%</b>` : ""}${d.pierce ? "<b>pierces armor</b>" : ""}</div>
+      <div class="d">${BLURB[d.id]}</div><div class="d" style="margin-top:auto;color:#4f9a3e">Click a grass tile to plant. Mix different plants side by side to pollinate.</div>` : `<div class="d">Pick a seed packet, or click a plant in the garden.</div>`);
+  }
+  const go = $("go"), can = !S.running && !S.result && S.wave < WAVES.length;
+  go.disabled = !can; go.classList.toggle("ready", can && S.towers.length > 0);
+  setHTML(go, S.result ? "Garden finished" : S.running ? `Wave ${S.wave + 1} in progress<small>${S.spawnQ.length + S.pests.length} pests left</small>` : `▶ Start wave ${S.wave + 1}<small>Enter</small>`);
+}
+
+// ---- screens -------------------------------------------------------------------------------------------------------
+function showScreen(html, cls = "") { const s = $("screen"); s.className = `show ${cls}`; s.innerHTML = html; }
+function hideScreen() { $("screen").className = ""; $("screen").innerHTML = ""; }
+function showModal(html) { const m = $("modal"); m.innerHTML = html; m.classList.add("show"); const x = m.querySelector("[data-close]"); if (x) x.onclick = () => { m.classList.remove("show"); m.innerHTML = ""; }; }
+function titleScreen() {
+  UI.screen = "title"; S = fresh(); demoGarden(); $("top").style.visibility = "hidden";
+  showScreen(`<div class="title-wrap"><h1>Garden <span>Guardians</span></h1>
+    <nav class="seeds"><button class="first" id="begin">Start planting</button>
+    <button id="how">How to play</button>
+    <button id="cred">Credits</button>
+    <a href="../">Leave the garden</a></nav></div>`, "title");
+  $("cred").onclick = () => showModal(`<div class="card"><div class="kicker">Credits</div><h2>Garden Guardians</h2><p>An original game, designed with <a href="https://github.com/bunhine0452/ai-game-designer">ai-game-designer</a> in <a href="../../showcase/05-agy-es-garden-td/">showcase session 05</a>. Plant stats come from the rebalanced cost table.</p><div class="row"><button class="btn" data-close>Back</button></div></div>`);
+  $("begin").onclick = () => { audioInit(); sfx.ui(); startGame(); };
+  setTimeout(() => $("begin") && $("begin").focus({ preventScroll: true }), 50);   // Enter starts from the keyboard
+  $("how").onclick = () => { audioInit(); howTo(); };
+}
+function demoGarden() { const keep = S.nectar; S.nectar = 1e6; [["sun", 3, 3], ["pea", 4, 3], ["lily", 6, 5], ["cactus", 11, 3], ["rose", 12, 4], ["spore", 9, 5], ["pea", 14, 6]].forEach((a) => place(...a)); S.nectar = keep; S.events.length = 0; UI.born.clear(); }
+function howTo() {
+  showModal(`<div class="card"><div class="kicker">How to play</div><h2>Grow a wall of guardians</h2><div class="how">
+    <div><b>Plant seeds</b>Pick a packet (or press 1–6), then click a grass tile. You'll see its range and pollination before you plant.</div>
+    <div><b>Pollinate</b>Different plants side by side pollinate each other: +10% damage per different neighbour, up to +30%.</div>
+    <div><b>Read the next wave</b>The next wave is always shown at the top. Beetles and the Queen are armored: only Thorn Cactus pierces.</div>
+    <div><b>Tend mid-wave</b>Fertilize a plant for 2× fire rate (5 s, 20 s cooldown), prune for 80% back, upgrade twice.</div>
+  </div><div class="row"><button class="btn" data-close>Got it</button></div></div>`);
+}
+function startGame() { $("top").style.visibility = ""; rng = Math.random; S = fresh(); UI.born.clear(); UI.paused = false; UI.screen = "play"; hideScreen(); banner("Defend the flower bed", "10 waves are coming down the path", "", 1800); coachStart(); }
+function endScreen(win) {
+  UI.screen = "end"; const s = S.stats; (win ? sfx.win : sfx.lose)();
+  showScreen(`<div class="card"><div class="kicker" style="color:${win ? "#4f9a3e" : "#e4573d"}">${win ? "Victory" : "Defeat"}</div><h2>${win ? "The garden blooms!" : "The pests got through"}</h2>
+    <p class="muted">${win ? `You held all 10 waves with ${S.lives} of 15 flowers still standing.` : `They broke through on wave ${S.wave + 1}. Mix plants for pollination and keep a cactus for the beetles.`}</p>
+    <div class="stats">${[["Waves cleared", S.wave], ["Flowers left", S.lives], ["Pests squashed", s.kills], ["Nectar earned", s.earned], ["Plants grown", s.planted], ["Best pollination", `+${Math.round(Math.max(0, ...S.towers.map(neighbourBonus)) * 100)}%`]].map(([k, v]) => `<div class="stat"><b>${v}</b><span>${k}</span></div>`).join("")}</div>
+    <div class="row"><button class="btn" id="again">${win ? "Play again" : "Try again"}</button><a class="btn alt" href="../">Back to the arcade</a></div></div>`);
+  $("again").onclick = () => { sfx.ui(); startGame(); };
+}
+
+// ---- coach tips (first game only) ------------------------------------------------------------------------------------
+const COACH = [
+  { x: 724, y: 110, cls: "", html: "<b>Pick a seed packet,</b> then click a grass tile in the garden. Hovering a tile shows the plant's range first." },
+  { x: 724, y: 220, cls: "", html: "<b>Mix your plants.</b> Different plants side by side pollinate each other: +10% damage per neighbour, up to +30%." },
+  { x: 724, y: 560, cls: "", html: "<b>Start the wave when you're ready.</b> The next wave is always shown up top. You can keep planting and tending while it runs." },
+];
+function coachStart() { if (SET.coach) { UI.coach = 0; coachShow(); } }
+function coachShow() {
+  const c = $("coach"), s = COACH[UI.coach]; if (!s) { c.classList.remove("show"); return; }
+  c.className = `show ${s.cls}`; c.style.left = `${s.x}px`; c.style.top = `${s.y}px`;
+  c.innerHTML = `<div class="step">TIP ${UI.coach + 1} / ${COACH.length}</div>${s.html}<br><button id="cOk">${UI.coach === COACH.length - 1 ? "Got it" : "Next"}</button> <button id="cSkip">Skip tips</button>`;
+  $("cOk").onclick = () => { UI.coach++; if (UI.coach >= COACH.length) coachDone(); else coachShow(); }; $("cSkip").onclick = coachDone;
+}
+function coachAdvance(to) { if (UI.coach >= 0 && UI.coach < to) { UI.coach = to; if (UI.coach >= COACH.length) coachDone(); else coachShow(); } else if (UI.coach === COACH.length - 1 && to === 2) coachDone(); }
+function coachDone() { UI.coach = -1; $("coach").classList.remove("show"); SET.coach = false; saveSet(); }
+
+// ---- input -----------------------------------------------------------------------------------------------------------------
+function hideTip() { $("tip").classList.remove("show"); }
+$("stage").addEventListener("mousemove", (ev) => {
+  const p = stagePt(ev), el = ev.target.closest && ev.target.closest("[data-tip]"), tip = $("tip");
+  if (el) { setHTML(tip, el.getAttribute("data-tip")); tip.classList.add("show"); const w = tip.offsetWidth, h = tip.offsetHeight; let x = p.x + 16, y = p.y + 18; if (x + w > STW - 8) x = p.x - w - 16; if (y + h > STH - 8) y = p.y - h - 12; tip.style.left = `${x}px`; tip.style.top = `${y}px`; } else hideTip();
+  const [mx, my] = toMap(p.x, p.y), tx = Math.floor(mx / TILE), ty = Math.floor(my / TILE);
+  UI.hover = ev.target === cv && tx >= 0 && ty >= 0 && tx < COLS && ty < ROWS ? { x: tx, y: ty } : null;
+});
+$("stage").addEventListener("mouseleave", () => { UI.hover = null; hideTip(); });
+cv.addEventListener("click", (ev) => {
+  if (UI.screen !== "play") return; audioInit();
+  const p = stagePt(ev), [mx, my] = toMap(p.x, p.y), x = Math.floor(mx / TILE), y = Math.floor(my / TILE);
+  if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return;
+  const t = towerAt(x, y); if (t) { S.picked = S.picked === t ? null : t; sfx.ui(); return; }
+  if (S.picked) { S.picked = null; return; }
+  const def = TOWERS.find((d) => d.id === S.sel); if (!def) return;
+  if (!canPlant(x, y)) { sfx.nope(); return; }
+  if (S.nectar < def.cost) { sfx.nope(); const [sx, sy] = toStage((x + .5) * TILE, (y + .5) * TILE); floatTxt(sx, sy - 20, "Not enough nectar", "#ffb4a8", 15); return; }
+  place(def.id, x, y);
+});
+cv.addEventListener("contextmenu", (ev) => { ev.preventDefault(); S.picked = null; });
+$("packets").addEventListener("click", (ev) => { const b = ev.target.closest(".pk"); if (!b || UI.screen !== "play") return; audioInit(); S.sel = b.dataset.id; S.picked = null; sfx.ui(); });
+$("detail").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button"); if (!b || !S.picked) return; audioInit();
+  if (b.id === "tUp") upgrade(S.picked); else if (b.id === "tFert") fertilize(S.picked); else if (b.id === "tPrune") { prune(S.picked); S.picked = null; }
+});
+$("go").onclick = () => { audioInit(); if (UI.screen === "play") startWave(); };
+$("bSpeed").onclick = () => { S.speed = S.speed === 1 ? 2 : S.speed === 2 ? 3 : 1; sfx.ui(); };
+$("bPause").onclick = () => { UI.paused = !UI.paused; sfx.ui(); };
+function menu() {
+  showModal(`<div class="card"><div class="kicker">Paused</div><h2>The garden waits</h2><nav class="seeds">
+    <button id="mHow">How to play</button><button id="mSound">Sound<small>${SET.sound ? "on" : "off"}</small></button><button id="mQuit">Dig up<small>back to the title</small></button></nav>
+    <div class="row" style="margin-top:22px"><button class="btn" data-close>Resume</button></div></div>`);
+  const was = UI.paused; UI.paused = true; const m = $("modal");
+  m.querySelector("[data-close]").onclick = () => { m.classList.remove("show"); m.innerHTML = ""; UI.paused = was; };
+  $("mHow").onclick = howTo;
+  $("mSound").onclick = () => { SET.sound = !SET.sound; saveSet(); audioInit(); if (AU.out) AU.out.gain.value = SET.sound ? 0.5 : 0; UI.paused = was; menu(); };
+  $("mQuit").onclick = () => { m.classList.remove("show"); m.innerHTML = ""; UI.paused = false; titleScreen(); };
+}
+$("bMenu").onclick = () => { audioInit(); menu(); };
+$("rotX").onclick = () => { UI.rotX = true; $("rotate").classList.remove("show"); };
+addEventListener("keydown", (ev) => {
+  if ($("modal").classList.contains("show")) { if (ev.key === "Escape" || ev.key === "Enter") { const x = $("modal").querySelector("[data-close]"); if (x) x.click(); else $("modal").classList.remove("show"); } return; }
+  if (UI.screen !== "play") return; const k = ev.key.toLowerCase();
+  if (k >= "1" && k <= "6") { S.sel = TOWERS[+k - 1].id; S.picked = null; sfx.ui(); }
+  else if (k === " ") { ev.preventDefault(); UI.paused = !UI.paused; }
+  else if (k === "enter" || k === "w") startWave();
+  else if (k === "escape") { if (S.picked || S.sel) { S.picked = null; S.sel = null; } else menu(); }
+  else if (S.picked && k === "u") upgrade(S.picked);
+  else if (S.picked && k === "f") fertilize(S.picked);
+  else if (S.picked && k === "x") { prune(S.picked); S.picked = null; }
+});
+addEventListener("resize", fit);
+
+// =====================================================================================
+// SELF-TEST (?test=1) and screenshot states (?shot=1, ?shot=title|end)
+// =====================================================================================
+function layout() { [["pea", 4, 3], ["cactus", 6, 4], ["lily", 4, 5], ["spore", 6, 6], ["rose", 9, 4], ["sun", 11, 6], ["cactus", 9, 2], ["spore", 12, 3], ["pea", 11, 2], ["rose", 12, 7], ["lily", 14, 6], ["cactus", 14, 4]].forEach(([k, x, y]) => place(k, x, y)); }
+function selftest() {
+  const out = [], ok = (name, cond, info = "") => out.push({ name, pass: !!cond, info });
+  fxOn = false;
+  const csv = { pea: [110, 22, 3.0, 0, 0], cactus: [150, 36, 4.0, 0, 0], spore: [190, 30, 3.0, 1.8, 0], rose: [205, 50, 5.5, 0, 0], lily: [185, 10, 3.2, 1.2, 45], sun: [95, 8, 2.0, 0, 25] };
+  ok("tower stats match the rebalanced table", TOWERS.every((t) => JSON.stringify([t.cost, t.dps, t.range, t.aoe, t.slow]) === JSON.stringify(csv[t.id])));
+  S = fresh(); S.nectar = 1e6; place("pea", 3, 3); S.pests.push({ def: { ...PESTS.snail, hp: 1e9, speed: 0 }, key: "snail", hp: 1e9, maxHp: 1e9, d: 5.5, slowT: 0, slow: 0, anim: 0, hitT: 0 });
+  const sp = S.pests[0], h0 = sp.hp; for (let i = 0; i < 1000; i++) step(0.01);
+  ok("Pea Sprout deals ~22 dps", Math.abs((h0 - sp.hp) / 10 - 22) < 2.5, ((h0 - sp.hp) / 10).toFixed(1));
+  S = fresh(); S.nectar = 1e6; place("pea", 3, 3); place("lily", 4, 3); place("sun", 3, 4);
+  ok("pollination: two different neighbours = +20%", Math.abs(neighbourBonus(towerAt(3, 3)) - 0.2) < 1e-9);
+  ok("hover preview counts the same neighbours", neighbourKinds("rose", 4, 4).size === 3);
+  S = fresh(); const b = { def: PESTS.beetle, key: "beetle", hp: 120, maxHp: 120, d: 0 }; damage(b, 40, false); const afterArmor = b.hp; damage(b, 40, true);
+  ok("armor halves damage, pierce ignores it", afterArmor === 100 && b.hp === 60);
+  S = fresh(); S.nectar = 500; const tt = place("rose", 2, 4); const back = prune(tt); ok("prune refunds 80%", back === 164 && S.towers.length === 0);
+  ok("cannot plant on the path", !place("pea", 0, 2));
+  S = fresh(); S.pests.push({ def: PESTS.aphid, key: "aphid", hp: 40, maxHp: 40, d: pathLen - 0.01, slowT: 0, slow: 0, anim: 0, hitT: 0 }); step(0.1); ok("a leaking pest costs one flower", S.lives === 14);
+  S = fresh(); S.nectar = 300; const ft = place("pea", 3, 3); ok("fertilize: 2× for 5 s, then a 20 s cooldown", fertilize(ft) && ft.boost === 5 && S.fertCd === 20 && !fertilize(ft));
+  // Full game: a fixed layout, upgrades bought between waves, 10 waves with no errors.
+  let errs = 0;
+  try { rng = seeded(3); S = fresh(); S.nectar = 2400; layout(); let guard = 0;
+    while (!S.result && guard++ < 20) { startWave(); let k = 0; while (S.running && k++ < 40000) step(0.02); for (const x of S.towers) upgrade(x); }
+  } catch (e) { errs++; out.push({ name: "simulation error", pass: false, info: String(e) }); }
+  ok("10 waves simulate to a result without errors", errs === 0 && !!S.result, `${S.result}, lives ${S.lives}`);
+  // Balance probe: a simple bot that starts with the normal 260 nectar and buys between waves.
+  const spots = [["pea", 4, 3], ["sun", 4, 1], ["cactus", 6, 4], ["lily", 4, 5], ["spore", 6, 6], ["rose", 9, 4], ["cactus", 9, 2], ["spore", 11, 6], ["pea", 11, 2], ["lily", 12, 3], ["rose", 12, 7], ["cactus", 14, 4]];
+  const results = [];
+  for (let seed = 0; seed < 5; seed++) {
+    rng = seeded(50 + seed); S = fresh(); let i = 0, guard = 0;
+    while (!S.result && guard++ < 20) {
+      while (i < spots.length && S.nectar >= TOWERS.find((d) => d.id === spots[i][0]).cost) { place(...spots[i]); i++; }
+      if (i >= 4) for (const x of S.towers) if (S.nectar > 400) upgrade(x);
+      startWave(); let k = 0; while (S.running && k++ < 40000) step(0.02);
+    }
+    results.push(`${S.result} (wave ${S.wave}, lives ${S.lives})`);
+  }
+  ok("balance probe: starting nectar is enough to make progress", results.every((r) => !r.startsWith("lose (wave 1") && !r.startsWith("lose (wave 2")), results.join("; "));
+  // The screen draws a busy frame and the HUD lists every seed.
+  try { fxOn = true; S = fresh(); S.nectar = 2400; layout(); startWave(); for (let i = 0; i < 200; i++) step(0.02); drainEvents(); render(0.016, performance.now()); hud();
+    ok("frame renders with plants, pests and six seed packets", document.querySelectorAll(".pk").length === 6 && S.pests.length > 0, `${S.pests.length} pests on screen`);
+  } catch (e) { ok("frame renders with plants, pests and six seed packets", false, String(e).slice(0, 200)); }
+  titleScreen(); $("begin").focus(); ok("title menu: keyboard focus is on the first item, so Enter starts", document.activeElement === $("begin"));
+  const pass = out.every((o) => o.pass);
+  $("selftest").textContent = JSON.stringify({ game: "garden-guardians", pass, results: out }, null, 1);
+  $("selftest").hidden = false; document.title = `SELFTEST ${pass ? "PASS" : "FAIL"}`;
+  fxOn = true; S = fresh(); rng = Math.random; UI.parts = []; UI.floats = [];
+}
+function setupShot(kind) {
+  document.body.classList.add("shot"); SET.coach = false; SET.sound = false;
+  if (kind === "title") return titleScreen();
+  rng = seeded(9); S = fresh(); UI.screen = "play"; hideScreen(); S.nectar = 2400; layout(); S.towers.slice(0, 6).forEach(upgrade);
+  if (kind === "end") { S.wave = 10; S.lives = 11; Object.assign(S.stats, { kills: 214, earned: 3460, planted: 12 }); return endScreen(true); }
+  S.wave = 6; startWave(); for (let i = 0; i < 900; i++) step(0.02);
+  S.towers[2].boost = 3; S.picked = S.towers[4]; S.nectar = 340; S.sel = "rose"; S.events.length = 0; UI.born.clear();
+  UI.hover = null; for (let i = 0; i < 4; i++) step(0.02);
+  const [x, y] = toStage(...posAt(S.pests[0] ? S.pests[0].d : 10)); burst(x, y, 10, ["#a7c957", "#fff6c4"]); floatTxt(x, y - 20, "+14", "#ffe28a", 18);
+}
+
+const params = new URLSearchParams(location.search);
+UI.flies = Array.from({ length: 4 }, (_, i) => ({ x: 120 + i * 230, y: 80 + (i % 2) * 380, a: i * 1.7, p: i, c: ["#ffd84d", "#ffffff", "#c9a8ff", "#ff9ec1"][i] }));
+fit(); S = fresh();
+if (params.has("test")) selftest();
+if (params.get("shot")) setupShot(params.get("shot")); else titleScreen();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

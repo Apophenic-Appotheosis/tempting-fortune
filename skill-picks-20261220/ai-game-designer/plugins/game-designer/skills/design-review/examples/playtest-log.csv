@@ -1,0 +1,375 @@
+# Fictional playtest of the vertical slice of "Lanternfall": 12 players, 5 levels, a 7-point questionnaire.
+player,t,event,level,value
+P01,0,session_start,,
+P01,0.0,level_start,Docks,
+P01,262.3,level_complete,Docks,
+P01,262.3,level_start,Market,
+P01,305.9,death,Market,
+P01,618.3,level_complete,Market,
+P01,618.3,level_start,Sewers,
+P01,887.8,level_complete,Sewers,
+P01,887.8,level_start,Bell Tower,
+P01,949.5,death,Bell Tower,
+P01,993.0,death,Bell Tower,
+P01,1037.5,death,Bell Tower,
+P01,1042.5,hint,Bell Tower,
+P01,1529.8,level_complete,Bell Tower,
+P01,1529.8,level_start,Rooftops,
+P01,1601.2,death,Rooftops,
+P01,2042.7,level_complete,Rooftops,
+P01,2072.7,rating,fun,6
+P01,2072.7,rating,clarity,4
+P01,2072.7,rating,fairness,3
+P01,2072.7,rating,want_more,5
+P02,0,session_start,,
+P02,0.0,level_start,Docks,
+P02,284.7,level_complete,Docks,
+P02,284.7,level_start,Market,
+P02,540.6,level_complete,Market,
+P02,540.6,level_start,Sewers,
+P02,596.0,death,Sewers,
+P02,886.9,level_complete,Sewers,
+P02,886.9,level_start,Bell Tower,
+P02,945.5,death,Bell Tower,
+P02,1012.9,death,Bell Tower,
+P02,1017.9,hint,Bell Tower,
+P02,1360.2,level_complete,Bell Tower,
+P02,1360.2,level_start,Rooftops,
+P02,1681.5,level_complete,Rooftops,
+P02,1711.5,rating,fun,5
+P02,1711.5,rating,clarity,3
+P02,1711.5,rating,fairness,3
+P02,1711.5,rating,want_more,6
+P03,0,session_start,,
+P03,0.0,level_start,Docks,
+P03,277.8,level_complete,Docks,
+P03,277.8,level_start,Market,
+P03,612.2,level_complete,Market,
+P03,612.2,level_start,Sewers,
+P03,678.4,death,Sewers,
+P03,1050.7,level_complete,Sewers,
+P03,1050.7,level_start,Bell Tower,
+P03,1105.1,death,Bell Tower,
+P03,1194.1,death,Bell Tower,
+P03,1240.0,death,Bell Tower,
+P03,1301.0,death,Bell Tower,
+P03,1344.6,quit,Bell Tower,
+P03,1374.6,rating,fun,4
+P03,1374.6,rating,clarity,3
+P03,1374.6,rating,fairness,2
+P03,1374.6,rating,want_more,2
+P04,0,session_start,,
+P04,0.0,level_start,Docks,
+P04,225.9,level_complete,Docks,
+P04,225.9,level_start,Market,
+P04,559.7,level_complete,Market,
+P04,559.7,level_start,Sewers,
+P04,564.7,hint,Sewers,
+P04,948.5,level_complete,Sewers,
+P04,948.5,level_start,Bell Tower,
+P04,1035.7,death,Bell Tower,
+P04,1099.4,death,Bell Tower,
+P04,1446.9,level_complete,Bell Tower,
+P04,1446.9,level_start,Rooftops,
+P04,1895.8,level_complete,Rooftops,
+P04,1925.8,rating,fun,4
+P04,1925.8,rating,clarity,5
+P04,1925.8,rating,fairness,3
+P04,1925.8,rating,want_more,4
+P05,0,session_start,,
+P05,0.0,level_start,Docks,
+P05,41.1,death,Docks,
+P05,283.0,level_complete,Docks,
+P05,283.0,level_start,Market,
+P05,531.0,level_complete,Market,
+P05,531.0,level_start,Sewers,
+P05,609.4,death,Sewers,
+P05,614.4,hint,Sewers,
+P05,910.1,level_complete,Sewers,
+P05,910.1,level_start,Bell Tower,
+P05,954.2,death,Bell Tower,
+P05,1016.6,death,Bell Tower,
+P05,1519.6,level_complete,Bell Tower,
+P05,1519.6,level_start,Rooftops,
+P05,1600.5,death,Rooftops,
+P05,1683.7,death,Rooftops,
+P05,2016.8,level_complete,Rooftops,
+P05,2046.8,rating,fun,4
+P05,2046.8,rating,clarity,5
+P05,2046.8,rating,fairness,5
+P05,2046.8,rating,want_more,3
+P06,0,session_start,,
+P06,0.0,level_start,Docks,
+P06,217.1,level_complete,Docks,
+P06,217.1,level_start,Market,
+P06,268.7,death,Market,
+P06,574.2,level_complete,Market,
+P06,574.2,level_start,Sewers,
+P06,579.2,hint,Sewers,
+P06,900.4,level_complete,Sewers,
+P06,900.4,level_start,Bell Tower,
+P06,958.9,death,Bell Tower,
+P06,1027.2,death,Bell Tower,
+P06,1114.8,death,Bell Tower,
+P06,1548.3,level_complete,Bell Tower,
+P06,1548.3,level_start,Rooftops,
+P06,1845.0,level_complete,Rooftops,
+P06,1875.0,rating,fun,4
+P06,1875.0,rating,clarity,6
+P06,1875.0,rating,fairness,3
+P06,1875.0,rating,want_more,6
+P07,0,session_start,,
+P07,0.0,level_start,Docks,
+P07,234.4,level_complete,Docks,
+P07,234.4,level_start,Market,
+P07,560.0,level_complete,Market,
+P07,560.0,level_start,Sewers,
+P07,603.1,death,Sewers,
+P07,608.1,hint,Sewers,
+P07,898.1,level_complete,Sewers,
+P07,898.1,level_start,Bell Tower,
+P07,940.7,death,Bell Tower,
+P07,980.8,death,Bell Tower,
+P07,1028.3,death,Bell Tower,
+P07,1033.3,hint,Bell Tower,
+P07,1091.0,quit,Bell Tower,
+P07,1121.0,rating,fun,5
+P07,1121.0,rating,clarity,5
+P07,1121.0,rating,fairness,3
+P07,1121.0,rating,want_more,3
+P08,0,session_start,,
+P08,0.0,level_start,Docks,
+P08,219.2,level_complete,Docks,
+P08,219.2,level_start,Market,
+P08,475.8,level_complete,Market,
+P08,475.8,level_start,Sewers,
+P08,558.3,death,Sewers,
+P08,891.5,level_complete,Sewers,
+P08,891.5,level_start,Bell Tower,
+P08,936.6,death,Bell Tower,
+P08,993.7,death,Bell Tower,
+P08,1047.0,death,Bell Tower,
+P08,1413.5,level_complete,Bell Tower,
+P08,1413.5,level_start,Rooftops,
+P08,1454.6,death,Rooftops,
+P08,1896.7,level_complete,Rooftops,
+P08,1926.7,rating,fun,5
+P08,1926.7,rating,clarity,4
+P08,1926.7,rating,fairness,3
+P08,1926.7,rating,want_more,5
+P09,0,session_start,,
+P09,0.0,level_start,Docks,
+P09,285.2,level_complete,Docks,
+P09,285.2,level_start,Market,
+P09,619.2,level_complete,Market,
+P09,619.2,level_start,Sewers,
+P09,624.2,hint,Sewers,
+P09,718.7,quit,Sewers,
+P09,748.7,rating,fun,6
+P09,748.7,rating,clarity,3
+P09,748.7,rating,fairness,3
+P09,748.7,rating,want_more,5
+P10,0,session_start,,
+P10,0.0,level_start,Docks,
+P10,279.6,level_complete,Docks,
+P10,279.6,level_start,Market,
+P10,359.9,death,Market,
+P10,440.9,death,Market,
+P10,780.7,level_complete,Market,
+P10,780.7,level_start,Sewers,
+P10,785.7,hint,Sewers,
+P10,1121.6,level_complete,Sewers,
+P10,1121.6,level_start,Bell Tower,
+P10,1163.0,death,Bell Tower,
+P10,1217.0,death,Bell Tower,
+P10,1269.9,death,Bell Tower,
+P10,1786.7,level_complete,Bell Tower,
+P10,1786.7,level_start,Rooftops,
+P10,1849.1,death,Rooftops,
+P10,2288.9,level_complete,Rooftops,
+P10,2318.9,rating,fun,7
+P10,2318.9,rating,clarity,4
+P10,2318.9,rating,fairness,3
+P10,2318.9,rating,want_more,6
+P11,0,session_start,,
+P11,0.0,level_start,Docks,
+P11,214.1,level_complete,Docks,
+P11,214.1,level_start,Market,
+P11,285.3,death,Market,
+P11,646.8,level_complete,Market,
+P11,646.8,level_start,Sewers,
+P11,719.5,death,Sewers,
+P11,996.1,level_complete,Sewers,
+P11,996.1,level_start,Bell Tower,
+P11,1069.1,death,Bell Tower,
+P11,1154.6,death,Bell Tower,
+P11,1252.1,quit,Bell Tower,
+P11,1282.1,rating,fun,3
+P11,1282.1,rating,clarity,3
+P11,1282.1,rating,fairness,3
+P11,1282.1,rating,want_more,3
+P12,0,session_start,,
+P12,0.0,level_start,Docks,
+P12,234.8,level_complete,Docks,
+P12,234.8,level_start,Market,
+P12,528.9,level_complete,Market,
+P12,528.9,level_start,Sewers,
+P12,577.4,death,Sewers,
+P12,623.8,death,Sewers,
+P12,628.8,hint,Sewers,
+P12,1022.2,level_complete,Sewers,
+P12,1022.2,level_start,Bell Tower,
+P12,1102.5,death,Bell Tower,
+P12,1149.8,death,Bell Tower,
+P12,1671.1,level_complete,Bell Tower,
+P12,1671.1,level_start,Rooftops,
+P12,2048.0,level_complete,Rooftops,
+P12,2078.0,rating,fun,4
+P12,2078.0,rating,clarity,5
+P12,2078.0,rating,fairness,4
+P12,2078.0,rating,want_more,6
+# Fun-driver events (added in 1.8.0): explore = optional actions, outcome = final margin of the Market chase and the Bell Tower duel
+P01,33.6,explore,Docks,
+P01,195.6,explore,Docks,
+P01,421.4,explore,Market,
+P01,615.3,outcome,Market,-0.05
+P01,728.4,explore,Sewers,
+P01,1527.8,outcome,Bell Tower,-0.62
+P01,1914.1,explore,Rooftops,
+P01,2082.7,rating,curious,5
+P01,2082.7,rating,challenge,4
+P01,2082.7,rating,pressure,1
+P02,215.4,explore,Docks,
+P02,276.0,explore,Docks,
+P02,323.4,explore,Market,
+P02,524.9,explore,Market,
+P02,537.6,outcome,Market,-0.10
+P02,541.0,explore,Sewers,
+P02,1324.8,explore,Bell Tower,
+P02,1358.2,outcome,Bell Tower,-0.81
+P02,1528.7,explore,Rooftops,
+P02,1721.5,rating,curious,5
+P02,1721.5,rating,challenge,3
+P02,1721.5,rating,pressure,3
+P03,56.8,explore,Docks,
+P03,586.5,explore,Market,
+P03,609.2,outcome,Market,-0.06
+P03,986.9,explore,Sewers,
+P03,1048.7,outcome,Bell Tower,-0.87
+P03,1384.6,rating,curious,6
+P03,1384.6,rating,challenge,5
+P03,1384.6,rating,pressure,2
+P04,110.6,explore,Docks,
+P04,121.7,explore,Docks,
+P04,274.5,explore,Market,
+P04,422.2,explore,Market,
+P04,556.7,outcome,Market,0.12
+P04,576.8,explore,Sewers,
+P04,1444.9,outcome,Bell Tower,0.85
+P04,1782.8,explore,Rooftops,
+P04,1935.8,rating,curious,6
+P04,1935.8,rating,challenge,4
+P04,1935.8,rating,pressure,3
+P05,165.7,explore,Docks,
+P05,252.8,explore,Docks,
+P05,387.3,explore,Market,
+P05,528.0,outcome,Market,-0.11
+P05,564.3,explore,Sewers,
+P05,1517.6,outcome,Bell Tower,-0.65
+P05,1703.0,explore,Rooftops,
+P05,2056.8,rating,curious,5
+P05,2056.8,rating,challenge,4
+P05,2056.8,rating,pressure,2
+P06,123.2,explore,Docks,
+P06,171.4,explore,Docks,
+P06,562.1,explore,Market,
+P06,571.2,outcome,Market,0.14
+P06,587.9,explore,Sewers,
+P06,1546.3,outcome,Bell Tower,-0.77
+P06,1651.7,explore,Rooftops,
+P06,1885.0,rating,curious,5
+P06,1885.0,rating,challenge,4
+P06,1885.0,rating,pressure,2
+P07,152.3,explore,Docks,
+P07,306.4,explore,Market,
+P07,323.9,explore,Market,
+P07,557.0,outcome,Market,0.14
+P07,602.9,explore,Sewers,
+P07,896.1,outcome,Bell Tower,0.76
+P07,1131.0,rating,curious,4
+P07,1131.0,rating,challenge,3
+P07,1131.0,rating,pressure,3
+P08,46.4,explore,Docks,
+P08,163.4,explore,Docks,
+P08,303.7,explore,Market,
+P08,472.8,outcome,Market,-0.07
+P08,578.0,explore,Sewers,
+P08,805.1,explore,Sewers,
+P08,1411.5,outcome,Bell Tower,-0.80
+P08,1879.0,explore,Rooftops,
+P08,1936.7,rating,curious,5
+P08,1936.7,rating,challenge,4
+P08,1936.7,rating,pressure,2
+P09,245.0,explore,Docks,
+P09,329.4,explore,Market,
+P09,616.2,outcome,Market,-0.03
+P09,620.3,explore,Sewers,
+P09,622.1,explore,Sewers,
+P09,758.7,rating,curious,5
+P09,758.7,rating,challenge,4
+P09,758.7,rating,pressure,2
+P10,39.2,explore,Docks,
+P10,155.1,explore,Docks,
+P10,310.5,explore,Market,
+P10,777.7,outcome,Market,0.03
+P10,782.4,explore,Sewers,
+P10,1195.3,explore,Bell Tower,
+P10,1784.7,outcome,Bell Tower,0.81
+P10,2252.5,explore,Rooftops,
+P10,2328.9,rating,curious,4
+P10,2328.9,rating,challenge,3
+P10,2328.9,rating,pressure,1
+P11,92.6,explore,Docks,
+P11,385.1,explore,Market,
+P11,553.3,explore,Market,
+P11,643.8,outcome,Market,0.19
+P11,725.3,explore,Sewers,
+P11,994.1,outcome,Bell Tower,-0.74
+P11,1292.1,rating,curious,5
+P11,1292.1,rating,challenge,5
+P11,1292.1,rating,pressure,3
+P12,137.5,explore,Docks,
+P12,155.1,explore,Docks,
+P12,375.6,explore,Market,
+P12,525.9,outcome,Market,-0.03
+P12,620.9,explore,Sewers,
+P12,1669.1,outcome,Bell Tower,0.75
+P12,1681.5,explore,Rooftops,
+P12,2088.0,rating,curious,6
+P12,2088.0,rating,challenge,3
+P12,2088.0,rating,pressure,3
+# Choices (added in 1.9.0): free_play = seconds played after 'you can stop now'; prefer = Bell Tower A (current) vs B (earlier telegraph)
+P01,2102.7,free_play,,90
+P01,2107.7,prefer,bell-telegraph,B
+P02,1741.5,free_play,,45
+P02,1746.5,prefer,bell-telegraph,B
+P03,1404.6,free_play,,0
+P03,1409.6,prefer,bell-telegraph,B
+P04,1955.8,free_play,,520
+P04,1960.8,prefer,bell-telegraph,A
+P05,2076.8,free_play,,90
+P05,2081.8,prefer,bell-telegraph,B
+P06,1905.0,free_play,,0
+P06,1910.0,prefer,bell-telegraph,B
+P07,1151.0,free_play,,0
+P07,1156.0,prefer,bell-telegraph,B
+P08,1956.7,free_play,,140
+P08,1961.7,prefer,bell-telegraph,B
+P09,778.7,free_play,,0
+P09,783.7,prefer,bell-telegraph,A
+P10,2348.9,free_play,,260
+P10,2353.9,prefer,bell-telegraph,B
+P11,1312.1,free_play,,0
+P11,1317.1,prefer,bell-telegraph,B
+P12,2108.0,free_play,,140
+P12,2113.0,prefer,bell-telegraph,A

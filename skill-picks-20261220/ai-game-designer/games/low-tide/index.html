@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Low Tide</title>
+<meta name="description" content="A short horror chapter in a flooding lighthouse. Original prototype designed with ai-game-designer.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#e7eef5; --ink2:#9fb0c0; --ink3:#5f7080; --gold:#e8c46a; --red:#ff5a5a; --line:rgba(160,180,200,.18);
+    --serif:"Special Elite","Courier New",monospace; --sans:"Atkinson Hyperlegible",system-ui,-apple-system,sans-serif; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; overflow:hidden; background:#010203; color:var(--ink); font:15px/1.45 var(--sans); -webkit-user-select:none; user-select:none; }
+  #stage { position:absolute; left:0; top:0; width:1280px; height:720px; transform-origin:0 0; overflow:hidden; background:#020406; }
+  #cv { position:absolute; inset:0; width:1280px; height:720px; }
+  .hud { position:absolute; z-index:5; }
+  #obj { left:22px; top:20px; width:430px; padding:14px 18px 14px 16px; background:radial-gradient(ellipse at 20% 40%,rgba(2,6,10,.85),rgba(2,6,10,0) 70%); }
+  #obj .k { font:15px var(--serif); color:var(--gold); display:flex; gap:10px; align-items:center; }
+  #obj .k svg { width:16px; height:16px; transition:transform .2s; }
+  #obj .t { font:21px/1.25 var(--serif); margin-top:4px; } #obj .w { font:500 12.5px var(--sans); color:var(--ink2); margin-top:6px; } #obj .w b { color:#9fe0b5; font-weight:600; }
+  #lamp { left:22px; bottom:22px; display:flex; align-items:center; gap:12px; padding:10px 16px 10px 12px; border-radius:14px; background:rgba(2,6,10,.75); border:1px solid var(--line); }
+  #lamp svg { width:28px; height:28px; } #lamp .bar { width:150px; height:8px; border-radius:4px; background:rgba(255,255,255,.1); overflow:hidden; } #lamp .bar i { display:block; height:100%; background:linear-gradient(90deg,#c9a227,#ffe8a3); }
+  #lamp small { display:block; font:500 11.5px var(--sans); color:var(--ink2); margin-top:3px; } #lamp.off svg { opacity:.45; }
+  #mini { right:22px; top:20px; width:208px; height:142px; border-radius:12px; background:rgba(2,6,10,.75); border:1px solid var(--line); }
+  #tools { right:22px; top:172px; display:flex; gap:8px; justify-content:flex-end; width:208px; }
+  .ib { height:38px; min-width:38px; padding:0 11px; border-radius:11px; border:1px solid var(--line); background:rgba(2,6,10,.75); color:var(--ink); font:600 13px var(--sans); cursor:pointer; display:grid; place-items:center; }
+  .ib svg { width:18px; height:18px; } .ib.off { color:var(--ink3); }
+  #caps { left:50%; bottom:28px; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:6px; pointer-events:none; }
+  #caps div { display:flex; align-items:center; gap:10px; padding:6px 14px; border-radius:8px; background:rgba(0,0,0,.78); font:500 16px var(--sans); color:#f2f5f8; animation:capin .25s; }
+  #caps div i { font-style:normal; width:22px; height:22px; border-radius:50%; border:1.5px solid rgba(255,255,255,.5); display:grid; place-items:center; font-size:13px; flex:none; }
+  #caps div.danger { color:#ffb4b4; } #caps div.danger i { border-color:var(--red); color:var(--red); }
+  @keyframes capin { from { opacity:0; transform:translateY(6px); } }
+  #prompt { position:absolute; z-index:4; transform:translate(-50%,-100%); padding:6px 12px; border-radius:8px; background:rgba(2,6,10,.85); border:1px solid rgba(232,196,106,.55); font:600 13.5px var(--sans); white-space:nowrap; pointer-events:none; display:none; }
+  #prompt kbd { display:inline-block; min-width:20px; padding:0 5px; margin-right:6px; border-radius:4px; background:var(--gold); color:#1a1300; font:700 12px var(--sans); text-align:center; }
+  #touch { position:absolute; inset:0; z-index:6; pointer-events:none; display:none; } #touch.on { display:block; }
+  #touch button { position:absolute; pointer-events:auto; width:74px; height:74px; border-radius:50%; border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.08); color:#fff; font:700 18px var(--sans); }
+  #screen, #modal { position:absolute; inset:0; display:none; align-items:center; justify-content:center; z-index:8; }
+  #screen { background:radial-gradient(ellipse at 50% 40%,rgba(2,4,8,.2),rgba(1,2,4,.85)); } #modal { z-index:9; background:rgba(1,2,4,.8); }
+  #screen.show, #modal.show { display:flex; animation:fade .5s; } @keyframes fade { from { opacity:0; } }
+  .card { width:min(760px,90%); padding:30px 36px; border-radius:18px; background:rgba(6,12,18,.95); border:1px solid var(--line); text-align:center; box-shadow:0 30px 80px rgba(0,0,0,.6); }
+  .kicker { font:17px var(--serif); color:var(--gold); }
+  .card h2 { margin:10px 0; font:40px/1.1 var(--serif); }
+  .muted { color:var(--ink2); }
+  .btn { display:inline-block; text-decoration:none; padding:13px 28px; border-radius:10px; border:1px solid var(--gold); cursor:pointer; font:600 16px var(--sans); color:#140f00; background:var(--gold); }
+  .btn.alt { background:transparent; color:var(--ink); border-color:var(--line); }
+  .row { display:flex; gap:12px; justify-content:center; margin-top:22px; }
+  .opts { display:grid; gap:10px; text-align:left; margin:20px auto 0; max-width:440px; }
+  .opts label { display:flex; gap:12px; align-items:center; padding:10px 14px; border-radius:10px; background:rgba(255,255,255,.04); border:1px solid var(--line); cursor:pointer; font:500 14.5px var(--sans); }
+  .opts input[type=checkbox] { width:18px; height:18px; accent-color:var(--gold); } .opts input[type=range] { flex:1; accent-color:var(--gold); }
+  /* Title: the last page of the keeper's log, typed and water-stained. Menu items are log entries. */
+  .title-wrap { position:absolute; left:90px; top:120px; width:520px; }
+  .title-wrap h1 { margin:0; font:108px/0.95 var(--serif); color:#d9dcd6; text-shadow:0 0 1px #d9dcd6,2px 2px 0 rgba(0,0,0,.6); filter:url(#ink); }
+  .title-wrap .log { margin:14px 0 30px; font:17px/1.5 var(--serif); color:var(--ink3); }
+  .menu { display:flex; flex-direction:column; align-items:flex-start; gap:6px; }
+  .menu button, .menu a { font:24px/1.3 var(--serif); color:var(--ink2); background:none; border:0; padding:2px 0; cursor:pointer; text-decoration:none; }
+  .menu button::before, .menu a::before { content:"  "; white-space:pre; color:var(--gold); }
+  .menu button:hover, .menu a:hover, .menu button:focus-visible, .menu a:focus-visible { color:#fff; outline:none; }
+  .menu button:hover::before, .menu a:hover::before, .menu button:focus-visible::before, .menu a:focus-visible::before { content:"> "; }
+  .menu .first { color:var(--gold); }
+  .warn { margin-top:34px; font:13.5px/1.5 var(--sans); color:var(--ink3); max-width:470px; }
+  .keys { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:18px 0 6px; font:500 13.5px var(--sans); color:var(--ink2); text-align:left; }
+  .keys b { display:inline-block; min-width:26px; padding:2px 6px; margin-right:6px; border-radius:5px; background:rgba(255,255,255,.1); color:var(--ink); text-align:center; font-weight:600; }
+  /* Summaries read like a ledger in the world, not a row of stat cards. */
+  .stats { display:grid; grid-template-columns:repeat(2,minmax(0,250px)); gap:6px 40px; justify-content:center; margin:22px 0 12px; text-align:left; }
+  .stat { display:flex; align-items:baseline; gap:8px; padding:0; background:none; border:0; border-radius:0; }
+  .stat span { order:1; font:14px var(--serif); color:var(--ink3); } .stat::before { content:""; order:2; flex:1; border-bottom:2px dotted rgba(160,180,200,.25); }
+  .stat b { order:3; display:inline; font:700 20px var(--sans); }
+  .credit { color:var(--ink2); max-width:520px; margin:0 auto; } .credit a { color:var(--gold); }
+  #rotate { position:fixed; left:12px; right:12px; top:12px; z-index:20; padding:12px 14px; border-radius:12px; background:#0b141c; font:500 14px var(--sans); display:none; } #rotate.show { display:block; } #rotate button { float:right; background:none; border:0; color:var(--ink2); font-size:18px; cursor:pointer; }
+  .shot #screen.show, .shot #modal.show, .shot #caps div { animation:none; }
+</style>
+<script>addEventListener("error", (e) => { document.documentElement.dataset.error = String(e.message || e.error); });   // check.py reports this</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter></svg>
+<div id="stage">
+  <canvas id="cv" aria-label="Top-down view of the flooded lighthouse"></canvas>
+  <div class="hud" id="obj"><div class="k"><svg viewBox="0 0 16 16" id="arrow"><path d="M8 1l5 10H3z" fill="currentColor"/></svg><span>Objective</span></div><div class="t" id="objT"></div><div class="w" id="where"></div></div>
+  <div class="hud" id="lamp"><svg viewBox="0 0 28 28"><path d="M10 4h8M14 4v3" stroke="#c9a227" stroke-width="2" stroke-linecap="round"/><rect x="8" y="7" width="12" height="15" rx="3" fill="rgba(255,232,163,.25)" stroke="#c9a227" stroke-width="2"/><circle cx="14" cy="14.5" r="3.4" fill="#ffe8a3"/><path d="M9 24h10" stroke="#c9a227" stroke-width="2" stroke-linecap="round"/></svg><div><div class="bar"><i id="bat"></i></div><small id="lampTxt"></small></div></div>
+  <canvas class="hud" id="mini" width="416" height="284"></canvas>
+  <div class="hud" id="tools"><button class="ib" id="bSet" title="Accessibility and audio settings"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3M4 4l2 2M14 14l2 2M4 16l2-2M14 6l2-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+  <div class="hud" id="caps" aria-live="polite"></div>
+  <div id="prompt"></div>
+  <div id="touch"><button id="tU" style="left:110px;bottom:170px">▲</button><button id="tD" style="left:110px;bottom:20px">▼</button><button id="tL" style="left:30px;bottom:95px">◀</button><button id="tR" style="left:190px;bottom:95px">▶</button>
+    <button id="tE" style="right:40px;bottom:110px;background:rgba(232,196,106,.25)">E</button><button id="tF" style="right:130px;bottom:40px">F</button><button id="tRun" style="right:40px;bottom:20px;font-size:13px">RUN</button></div>
+  <div id="screen"></div>
+  <div id="modal">
+    <div class="card" id="setCard"><div class="kicker">Settings</div><h2>Accessibility</h2>
+      <div class="opts"><label><input type="checkbox" id="optCaptions" checked> Sound captions with direction</label>
+        <label><input type="checkbox" id="optFlash"> Reduce flashing (lighthouse beam)</label>
+        <label><input type="checkbox" id="optToggleRun"> Toggle run instead of hold</label>
+        <label>Volume <input type="range" id="optVol" min="0" max="1" step="0.05" value="0.6"></label></div>
+      <div class="row"><button class="btn" id="setOk">Done</button><button class="btn alt" id="bHelp">How to play</button></div></div>
+  </div>
+</div>
+<div id="rotate"><button id="rotX" aria-label="Dismiss">×</button>Turn your phone sideways for the best view.</div>
+<pre id="selftest" hidden></pre>
+
+<script>
+"use strict";
+// =====================================================================================
+// RULES. Map and beats from the design (showcase/04-codex-en-horror-lighthouse):
+// rooms follow the revised beat list; every sound has a directional caption.
+// =====================================================================================
+const W = 40, H = 25;
+const ROOMS = {
+  quay:    { x: 1,  y: 17, w: 9,  h: 7, name: "Service quay" },
+  gate:    { x: 1,  y: 9,  w: 9,  h: 7, name: "Gatehouse" },
+  intake:  { x: 11, y: 15, w: 12, h: 9, name: "Flooded intake" },
+  alcove:  { x: 24, y: 19, w: 6,  h: 5, name: "Maintenance alcove", checkpoint: true },
+  gallery: { x: 11, y: 9,  w: 19, h: 5, name: "Exposed gallery" },
+  chart:   { x: 31, y: 9,  w: 8,  h: 7, name: "Chart room" },
+  winch:   { x: 31, y: 17, w: 8,  h: 7, name: "Winch room", checkpoint: true },
+  lens:    { x: 24, y: 1,  w: 15, h: 7, name: "Lens room" },
+  roof:    { x: 11, y: 1,  w: 12, h: 7, name: "Roof" },
+  dock:    { x: 1,  y: 1,  w: 9,  h: 7, name: "Tether dock" },
+};
+const DOORS = [
+  { x: 5, y: 16, a: "quay", b: "gate" }, { x: 10, y: 15, a: "gate", b: "intake" }, { x: 23, y: 21, a: "intake", b: "alcove" },
+  { x: 16, y: 14, a: "intake", b: "gallery", lock: "pump" }, { x: 30, y: 11, a: "gallery", b: "chart" }, { x: 35, y: 16, a: "chart", b: "winch" },
+  { x: 35, y: 8, a: "chart", b: "lens", lock: "chart" }, { x: 23, y: 4, a: "lens", b: "roof", lock: "lens" }, { x: 10, y: 4, a: "roof", b: "dock", lock: "beacon" },
+];
+const SPOTS = { model: [5, 11, "gate"], pump: [20, 21, "intake"], callsign: [27, 22, "alcove"], chart: [35, 12, "chart"], lens: [31, 4, "lens"], beacon: [16, 3, "roof"], boat: [3, 3, "dock"] };
+const STEPS = [
+  { id: "model", text: "Learn the pump bypass on the dry model in the gatehouse." },
+  { id: "pump", text: "Reroute the lower pump in the intake (hold E). It is loud." },
+  { id: "chart", text: "Read the chart in the chart room." },
+  { id: "lens", text: "Work the lens shutter: press E as the needle crosses the gold arc (3 times)." },
+  { id: "beacon", text: "Turn the beacon offshore and send the call sign." },
+  { id: "boat", text: "RUN to the boat on the tether dock!" },
+  { id: "done", text: "You made it out." },
+];
+let rng = Math.random;
+function seeded(a) { return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const roomAt = (x, y) => Object.keys(ROOMS).find((k) => { const r = ROOMS[k]; return x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h; });
+const doorAt = (x, y) => DOORS.find((d) => d.x === x && d.y === y);
+function fresh() {
+  return { step: 0, flags: {}, px: 3.5, py: 20.5, lantern: false, battery: 100, running: false, toggleRun: false, checkpoint: [3.5, 20.5],
+    keeper: { x: 18.5, y: 19.5, mode: "patrol", wp: 0, tx: 0, ty: 0, lost: 0, on: true, zone: "intake" }, captions: [], t: 0, hold: 0,
+    lens: { a: 0, hits: 0, active: false }, surge: 0, nextSurge: 40, fade: 0, caught: 0, ended: false, intakeDrained: false, callsign: null, beam: 0, seen: { quay: true } };
+}
+let S = fresh();
+function walkable(x, y) {
+  const ix = Math.floor(x), iy = Math.floor(y), d = doorAt(ix, iy);
+  if (d) return !d.lock || S.flags[d.lock];
+  return !!roomAt(ix, iy);
+}
+function isWater(x, y) {
+  const r = roomAt(Math.floor(x), Math.floor(y));
+  if (r === "intake") return !S.intakeDrained || y > 20 || S.surge > 0;
+  if (r === "quay") return x < 3.2 || (S.surge > 0 && x < 5);
+  if (r === "dock") return x < 4.5 && y > 4.5;
+  return false;
+}
+const PATROL = { intake: [[13, 17], [21, 17], [21, 22], [13, 22]], gallery: [[12, 11], [28, 11]], lens: [[25, 3], [37, 3], [37, 6], [25, 6]], roof: [[12, 3], [21, 5]] };
+
+// ---- sound + captions (every audio cue has a visual caption with direction) ----------------------
+let audio = null, master = null, nbuf = null, volume = 0.6;
+function audioInit() {
+  if (audio) { if (audio.state === "suspended") audio.resume(); return; }
+  try {
+    audio = new (window.AudioContext || window.webkitAudioContext)(); master = audio.createGain(); master.gain.value = volume; master.connect(audio.destination);
+    const n = audio.sampleRate * 2, b = audio.createBuffer(1, n, audio.sampleRate), d = b.getChannelData(0); let l = 0; for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; l = (l + .02 * w) / 1.02; d[i] = l * 3.5; } nbuf = b;
+    // sea and wind outside the walls
+    const src = audio.createBufferSource(), lp = audio.createBiquadFilter(), gn = audio.createGain(), lfo = audio.createOscillator(), lg = audio.createGain();
+    src.buffer = b; src.loop = true; lp.type = "lowpass"; lp.frequency.value = 520; gn.gain.value = .12; lfo.frequency.value = .07; lg.gain.value = .08; lfo.connect(lg); lg.connect(gn.gain); src.connect(lp); lp.connect(gn); gn.connect(master); src.start(); lfo.start();
+  } catch (e) { audio = null; }
+}
+// tone(freq, dur, type, gain, noise[, pan]): pan follows the source direction when given
+function tone(freq, dur, type = "sine", gain = 0.2, noise = false, pan = 0) {
+  if (!audio) return;
+  const t0 = audio.currentTime, g = audio.createGain(); g.gain.setValueAtTime(gain, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  let out = g; if (audio.createStereoPanner) { const p = audio.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); g.connect(p); out = p; } out.connect(master);
+  if (noise) { const s = audio.createBufferSource(); s.buffer = nbuf; const f = audio.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = freq * 4; s.connect(f); f.connect(g); s.start(t0, Math.random()); s.stop(t0 + dur + .05); }
+  else { const o = audio.createOscillator(); o.type = type; o.frequency.value = freq; o.connect(g); o.start(); o.stop(t0 + dur); }
+}
+const panOf = (x) => (x - S.px) / 8;
+function dirOf(x, y) {
+  const dx = x - S.px, dy = y - S.py;
+  if (Math.hypot(dx, dy) < 1.5) return "close";
+  return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "below" : "above");
+}
+function caption(text, x, y) {
+  const label = x === undefined ? `[${text}]` : `[${text} — ${dirOf(x, y)}]`;
+  const last = S.captions[S.captions.length - 1];
+  if (last && last.text === label && S.t - last.t < 1.2) return;
+  S.captions.push({ text: label, t: S.t }); if (S.captions.length > 3) S.captions.shift();
+}
+// Noise: the keeper hears it. Returns true if the keeper was close enough to hear.
+function noise(x, y, radius, label) {
+  if (label) caption(label, x, y);
+  const k = S.keeper; if (!k.on || k.mode === "chase") return false;
+  if (Math.hypot(k.x - x, k.y - y) <= radius) { k.mode = "investigate"; k.tx = x; k.ty = y; return true; }
+  return false;
+}
+
+// ---- simulation --------------------------------------------------------------------------------------
+const objective = () => STEPS[S.step].id;
+function tryInteract() {
+  const near = (id) => { const [x, y] = SPOTS[id]; return Math.hypot(S.px - x - .5, S.py - y - .5) < 1.6; };
+  if (near("callsign") && !S.callsign) { S.callsign = "MARLOW-7"; caption("You find a scrawled rescue call sign: MARLOW-7"); tone(520, .3, "triangle", .12); return "callsign"; }
+  const o = objective();
+  if (o === "model" && near("model")) { S.flags.model = true; S.step++; caption("Valve clicks — you learn the bypass"); tone(660, .15, "triangle", .15); return o; }
+  if (o === "chart" && near("chart")) { S.flags.chart = true; S.step++; caption("The chart shows the beacon pulled the drowned crew in. A hatch above unlocks"); tone(330, .4, "triangle", .15); return o; }
+  if (o === "lens" && near("lens")) { S.lens.active = true; return "lens-start"; }
+  if (o === "beacon" && near("beacon")) { S.flags.beacon = true; S.step++; S.keeper = { ...S.keeper, x: 21.5, y: 6.5, mode: "chase", zone: "roof", on: true }; caption(`Beacon turns offshore. You send ${S.callsign || "a guess"}`); caption("The keeper breaches the roof"); tone(110, 1.2, "sawtooth", .25); return o; }
+  if (o === "boat" && near("boat")) { S.step++; S.ended = true; caption("The boat's radio answers in a living voice"); return o; }
+  return null;
+}
+function lensPress() {
+  const inArc = Math.abs(((S.lens.a % 360) + 360) % 360 - 90) < 18;
+  if (inArc) { S.lens.hits++; tone(880, .12, "triangle", .15); caption(`Shutter clicks (${S.lens.hits}/3)`); if (S.lens.hits >= 3) { S.lens.active = false; S.flags.lens = true; S.step++; caption("Roof hatch unlocks"); } }
+  else { tone(90, .3, "square", .3); noise(S.px, S.py, 14, "Metal CLANG"); }
+  return inArc;
+}
+function respawn() {
+  S.caught++; [S.px, S.py] = S.checkpoint; S.lantern = false; S.hold = 0; S.lens.active = false; S.lens.hits = 0;
+  const z = S.step <= 1 ? "intake" : S.step <= 2 ? "gallery" : S.step <= 4 ? "lens" : "roof";
+  const p = PATROL[z][0]; S.keeper = { ...S.keeper, x: p[0] + .5, y: p[1] + .5, mode: S.step >= 5 ? "chase" : "patrol", wp: 0, zone: z, lost: 0 };
+  if (S.step >= 5) { S.keeper.x = 21.5; S.keeper.y = 6.5; }
+  caption("The tide takes you… you wake at the last safe room");
+}
+function update(dt, input) {
+  if (S.ended || S.fade > 0) { S.fade = Math.max(0, S.fade - dt); if (S.fade === 0 && S.pendingRespawn) { S.pendingRespawn = false; respawn(); } return; }
+  S.t += dt; S.beam += dt;
+  const run = S.toggleRun ? S.running : !!input.run;
+  let mx = (input.right ? 1 : 0) - (input.left ? 1 : 0), my = (input.down ? 1 : 0) - (input.up ? 1 : 0);
+  const moving = (mx || my) && !S.lens.active && S.hold === 0;
+  S.moving = !!moving;
+  if (moving) {
+    const len = Math.hypot(mx, my); mx /= len; my /= len; S.face = Math.atan2(my, mx);
+    const wet = isWater(S.px, S.py), sp = (run ? 4.4 : 2.6) * (wet ? 0.6 : 1);
+    const nx = S.px + mx * sp * dt, ny = S.py + my * sp * dt;
+    if (walkable(nx, S.py)) S.px = nx; if (walkable(S.px, ny)) S.py = ny;
+    S.stepT = (S.stepT || 0) - dt;
+    if (S.stepT <= 0) { S.stepT = run ? 0.28 : 0.45;
+      if (run) { tone(70, .08, "sine", .12, true); noise(S.px, S.py, wet ? 9 : 7, wet ? "Your splashing run" : "Your running steps"); }
+      else if (wet) { tone(500, .1, "sine", .05, true); noise(S.px, S.py, 4, null); } }
+  }
+  if (S.lantern) { S.battery = Math.max(0, S.battery - 1.6 * dt); if (S.battery === 0) { S.lantern = false; caption("Lantern sputters out"); } }
+  const room = roomAt(Math.floor(S.px), Math.floor(S.py));
+  if (room) S.seen[room] = true;
+  if (room && ROOMS[room].checkpoint) { S.checkpoint = [S.px, S.py]; S.battery = Math.min(100, S.battery + 20 * dt); }
+  if (room === "gallery" && S.step >= 2 && S.checkpoint[1] > 15) S.checkpoint = [S.px, S.py];
+  if (input.interactHeld && objective() === "pump" && Math.hypot(S.px - SPOTS.pump[0] - .5, S.py - SPOTS.pump[1] - .5) < 1.6) {
+    S.hold += dt; if (Math.floor(S.hold * 2) !== Math.floor((S.hold - dt) * 2)) { tone(140, .25, "sawtooth", .15); noise(S.px, S.py, 12, "Pump grinding"); }
+    if (S.hold >= 3) { S.hold = 0; S.flags.pump = true; S.intakeDrained = true; S.step++; caption("Water drains. A door to the gallery opens"); S.keeper.zone = "gallery"; S.keeper.mode = "patrol"; S.keeper.wp = 0; }
+  } else S.hold = 0;
+  if (S.lens.active) S.lens.a += dt * 140;
+  S.nextSurge -= dt; if (S.nextSurge <= 0) { S.surge = 6; S.nextSurge = 45 + rng() * 15; tone(45, 2.5, "sine", .3); caption("Surge rumbles", 16, 23); }
+  S.surge = Math.max(0, S.surge - dt);
+  keeperUpdate(dt);
+}
+function keeperUpdate(dt) {
+  const k = S.keeper; if (!k.on) return;
+  const d = Math.hypot(k.x - S.px, k.y - S.py), sameRoom = roomAt(Math.floor(k.x), Math.floor(k.y)) === roomAt(Math.floor(S.px), Math.floor(S.py));
+  const sight = S.lantern ? 6 : 2.2;
+  if (k.mode !== "chase" && sameRoom && d < sight) { k.mode = "chase"; caption("The keeper sees you — RUN", k.x, k.y); tone(220, .5, "sawtooth", .25, false, panOf(k.x)); }
+  let tx, ty, sp;
+  if (k.mode === "chase") { tx = S.px; ty = S.py; sp = 3.1; if (!sameRoom && d > 7 && S.step < 5) { k.lost += dt; if (k.lost > 4) { k.mode = "patrol"; k.lost = 0; caption("The keeper loses your trail", k.x, k.y); } } else k.lost = 0; }
+  else if (k.mode === "investigate") { tx = k.tx; ty = k.ty; sp = 2.0; if (Math.hypot(k.x - tx, k.y - ty) < .5) k.mode = "patrol"; }
+  else { const route = PATROL[k.zone] || PATROL.intake, w = route[k.wp % route.length]; tx = w[0] + .5; ty = w[1] + .5; sp = 1.3; if (Math.hypot(k.x - tx, k.y - ty) < .4) k.wp++; }
+  const a = Math.atan2(ty - k.y, tx - k.x), nx = k.x + Math.cos(a) * sp * dt, ny = k.y + Math.sin(a) * sp * dt; k.face = a;
+  // the keeper drifts through water and doors (it is part of the sea), but not through solid walls
+  if (walkable(nx, ny) || doorAt(Math.floor(nx), Math.floor(ny))) { k.x = nx; k.y = ny; } else { if (walkable(nx, k.y)) k.x = nx; else if (walkable(k.x, ny)) k.y = ny; }
+  k.stepT = (k.stepT || 0) - dt;
+  if (k.stepT <= 0) { k.stepT = k.mode === "chase" ? .4 : .9; if (d < 10) { caption(k.mode === "chase" ? "Wet footsteps, fast" : "Wet footsteps", k.x, k.y); tone(120, .12, "sine", .15 * Math.max(.2, 1 - d / 10), true, panOf(k.x)); } }
+  if (d < 4 && Math.floor(S.t * 1.4) !== Math.floor((S.t - dt) * 1.4)) { caption("Your heartbeat pounds"); tone(55, .15, "sine", .25); }
+  if (d < 0.7) { S.fade = 1.2; S.pendingRespawn = true; tone(60, 1, "sawtooth", .3); }
+}
+
+// =====================================================================================
+// PRESENTATION
+// =====================================================================================
+const $ = (id) => document.getElementById(id);
+const setHTML = (el, html) => { if (el._html !== html) { el._html = html; el.innerHTML = html; } };
+const STW = 1280, STH = 720, TS = 48;
+const rnd = (a, b) => a + Math.random() * (b - a);
+const UI = { screen: "title", cam: { x: 0, y: 0 }, drips: [], flash: 0, t0: 0, shake: 0, paused: false };
+const keys = {};
+const cv = $("cv"), g = cv.getContext("2d"); let K = 1;
+function fit() {
+  const Wd = innerWidth, Ht = innerHeight; K = Math.min(Wd / STW, Ht / STH);
+  const st = $("stage"); st.style.transform = `scale(${K})`; st.style.left = `${(Wd - STW * K) / 2}px`; st.style.top = `${(Ht - STH * K) / 2}px`;
+  const R = Math.min(2, (devicePixelRatio || 1) * K); cv.width = Math.round(STW * R); cv.height = Math.round(STH * R); g.setTransform(R, 0, 0, R, 0, 0);
+  LIGHT.width = Math.round(STW * R / 2); LIGHT.height = Math.round(STH * R / 2); LG.setTransform(R / 2, 0, 0, R / 2, 0, 0);
+  $("rotate").classList.toggle("show", Wd < Ht && Wd < 760 && !UI.rotX);
+}
+const LIGHT = document.createElement("canvas"), LG = LIGHT.getContext("2d");
+
+// ---- the tower, painted once -------------------------------------------------------------------------
+const WORLD = document.createElement("canvas"), WS = 1.5; WORLD.width = W * TS * WS; WORLD.height = H * TS * WS;
+const solid = (x, y) => !roomAt(x, y) && !doorAt(x, y);
+(function paintWorld() {
+  const b = WORLD.getContext("2d"), r = seeded(21); b.scale(WS, WS);
+  b.fillStyle = "#04080c"; b.fillRect(0, 0, W * TS, H * TS);
+  // sea glimpsed outside the walls
+  for (let i = 0; i < 300; i++) { b.fillStyle = `rgba(30,60,80,${r() * .25})`; b.fillRect(r() * W * TS, r() * H * TS, 30 + r() * 60, 2); }
+  const FLOOR = { quay: ["#3a2e24", "#45372b"], gate: ["#2c3238", "#353c43"], intake: ["#28313a", "#2f3943"], alcove: ["#2f2a24", "#3a332b"], gallery: ["#2d343c", "#363e47"],
+    chart: ["#3b2f25", "#46372a"], winch: ["#2a3036", "#323941"], lens: ["#34383d", "#3e4349"], roof: ["#22292f", "#2a3239"], dock: ["#3a2e24", "#45372b"] };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const rm = roomAt(x, y), d = doorAt(x, y); if (!rm && !d) continue;
+    const key = rm || d.a, [c1, c2] = FLOOR[key], px = x * TS, py = y * TS;
+    // stone slabs vary in tone at random (a strict checkerboard reads as placeholder art)
+    b.fillStyle = r() < .5 ? c1 : c2; b.fillRect(px, py, TS, TS);
+    const v = r(); b.fillStyle = v < .5 ? `rgba(0,0,0,${(.5 - v) * .28})` : `rgba(255,255,255,${(v - .5) * .07})`; b.fillRect(px, py, TS, TS);
+    if (key === "quay" || key === "dock" || key === "chart") { b.strokeStyle = "rgba(0,0,0,.35)"; b.lineWidth = 2; for (let k = 1; k < 4; k++) { b.beginPath(); b.moveTo(px, py + k * 12); b.lineTo(px + TS, py + k * 12); b.stroke(); } b.fillStyle = "rgba(0,0,0,.3)"; b.fillRect(px + (y % 2 ? 10 : 30), py, 2, TS); }
+    else if (key === "winch" || key === "alcove") { b.strokeStyle = "rgba(0,0,0,.35)"; b.lineWidth = 1.5; for (let k = 6; k < TS; k += 8) { b.beginPath(); b.moveTo(px + k, py); b.lineTo(px + k, py + TS); b.stroke(); } }
+    else { b.strokeStyle = "rgba(0,0,0,.4)"; b.lineWidth = 1.5; b.strokeRect(px + .75, py + .75, TS - 1.5, TS - 1.5); if (r() < .18) { b.strokeStyle = "rgba(0,0,0,.45)"; b.beginPath(); b.moveTo(px + r() * TS, py + r() * TS); b.lineTo(px + r() * TS, py + r() * TS); b.stroke(); } }
+    if (r() < .12) { b.fillStyle = "rgba(40,70,60,.25)"; b.beginPath(); b.ellipse(px + r() * TS, py + r() * TS, 6 + r() * 10, 3 + r() * 5, r() * 3, 0, Math.PI * 2); b.fill(); }
+  }
+  // walls: thick stone around every room
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (!solid(x, y)) continue; let near = false; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (!solid(x + dx, y + dy) && x + dx >= 0 && y + dy >= 0 && x + dx < W && y + dy < H) near = true;
+    if (!near) continue; const px = x * TS, py = y * TS;
+    b.fillStyle = "#151b21"; b.fillRect(px, py, TS, TS); b.fillStyle = "#1e262e"; b.fillRect(px, py, TS, TS * .62);
+    b.strokeStyle = "rgba(0,0,0,.55)"; b.lineWidth = 2; b.strokeRect(px + 1, py + 1, TS - 2, TS * .62 - 1); b.beginPath(); b.moveTo(px + TS / 2, py); b.lineTo(px + TS / 2, py + TS * .31); b.stroke();
+    if (!solid(x, y + 1) && y + 1 < H) { b.fillStyle = "rgba(0,0,0,.45)"; b.fillRect(px, py + TS, TS, 10); }
+  }
+  // gallery windows open to the storm
+  for (let x = 12; x < 30; x += 3) { b.fillStyle = "#0e2232"; b.fillRect(x * TS + 8, 8 * TS + 10, TS - 16, 18); b.strokeStyle = "#5b6a78"; b.lineWidth = 2; b.strokeRect(x * TS + 8, 8 * TS + 10, TS - 16, 18); }
+  const P = (x, y) => [x * TS + TS / 2, y * TS + TS / 2];
+  const crate = (x, y, s = 34) => { const [cx, cy] = P(x, y); b.fillStyle = "#6b4a2f"; b.fillRect(cx - s / 2, cy - s / 2, s, s); b.strokeStyle = "#2a1c10"; b.lineWidth = 3; b.strokeRect(cx - s / 2, cy - s / 2, s, s); b.beginPath(); b.moveTo(cx - s / 2, cy - s / 2); b.lineTo(cx + s / 2, cy + s / 2); b.stroke(); };
+  crate(7, 18); crate(8, 18, 28); crate(7, 19, 30); crate(8, 22); crate(25, 20, 26);
+  { const [cx, cy] = P(3, 18); b.fillStyle = "#2a2f35"; b.beginPath(); b.arc(cx, cy, 10, 0, Math.PI * 2); b.fill(); b.strokeStyle = "#7a5634"; b.lineWidth = 4; b.beginPath(); b.arc(cx + 30, cy + 30, 12, 0, Math.PI * 2); b.stroke(); }
+  // gatehouse: the dry pump model on a table
+  { const [cx, cy] = P(5, 11); b.fillStyle = "#4a3624"; b.fillRect(cx - 34, cy - 20, 68, 40); b.strokeStyle = "#1e140a"; b.lineWidth = 3; b.strokeRect(cx - 34, cy - 20, 68, 40); b.fillStyle = "#7a8794"; b.fillRect(cx - 18, cy - 10, 20, 20); b.strokeStyle = "#b8862f"; b.lineWidth = 3; b.beginPath(); b.moveTo(cx + 2, cy); b.lineTo(cx + 22, cy); b.stroke(); b.beginPath(); b.arc(cx + 22, cy, 6, 0, Math.PI * 2); b.stroke(); }
+  // intake: the lower pump and pipes
+  { const [cx, cy] = P(20, 21); b.fillStyle = "#3e4a55"; b.fillRect(cx - 30, cy - 26, 60, 52); b.strokeStyle = "#11171c"; b.lineWidth = 3; b.strokeRect(cx - 30, cy - 26, 60, 52); b.fillStyle = "#56636f"; b.beginPath(); b.arc(cx, cy, 16, 0, Math.PI * 2); b.fill(); b.stroke(); b.strokeStyle = "#b8862f"; b.lineWidth = 5; b.beginPath(); b.moveTo(cx - 6, cy); b.lineTo(cx + 6, cy); b.moveTo(cx, cy - 6); b.lineTo(cx, cy + 6); b.stroke(); }
+  b.strokeStyle = "#39444f"; b.lineWidth = 9; b.beginPath(); b.moveTo(11 * TS + 6, 15 * TS + 10); b.lineTo(22 * TS + 40, 15 * TS + 10); b.lineTo(22 * TS + 40, 21 * TS); b.stroke();
+  // alcove: cot and a note on the wall
+  { const [cx, cy] = P(26, 22); b.fillStyle = "#3d4a3a"; b.fillRect(cx - 40, cy - 14, 60, 28); b.strokeStyle = "#141a12"; b.lineWidth = 2; b.strokeRect(cx - 40, cy - 14, 60, 28); }
+  { const [cx, cy] = P(27, 22); b.fillStyle = "#d8cfb8"; b.save(); b.translate(cx + 6, cy - 8); b.rotate(.12); b.fillRect(-10, -8, 20, 16); b.restore(); }
+  // gallery puddles, chart room desk and shelves, winch drum
+  { const [cx, cy] = P(35, 12); b.fillStyle = "#4a3624"; b.fillRect(cx - 40, cy - 22, 80, 44); b.strokeStyle = "#1e140a"; b.lineWidth = 3; b.strokeRect(cx - 40, cy - 22, 80, 44); b.fillStyle = "#cdbf9a"; b.save(); b.translate(cx, cy); b.rotate(-.08); b.fillRect(-28, -15, 56, 30); b.strokeStyle = "#5a6e7a"; b.lineWidth = 1.5; b.beginPath(); b.moveTo(-20, 8); b.bezierCurveTo(-8, -10, 6, 10, 20, -6); b.stroke(); b.restore(); }
+  for (let x = 32; x < 38; x++) { b.fillStyle = "#3a2b1e"; b.fillRect(x * TS + 4, 9 * TS + 4, TS - 8, 14); }
+  b.fillStyle = "#5a2f2a"; b.fillRect(32 * TS + 10, 13 * TS + 10, 4 * TS, TS * 1.4);
+  { const [cx, cy] = P(34, 20); b.fillStyle = "#4a5560"; b.beginPath(); b.ellipse(cx, cy, 50, 30, 0, 0, Math.PI * 2); b.fill(); b.strokeStyle = "#11171c"; b.lineWidth = 3; b.stroke(); b.strokeStyle = "#8a7a5a"; b.lineWidth = 2; for (let k = -36; k <= 36; k += 9) { b.beginPath(); b.moveTo(cx + k, cy - 26); b.lineTo(cx + k, cy + 26); b.stroke(); } }
+  // lens room: the great lens; roof railings and beacon; dock and boat
+  { const [cx, cy] = P(31, 4); b.fillStyle = "#2a2f35"; b.beginPath(); b.arc(cx, cy, 70, 0, Math.PI * 2); b.fill(); b.strokeStyle = "#8a6a2a"; b.lineWidth = 6; b.stroke();
+    for (let k = 0; k < 8; k++) { b.strokeStyle = "rgba(200,220,240,.25)"; b.lineWidth = 3; b.beginPath(); b.arc(cx, cy, 14 + k * 7, 0, Math.PI * 2); b.stroke(); } }
+  b.strokeStyle = "#5b6a78"; b.lineWidth = 4; b.setLineDash([10, 6]); b.strokeRect(11 * TS + 6, 1 * TS + 6, 12 * TS - 12, 7 * TS - 12); b.setLineDash([]);
+  { const [cx, cy] = P(16, 3); b.fillStyle = "#3e4a55"; b.beginPath(); b.arc(cx, cy, 22, 0, Math.PI * 2); b.fill(); b.strokeStyle = "#8a6a2a"; b.lineWidth = 4; b.stroke(); b.fillStyle = "#c9a227"; b.beginPath(); b.arc(cx, cy, 9, 0, Math.PI * 2); b.fill(); }
+  { const [cx, cy] = P(3, 3); b.fillStyle = "#6b4a2f"; b.beginPath(); b.ellipse(cx - 20, cy + 40, 60, 24, -.2, 0, Math.PI * 2); b.fill(); b.strokeStyle = "#2a1c10"; b.lineWidth = 3; b.stroke(); b.fillStyle = "#c9a227"; b.fillRect(cx - 30, cy + 30, 20, 14); }
+})();
+
+// ---- characters ------------------------------------------------------------------------------------------
+// The player is a keeper's apprentice seen from above: yellow oilskin, sou'wester brim, lantern in hand.
+function drawPlayer(x, y, t) {
+  const step = S.moving ? Math.sin(t * 14) : 0, a = S.face ?? -Math.PI / 2, OUTL = "#0b1015";
+  g.save(); g.translate(x, y); g.scale(1.2, 1.2);
+  g.fillStyle = "rgba(0,0,0,.45)"; g.beginPath(); g.ellipse(0, 9, 15, 6, 0, 0, Math.PI * 2); g.fill();
+  g.rotate(a + Math.PI / 2); g.lineWidth = 2; g.strokeStyle = OUTL;
+  for (const s of [-1, 1]) { g.fillStyle = "#2a2018"; g.beginPath(); g.ellipse(s * 5, 6 - s * step * 4, 3.4, 5, 0, 0, Math.PI * 2); g.fill(); g.stroke(); }   // boots
+  g.fillStyle = "#c99a24"; g.beginPath(); g.moveTo(-11, 9); g.quadraticCurveTo(-13, -4, -7, -9); g.lineTo(7, -9); g.quadraticCurveTo(13, -4, 11, 9); g.quadraticCurveTo(0, 13, -11, 9); g.fill(); g.stroke();   // oilskin
+  g.fillStyle = "rgba(0,0,0,.22)"; g.beginPath(); g.moveTo(2, -9); g.lineTo(7, -9); g.quadraticCurveTo(13, -4, 11, 9); g.quadraticCurveTo(6, 11, 2, 11); g.fill();   // shaded side
+  g.strokeStyle = "rgba(80,50,10,.6)"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, -8); g.lineTo(0, 10); g.stroke(); g.lineWidth = 2; g.strokeStyle = OUTL;
+  g.fillStyle = "#c99a24"; g.beginPath(); g.ellipse(-11, -2 + step * 2, 3.6, 6, -.3, 0, Math.PI * 2); g.fill(); g.stroke();   // left arm
+  g.beginPath(); g.ellipse(10, -8, 3.6, 6, .5, 0, Math.PI * 2); g.fill(); g.stroke();   // lantern arm, reaching forward
+  g.fillStyle = "#a5781a"; g.beginPath(); g.ellipse(0, -2, 11, 10, 0, 0, Math.PI * 2); g.fill(); g.stroke();   // hat brim
+  g.fillStyle = "#e0b23a"; g.beginPath(); g.arc(0, -3, 6.5, 0, Math.PI * 2); g.fill(); g.stroke();   // hat crown
+  if (S.lantern) { const gl = g.createRadialGradient(13, -16, 0, 13, -16, 16); gl.addColorStop(0, "rgba(255,232,163,.55)"); gl.addColorStop(1, "rgba(255,232,163,0)"); g.fillStyle = gl; g.beginPath(); g.arc(13, -16, 16, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = "#2a2f35"; g.fillRect(9.5, -20, 7, 8); g.strokeRect(9.5, -20, 7, 8);   // lantern frame
+  g.fillStyle = S.lantern ? "#ffe8a3" : "#5a4a2a"; g.fillRect(11, -18.5, 4, 5);
+  g.restore();
+}
+function drawKeeper(x, y, t, k) {
+  const sway = Math.sin(t * 2.2) * .12, chase = k.mode === "chase";
+  g.save(); g.translate(x, y);
+  g.fillStyle = "rgba(20,60,80,.35)"; g.beginPath(); g.ellipse(0, 12, 22, 9, 0, 0, Math.PI * 2); g.fill();
+  g.rotate((k.face ?? 0) + Math.PI / 2 + sway);
+  g.fillStyle = "#070b0f"; g.strokeStyle = "#2c5a72"; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(-14, 10); g.quadraticCurveTo(-20, -6, -6, -18); g.lineTo(6, -18); g.quadraticCurveTo(20, -6, 14, 10); g.quadraticCurveTo(0, 20, -14, 10); g.fill(); g.stroke();
+  g.strokeStyle = "#0b1218"; g.lineWidth = 5; g.lineCap = "round"; g.beginPath(); g.moveTo(-12, -4); g.quadraticCurveTo(-26, -10, -24, -24 - Math.sin(t * 3) * 3); g.moveTo(12, -4); g.quadraticCurveTo(26, -10, 24, -24 + Math.sin(t * 3) * 3); g.stroke();
+  g.strokeStyle = "rgba(90,160,190,.6)"; g.lineWidth = 1.5; for (const dx of [-8, -2, 5, 10]) { g.beginPath(); g.moveTo(dx, 10); g.lineTo(dx + Math.sin(t * 2 + dx) * 2, 16 + (dx % 3)); g.stroke(); }
+  g.restore();
+}
+function eyes(x, y, k) { const chase = k.mode === "chase", c = chase ? "#ff4d4d" : "#9ad1ff"; g.fillStyle = c; g.shadowColor = c; g.shadowBlur = chase ? 14 : 6; g.beginPath(); g.arc(x - 5, y - 6, 2.4, 0, Math.PI * 2); g.arc(x + 5, y - 6, 2.4, 0, Math.PI * 2); g.fill(); g.shadowBlur = 0; }
+
+// ---- per-frame render ------------------------------------------------------------------------------------------
+let clock = 0, lastT = performance.now();
+function frame(now) {
+  const dt = Math.max(0, Math.min(0.05, (now - lastT) / 1000)); lastT = now; clock += dt;   // rAF time can precede performance.now(): never step backwards
+  if (UI.screen === "play" && !UI.paused) { update(dt, input()); if (S.ended && !UI.endShown) { UI.endShown = true; setTimeout(endScreen, 1800); } }
+  render(dt); hud();
+  requestAnimationFrame(frame);
+}
+function render(dt) {
+  const t = clock, reduce = $("optFlash").checked;
+  const tx = Math.max(0, Math.min(W * TS - STW, S.px * TS - STW / 2)), ty = Math.max(0, Math.min(H * TS - STH, S.py * TS - STH / 2 + 40));
+  UI.cam.x += (tx - UI.cam.x) * Math.min(1, dt * 6); UI.cam.y += (ty - UI.cam.y) * Math.min(1, dt * 6);
+  if (UI.screen === "title") { UI.cam.x = 900 + Math.sin(t * .05) * 200; UI.cam.y = 120; }
+  const cx = UI.cam.x, cy = UI.cam.y;
+  g.save(); g.fillStyle = "#020406"; g.fillRect(0, 0, STW, STH);
+  if (UI.shake > 0 && !reduce) { UI.shake -= dt; g.translate(rnd(-4, 4), rnd(-4, 4)); }
+  g.translate(-cx, -cy);
+  g.drawImage(WORLD, 0, 0, W * TS, H * TS);
+  // water (state-dependent) with moving ripples
+  const x0 = Math.floor(cx / TS), y0 = Math.floor(cy / TS);
+  for (let y = y0; y <= y0 + 16 && y < H; y++) for (let x = x0; x <= x0 + 27 && x < W; x++) {
+    if (!roomAt(x, y) || !isWater(x + .5, y + .5)) continue;
+    g.fillStyle = `rgba(16,58,86,${S.surge > 0 ? .8 : .66})`; g.fillRect(x * TS, y * TS, TS, TS);
+    g.strokeStyle = "rgba(140,200,230,.18)"; g.lineWidth = 1.5; const o = (t * 18 + x * 13 + y * 7) % TS;
+    g.beginPath(); g.moveTo(x * TS, y * TS + o); g.quadraticCurveTo(x * TS + TS / 2, y * TS + o - 4, x * TS + TS, y * TS + o); g.stroke();
+  }
+  // doors: locked ones read as barred iron
+  for (const d of DOORS) { const px = d.x * TS, py = d.y * TS, locked = d.lock && !S.flags[d.lock];
+    if (locked) { g.fillStyle = "#3a2420"; g.fillRect(px + 2, py + 2, TS - 4, TS - 4); g.strokeStyle = "#7a4a3a"; g.lineWidth = 3; for (let k = 10; k < TS; k += 12) { g.beginPath(); g.moveTo(px + k, py + 4); g.lineTo(px + k, py + TS - 4); g.stroke(); } g.fillStyle = "#c9a227"; g.fillRect(px + TS / 2 - 5, py + TS / 2 - 4, 10, 9); }
+    else { g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(px + 4, py + 4, TS - 8, TS - 8); } }
+  // the current objective glints in the dark
+  const ob = SPOTS[objective()]; if (ob) { const ox = ob[0] * TS + TS / 2, oy = ob[1] * TS + TS / 2, p = .5 + .5 * Math.sin(t * 3); g.strokeStyle = `rgba(232,196,106,${.35 + .4 * p})`; g.lineWidth = 2; g.beginPath(); g.arc(ox, oy, 20 + p * 6, 0, Math.PI * 2); g.stroke(); }
+  if (!S.callsign) { const [nx, ny] = SPOTS.callsign; g.fillStyle = `rgba(232,232,210,${.4 + .3 * Math.sin(t * 2)})`; g.beginPath(); g.arc(nx * TS + TS / 2 + 6, ny * TS + TS / 2 - 8, 4, 0, Math.PI * 2); g.fill(); }
+  const k = S.keeper;
+  if (k.on) drawKeeper(k.x * TS, k.y * TS, t, k);
+  drawPlayer(S.px * TS, S.py * TS, t);
+  // drips around the keeper
+  if (k.on && Math.random() < .3) UI.drips.push({ x: k.x * TS + rnd(-14, 14), y: k.y * TS + rnd(-10, 12), life: 0 });
+  UI.drips = UI.drips.filter((d) => (d.life += dt) < 1.2); for (const d of UI.drips) { g.strokeStyle = `rgba(120,190,220,${.35 * (1 - d.life / 1.2)})`; g.lineWidth = 1; g.beginPath(); g.arc(d.x, d.y, 2 + d.life * 10, 0, Math.PI * 2); g.stroke(); }
+  g.restore();
+  // ---- light: darkness with holes cut by the lantern, safe-room lamps and the beam ----
+  const L = LG, sx = S.px * TS - cx, sy = S.py * TS - cy;
+  L.globalCompositeOperation = "source-over"; L.fillStyle = UI.screen === "title" ? "rgba(2,4,8,.55)" : "rgba(2,4,8,.965)"; L.fillRect(0, 0, STW, STH);
+  L.globalCompositeOperation = "destination-out";
+  const hole = (x, y, r, a = 1) => { const gr = L.createRadialGradient(x, y, r * .2, x, y, r); gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(1, "rgba(0,0,0,0)"); L.fillStyle = gr; L.beginPath(); L.arc(x, y, r, 0, Math.PI * 2); L.fill(); };
+  if (UI.screen !== "title") hole(sx, sy, (S.lantern ? 6 : 2.4) * TS * (S.lantern ? (.97 + .03 * Math.sin(t * 13)) : 1));
+  for (const id of ["alcove", "winch"]) { const r = ROOMS[id]; hole((r.x + r.w / 2) * TS - cx, (r.y + r.h / 2) * TS - cy, 150, .55); }
+  if (ob) hole(ob[0] * TS + TS / 2 - cx, ob[1] * TS + TS / 2 - cy, 46, .5);
+  if (S.step >= 3 || UI.screen === "title") { const bx = SPOTS.lens[0] * TS + TS / 2 - cx, by = SPOTS.lens[1] * TS + TS / 2 - cy, a = S.beam * 1.2 + (UI.screen === "title" ? t * .9 : 0), al = reduce ? .35 : .55 + .35 * Math.max(0, Math.sin(S.beam * 6));
+    const gr = L.createRadialGradient(bx, by, 10, bx, by, 900); gr.addColorStop(0, `rgba(0,0,0,${al})`); gr.addColorStop(1, "rgba(0,0,0,0)"); L.fillStyle = gr; L.beginPath(); L.moveTo(bx, by); L.arc(bx, by, 900, a, a + .25); L.closePath(); L.fill(); }
+  L.globalCompositeOperation = "source-over";
+  g.drawImage(LIGHT, 0, 0, STW, STH);
+  if (S.lantern && UI.screen !== "title") { const gr = g.createRadialGradient(sx, sy, 0, sx, sy, 6 * TS); gr.addColorStop(0, "rgba(255,220,150,.12)"); gr.addColorStop(1, "rgba(255,220,150,0)"); g.fillStyle = gr; g.fillRect(0, 0, STW, STH); }
+  // fair telegraph: the keeper's eyes show through the dark when it hunts
+  if (k.on && UI.screen !== "title") { const ex = k.x * TS - cx, ey = k.y * TS - cy, dk = Math.hypot(ex - sx, ey - sy); if (k.mode === "chase" || dk < (S.lantern ? 6 : 2.4) * TS) eyes(ex, ey, k); }
+  const dk = Math.hypot(k.x - S.px, k.y - S.py);
+  if (dk < 4 && UI.screen === "play") { const p = (1 - dk / 4) * (reduce ? .5 : .75 + .25 * Math.sin(clock * 9)); const v = g.createRadialGradient(640, 360, 200, 640, 360, 760); v.addColorStop(0, "rgba(120,0,0,0)"); v.addColorStop(1, `rgba(120,0,0,${.55 * p})`); g.fillStyle = v; g.fillRect(0, 0, STW, STH); }
+  if (S.surge > 0 && !reduce) { g.fillStyle = `rgba(80,140,180,${.06 * Math.sin(S.surge * 3) ** 2})`; g.fillRect(0, 0, STW, STH); }
+  // pump hold ring and the lens dial
+  if (S.hold > 0) { g.strokeStyle = "rgba(255,255,255,.15)"; g.lineWidth = 6; g.beginPath(); g.arc(sx, sy - 6, 30, 0, Math.PI * 2); g.stroke(); g.strokeStyle = "#ffe8a3"; g.beginPath(); g.arc(sx, sy - 6, 30, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * S.hold / 3); g.stroke(); }
+  if (S.lens.active) {
+    g.fillStyle = "rgba(0,0,0,.65)"; g.fillRect(0, 0, STW, STH); const ccx = 640, ccy = 340;
+    g.fillStyle = "#14181d"; g.beginPath(); g.arc(ccx, ccy, 150, 0, Math.PI * 2); g.fill(); g.strokeStyle = "#8a6a2a"; g.lineWidth = 8; g.stroke();
+    g.strokeStyle = "#2a3139"; g.lineWidth = 22; g.beginPath(); g.arc(ccx, ccy, 110, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = "#e8c46a"; g.shadowColor = "#e8c46a"; g.shadowBlur = 12; g.beginPath(); g.arc(ccx, ccy, 110, (90 - 18) * Math.PI / 180, (90 + 18) * Math.PI / 180); g.stroke(); g.shadowBlur = 0;
+    const a = S.lens.a * Math.PI / 180; g.strokeStyle = "#ffe8a3"; g.lineWidth = 5; g.lineCap = "round"; g.beginPath(); g.moveTo(ccx, ccy); g.lineTo(ccx + Math.cos(a) * 128, ccy + Math.sin(a) * 128); g.stroke();
+    g.fillStyle = "#8a6a2a"; g.beginPath(); g.arc(ccx, ccy, 12, 0, Math.PI * 2); g.fill();
+    for (let i = 0; i < 3; i++) { g.fillStyle = i < S.lens.hits ? "#e8c46a" : "#2a3139"; g.beginPath(); g.arc(ccx - 30 + i * 30, ccy + 190, 9, 0, Math.PI * 2); g.fill(); }
+    g.fillStyle = "#e7eef5"; g.font = "600 26px 'Cormorant Garamond'"; g.textAlign = "center"; g.fillText("Press E as the needle crosses the gold arc", ccx, ccy - 180);
+  }
+  if (S.fade > 0) { g.fillStyle = `rgba(4,18,30,${Math.min(1, 1.3 - S.fade)})`; g.fillRect(0, 0, STW, STH); if (S.fade < .9) { g.fillStyle = `rgba(200,220,235,${Math.min(1, (1 - S.fade) * 1.4)})`; g.font = "italic 600 34px 'Cormorant Garamond'"; g.textAlign = "center"; g.fillText("The tide takes you…", 640, 360); } }
+  if (S.ended) { g.fillStyle = "rgba(240,235,220,.08)"; g.fillRect(0, 0, STW, STH); }
+}
+
+// ---- HUD ------------------------------------------------------------------------------------------------------
+const DIR = { right: "→", left: "←", above: "↑", below: "↓", close: "●" };
+function hud() {
+  const play = UI.screen === "play";
+  for (const id of ["obj", "lamp", "mini", "tools", "caps"]) $(id).style.visibility = play ? "" : "hidden";
+  if (!play) { $("prompt").style.display = "none"; return; }
+  $("objT").textContent = STEPS[S.step].text;
+  const r = roomAt(Math.floor(S.px), Math.floor(S.py));
+  setHTML($("where"), r ? `${ROOMS[r].name}${ROOMS[r].checkpoint ? ". <b>Safe room</b>: checkpoint, lantern recharges" : ""}` : "");
+  const ob = SPOTS[objective()]; if (ob) $("arrow").style.transform = `rotate(${Math.atan2(ob[1] + .5 - S.py, ob[0] + .5 - S.px) * 180 / Math.PI + 90}deg)`;
+  $("bat").style.width = `${S.battery}%`; $("lamp").classList.toggle("off", !S.lantern);
+  $("lampTxt").textContent = `${S.lantern ? "Lantern on. You're seen from further." : "Lantern off. F to light."}${S.toggleRun && S.running ? " Running." : ""}`;
+  setHTML($("caps"), $("optCaptions").checked ? S.captions.filter((c) => S.t - c.t < 3.5).map((c) => { const m = c.text.match(/— (\w+)\]$/), d = m ? DIR[m[1]] : "♪", danger = /keeper|RUN|heartbeat|CLANG/i.test(c.text);
+    return `<div class="${danger ? "danger" : ""}"><i>${d}</i>${c.text.replace(/^\[|\]$/g, "").replace(/ — \w+$/, "")}</div>`; }).join("") : "");
+  // interaction prompt over the nearest relevant object
+  const pr = $("prompt"), near = (id) => { const [x, y] = SPOTS[id]; return Math.hypot(S.px - x - .5, S.py - y - .5) < 1.6; };
+  let txt = null, at = null;
+  if (near("callsign") && !S.callsign) { txt = "Read the scrawl"; at = SPOTS.callsign; }
+  else if (ob && near(objective()) && !S.lens.active) { txt = { model: "Study the pump model", pump: "Hold to reroute the pump (loud)", chart: "Read the chart", lens: "Work the lens shutter", beacon: "Turn the beacon and send the call sign", boat: "Board the boat" }[objective()]; at = ob; }
+  if (txt) { pr.innerHTML = `<kbd>E</kbd>${txt}`; pr.style.display = "block"; pr.style.left = `${at[0] * TS + TS / 2 - UI.cam.x}px`; pr.style.top = `${at[1] * TS - 4 - UI.cam.y}px`; } else pr.style.display = "none";
+  minimap();
+}
+function minimap() {
+  const c = $("mini"), x = c.getContext("2d"), s = 10; x.clearRect(0, 0, 416, 284); x.save(); x.translate(8, 8);
+  for (const [k, r] of Object.entries(ROOMS)) { if (!S.seen[k]) continue; x.fillStyle = ROOMS[k].checkpoint ? "rgba(159,224,181,.35)" : "rgba(160,180,200,.28)"; x.fillRect(r.x * s, r.y * s, r.w * s, r.h * s); x.strokeStyle = "rgba(160,180,200,.5)"; x.lineWidth = 2; x.strokeRect(r.x * s, r.y * s, r.w * s, r.h * s); }
+  for (const d of DOORS) { if (!S.seen[d.a] && !S.seen[d.b]) continue; x.fillStyle = d.lock && !S.flags[d.lock] ? "#a0503a" : "#9fb0c0"; x.fillRect(d.x * s + 2, d.y * s + 2, s - 4, s - 4); }
+  const ob = SPOTS[objective()]; if (ob && S.seen[ob[2]]) { x.strokeStyle = "#e8c46a"; x.lineWidth = 3; x.beginPath(); x.arc(ob[0] * s + 5, ob[1] * s + 5, 9 + Math.sin(clock * 4) * 2, 0, Math.PI * 2); x.stroke(); }
+  x.fillStyle = "#e7eef5"; x.beginPath(); x.arc(S.px * s, S.py * s, 6, 0, Math.PI * 2); x.fill();
+  if (S.keeper.mode === "chase" && S.keeper.on) { x.fillStyle = "#ff5a5a"; x.beginPath(); x.arc(S.keeper.x * s, S.keeper.y * s, 5, 0, Math.PI * 2); x.fill(); }
+  x.restore();
+}
+
+// ---- screens ------------------------------------------------------------------------------------------------------
+function showScreen(html) { const s = $("screen"); s.innerHTML = html; s.classList.add("show"); }
+function hideScreen() { $("screen").classList.remove("show"); $("screen").innerHTML = ""; }
+function titleScreen() {
+  UI.screen = "title"; S = fresh(); S.keeper.on = false;
+  showScreen(`<div class="title-wrap"><h1>Low Tide</h1><div class="log">Keeper's log, last entry. The light still turns.</div>
+    <nav class="menu"><button class="first" id="go">Go down to the tower</button><button id="opts">Accessibility</button><button id="cred">Credits</button><a href="../">Leave for the arcade</a></nav>
+    <div class="warn">Contains darkness, a pursuing creature, heartbeat sounds and a flashing lighthouse beam (reduce it in Accessibility). Captions describe every sound and where it comes from. About 6 to 8 minutes.</div>
+    <div class="warn" style="margin-top:10px">WASD moves, Shift runs (the keeper hears it), F lights the lantern, E interacts, Esc opens settings.</div></div>`);
+  const creditsCard = () => showScreen(`<div class="card"><div class="kicker">Credits</div><h2>Low Tide</h2><p class="credit">An original game, designed with <a href="https://github.com/bunhine0452/ai-game-designer">ai-game-designer</a> in <a href="../../showcase/04-codex-en-horror-lighthouse/">showcase session 04</a>. The rooms follow the revised beat list.</p><div class="row"><button class="btn" id="cBack">Back</button></div></div>`);
+  $("cred").onclick = () => { creditsCard(); $("cBack").onclick = titleScreen; };
+  setTimeout(() => $("go") && $("go").focus({ preventScroll: true }), 50);
+  $("go").onclick = start; $("opts").onclick = () => $("modal").classList.add("show");
+}
+function start() {
+  audioInit(); hideScreen(); S = fresh(); S.toggleRun = $("optToggleRun").checked; UI.screen = "play"; UI.endShown = false; UI.t0 = performance.now();
+  caption("A disconnected radio repeats your arrival words before you speak");
+}
+function endScreen() {
+  UI.screen = "end"; const mins = ((performance.now() - UI.t0) / 60000).toFixed(1);
+  showScreen(`<div class="card"><div class="kicker">Chapter complete</div><h2>The boat clears the tower.</h2>
+    <p class="muted">${S.callsign ? "The radio answers your call sign, MARLOW-7, in a living voice." : "You sent a guess. Someone answers anyway."} Behind you, the light keeps turning.</p>
+    <div class="stats"><div class="stat"><b>${mins} min</b><span>Time</span></div><div class="stat"><b>${S.caught}</b><span>Times caught</span></div><div class="stat"><b>${S.callsign ? "Found" : "Missed"}</b><span>Call sign</span></div></div>
+    <div class="row"><button class="btn" id="again">Play again</button><a class="btn alt" href="../">Back to the arcade</a></div></div>`);
+  $("again").onclick = () => { hideScreen(); start(); };
+}
+
+// ---- input -------------------------------------------------------------------------------------------------------
+addEventListener("keydown", (e) => {
+  const k = e.key.toLowerCase(); keys[k] = true;
+  if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k)) e.preventDefault();
+  if (k === "escape") { $("modal").classList.toggle("show"); return; }
+  if (UI.screen !== "play") return;
+  if (k === "m") UI.paused = !UI.paused;
+  if (k === "f") { if (S.battery > 0) { S.lantern = !S.lantern; tone(1200, .04, "square", .05); } }
+  if (k === "e" && !e.repeat) { if (S.lens.active) lensPress(); else tryInteract(); }
+  if (k === "shift" && S.toggleRun) S.running = !S.running;
+});
+addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; });
+const input = () => ({ up: keys.w || keys.arrowup, down: keys.s || keys.arrowdown, left: keys.a || keys.arrowleft, right: keys.d || keys.arrowright, run: keys.shift, interactHeld: keys.e });
+$("optToggleRun").onchange = (e) => { S.toggleRun = e.target.checked; S.running = false; };
+$("optVol").oninput = (e) => { volume = +e.target.value; if (master) master.gain.value = volume; };
+$("setOk").onclick = () => $("modal").classList.remove("show");
+$("bSet").onclick = () => $("modal").classList.add("show");
+$("bHelp").onclick = () => { $("modal").classList.remove("show"); UI.paused = true; showScreen(`<div class="card"><div class="kicker">How to play</div><h2>Stay quiet. Follow the light.</h2>
+  <div class="keys" style="margin-top:20px"><span><b>WASD</b>move</span><span><b>Shift</b>run (loud)</span><span><b>F</b>lantern</span><span><b>E</b>interact</span><span><b>Esc</b>settings</span><span><b>M</b>pause</span></div>
+  <p class="muted" style="text-align:left">The keeper hears running, splashing and the pump. A lit lantern lets it see you from further away. Safe rooms (green on the map) are checkpoints and recharge your lantern. Being caught sends you back to the last safe room — never further.</p>
+  <div class="row"><button class="btn" id="hOk">Back to it</button></div></div>`); $("hOk").onclick = () => { hideScreen(); UI.paused = false; }; };
+$("rotX").onclick = () => { UI.rotX = true; $("rotate").classList.remove("show"); };
+if (matchMedia("(pointer: coarse)").matches) {
+  $("touch").classList.add("on");
+  const bind = (id, key) => { const el = $(id); el.addEventListener("touchstart", (e) => { e.preventDefault(); keys[key] = true; if (key === "e") { if (S.lens.active) lensPress(); else tryInteract(); } if (key === "f" && S.battery > 0) S.lantern = !S.lantern; }); el.addEventListener("touchend", (e) => { e.preventDefault(); keys[key] = false; }); };
+  bind("tU", "w"); bind("tD", "s"); bind("tL", "a"); bind("tR", "d"); bind("tE", "e"); bind("tF", "f"); bind("tRun", "shift");
+}
+addEventListener("resize", fit);
+
+// =====================================================================================
+// SELF-TEST (?test=1) and screenshot states (?shot=1, ?shot=title|lens|chase)
+// =====================================================================================
+function bfs(sx, sy, tx, ty) {
+  const key = (x, y) => y * W + x, prev = new Map([[key(sx, sy), null]]), q = [[sx, sy]];
+  while (q.length) { const [x, y] = q.shift(); if (x === tx && y === ty) break;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H || prev.has(key(nx, ny)) || !walkable(nx + .5, ny + .5)) continue; prev.set(key(nx, ny), [x, y]); q.push([nx, ny]); } }
+  if (!prev.has(key(tx, ty))) return null;
+  const path = []; let c = [tx, ty]; while (c) { path.unshift(c); c = prev.get(key(c[0], c[1])); } return path;
+}
+function walkTo(tx, ty) {      // bot: follow BFS path with the real movement code
+  const path = bfs(Math.floor(S.px), Math.floor(S.py), tx, ty); if (!path) return false;
+  for (const [x, y] of path) { let guard = 0;
+    while (Math.hypot(S.px - x - .5, S.py - y - .5) > .25 && guard++ < 200) {
+      const inp = { right: S.px < x + .4, left: S.px > x + .6, down: S.py < y + .4, up: S.py > y + .6 }; update(1 / 30, inp); if (S.fade > 0 || S.pendingRespawn) return false; } }
+  return true;
+}
+function selftest() {
+  const out = [], ok = (name, cond, info = "") => out.push({ name, pass: !!cond, info });
+  S = fresh(); ok("gallery door starts locked", !walkable(16.5, 14.5));
+  ok("no path to the roof before the story unlocks it", bfs(3, 20, SPOTS.beacon[0], SPOTS.beacon[1]) === null);
+  S = fresh(); S.keeper.x = 18.5; S.keeper.y = 19.5; ok("running near the keeper draws it", noise(14.5, 19.5, 7, "test") && S.keeper.mode === "investigate");
+  S = fresh(); ok("quiet sounds far away go unheard", !noise(3.5, 20.5, 4, null) && S.keeper.mode === "patrol");
+  S = fresh(); caption("Wet footsteps", S.px + 5, S.py); ok("captions include direction", S.captions.some((c) => /right\]$/.test(c.text)), S.captions.map((c) => c.text).join("|"));
+  S = fresh(); S.step = 2; S.checkpoint = [27.5, 21.5]; S.keeper.x = S.px; S.keeper.y = S.py; keeperUpdate(0.01); for (let i = 0; i < 60; i++) update(1 / 30, {});
+  ok("being caught returns you to the last safe room", S.caught === 1 && Math.abs(S.px - 27.5) < .01);
+  rng = seeded(4); S = fresh(); S.keeper.on = false; const trace = [];
+  const go = (id) => { const [x, y] = SPOTS[id]; const r = walkTo(x, y); trace.push(`${id}:${r ? "ok" : "blocked"}`); return r; };
+  go("model"); tryInteract(); go("pump"); for (let i = 0; i < 100; i++) update(1 / 30, { interactHeld: true });
+  go("callsign"); tryInteract(); go("chart"); tryInteract(); go("lens"); tryInteract();
+  for (let i = 0; i < 2000 && S.lens.active; i++) { update(1 / 60, {}); const a = ((S.lens.a % 360) + 360) % 360; if (Math.abs(a - 90) < 8) lensPress(); }
+  go("beacon"); tryInteract(); S.keeper.on = false; go("boat"); tryInteract();
+  ok("bot can finish the chapter (all doors unlock in order)", S.ended && S.step === STEPS.length - 1, trace.join(" "));
+  ok("call sign from the alcove is used at the beacon", S.callsign === "MARLOW-7");
+  ok("reduce-flashing option present", !!$("optFlash"));
+  ok("every room the bot crossed is on the minimap", Object.keys(ROOMS).every((k) => S.seen[k] || k === "winch"), Object.keys(S.seen).join(","));
+  try { UI.screen = "play"; render(0.016); hud(); ok("lit scene and HUD render", $("objT").textContent.length > 0); } catch (e) { ok("lit scene and HUD render", false, String(e).slice(0, 200)); }
+  const pass = out.every((o) => o.pass);
+  $("selftest").textContent = JSON.stringify({ game: "low-tide", pass, results: out }, null, 1);
+  $("selftest").hidden = false; document.title = `SELFTEST ${pass ? "PASS" : "FAIL"}`;
+  S = fresh(); rng = Math.random; UI.screen = "title";
+}
+function setupShot(kind) {
+  document.body.classList.add("shot");
+  if (kind === "title") return titleScreen();
+  hideScreen(); UI.screen = "play"; UI.paused = true; S = fresh(); S.step = 3; S.flags = { model: true, pump: true, chart: true }; S.intakeDrained = true; S.callsign = "MARLOW-7";
+  Object.assign(S.seen, { gate: true, intake: true, alcove: true, gallery: true, chart: true, lens: true });
+  S.px = 28.5; S.py = 4.6; S.face = Math.PI; S.lantern = true; S.battery = 64; S.keeper = { ...S.keeper, x: 34.2, y: 3.6, mode: "patrol", zone: "lens", face: Math.PI }; S.t = 20; S.beam = 2.2;
+  caption("Wet footsteps", 34.5, 3.5); caption("Surge rumbles", 16, 23);
+  if (kind === "lens") { S.px = 31.5; S.py = 5.4; S.lens.active = true; S.lens.a = 60; S.lens.hits = 1; }
+  if (kind === "chase") { S.keeper.mode = "chase"; S.keeper.x = 30.6; S.keeper.y = 3.4; S.lantern = false; caption("The keeper sees you — RUN", 30.6, 3.4); }
+  UI.cam.x = Math.max(0, Math.min(W * TS - STW, S.px * TS - STW / 2)); UI.cam.y = Math.max(0, Math.min(H * TS - STH, S.py * TS - STH / 2 + 40));
+}
+const params = new URLSearchParams(location.search);
+fit();
+if (params.has("test")) selftest();
+if (params.get("shot")) setupShot(params.get("shot")); else titleScreen();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

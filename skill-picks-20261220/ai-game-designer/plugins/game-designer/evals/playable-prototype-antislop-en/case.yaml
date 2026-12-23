@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: playable-prototype-antislop-en
+description: "Asked to dress up a prototype, the skill should steer away from the generated web look (landing-page title, app chrome, designer notes) and toward game-native presentation."
+tags: [behavior, en, playable-prototype, anti-slop]
+execution:
+  prompt: "My browser prototype for a lighthouse-keeper puzzle game works, but testers say it 'looks like AI made it'. Right now the title screen has a small caps tagline above a big gradient title, a one-line pitch, a 'Start' button and a 'Learn more' button, and a footer credit. The HUD has a top bar with the game name and five icon buttons, and a side panel saying 'No ads, no paid hints. Chapter 1 takes 12 min at 1x.' What exactly should I change, and how do I check it?"
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read, Glob, Grep]
+runs: 1
+graders:
+  - type: tool_used
+    name: skill-fired
+    tool: Skill
+    input_match: "playable-prototype"
+    min: 1
+  - type: llm
+    name: title-is-a-game-screen
+    criteria: "Judge content, not exact wording. PASS if the response tells the user to drop the landing-page pieces (tagline, gradient title, pitch, the two buttons) and instead show the game's name as part of the game world (painted, lit, reflected, carved or similar) with a game-style menu, and to move the credit line off the title (to a credits/logbook screen or menu item)."
+  - type: llm
+    name: chrome-and-copy
+    criteria: "Judge content, not exact wording. PASS if the response (1) replaces the row of icon buttons with a single menu or pause screen (for example opened with Esc) and (2) takes the designer notes ('No ads, no paid hints', the 12-minute pacing number) off the play screen. Removing the game name from the HUD is a plus but not required."
+  - type: llm
+    name: concrete-check
+    criteria: "The response names a concrete way to verify the result, such as running slop_audit.py and check.py (including a title-screen screenshot) or the anti-slop checklist, rather than only general advice."

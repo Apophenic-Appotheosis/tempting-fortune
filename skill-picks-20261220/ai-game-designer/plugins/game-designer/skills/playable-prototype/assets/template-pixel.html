@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel prototype</title>
+<style>
+  html, body { margin:0; height:100%; background:#1a1c2c; overflow:hidden; }
+  canvas#screen { position:absolute; image-rendering:pixelated; image-rendering:crisp-edges; }
+</style>
+<script>addEventListener("error", (e) => { document.documentElement.dataset.error = String(e.message || e.error); });   // check.py reports this</script>
+</head>
+<body>
+<canvas id="screen" aria-label="Describe what the player sees"></canvas>
+<pre id="selftest" hidden></pre>
+<script>
+"use strict";
+// Pixel contract (see gdd-art-direction references/pixel-art-craft.md):
+// one buffer at VW x VH, every sprite drawn at its native size (1 sprite pixel = 1 buffer pixel),
+// whole-pixel positions, integer upscaling, palette colours only (no browser fonts, no smoothing, no rotation).
+const VW = 320, VH = 180, TILE = 16;
+// Palette: Sweetie 16 by GrafxKid (Lospec). Ramps share the darkest colour k:
+//   warm  k P r o y   ·   green k t g l y   ·   blue k N b s c w   ·   grey k D G L w
+const PAL = { k: "#1a1c2c", P: "#5d275d", r: "#b13e53", o: "#ef7d57", y: "#ffcd75", l: "#a7f070", g: "#38b764", t: "#257179",
+  N: "#29366f", b: "#3b5dc9", s: "#41a6f6", c: "#73eff7", w: "#f4f4f4", L: "#94b0c2", G: "#566c86", D: "#333c57" };
+// Sprites: rows of palette letters, '.' transparent. Light from the top-left; dark outline k on characters,
+// none on tiles; highlights shift warm (r->o), shadows shift cool (r->P).
+const SPR = {
+  hero: ["................", "......kkkk......", "....kkrrrrkk....", "...krroorrrrk...", "..krroorrrrrPk..", "..krrkkkkkkrPk..",
+    "..krkyyyyyykPk..", "..kkyykyykyyk...", "...kyyyyyyyyk...", "...kPkkkkkkPk...", "..kbbsbbbbbbbk..", ".kybbsbbbbbbNyk.",
+    ".kkkbbbbbbbNkkk.", "...kNNNkkNNNk...", "...kGGk..kGGk...", "...kkk....kkk..."],
+  coin: ["..kkkk..", ".kywyyk.", "kywyyyok", "kyyyyyok", "kyyyyyok", "kyyyyook", ".kooook.", "..kkkk.."],
+  wall: ["LLLLLLLkLLLLLLLk", "LGGGGGDkLGGGGGDk", "LGGGGGDkLGGGGGDk", "LGGGGGDkLGGGGGDk", "LGGGGGDkLGGGGGDk", "LGGGGGDkLGGGGGDk",
+    "DDDDDDDkDDDDDDDk", "kkkkkkkkkkkkkkkk", "LLLkLLLLLLLkLLLL", "GGDkLGGGGGDkLGGG", "GGDkLGGGGGDkLGGG", "GGDkLGGGGGDkLGGG",
+    "GGDkLGGGGGDkLGGG", "GGDkLGGGGGDkLGGG", "DDDkDDDDDDDkDDDD", "kkkkkkkkkkkkkkkk"],
+  floor: ["NNNNNNNNNNNNNNNN", "NNNNNNNNNNNNNNNN", "NNNDDNNNNNNNNNNN", "NNNNDDNNNNNNNNNN", "NNNNNNNNNNNNNNNN", "NNNNNNNNNNNNNNNN",
+    "NNNNNNNNNNNNNNNN", "NNNNNNNNNNNNDDNN", "NNNNNNNNNNNNNNNN", "NNNNNNNNNNNNNNNN", "NNNNNNNNNNNNNNNN", "NNNNNNNNNNNNNNNN",
+    "NNNNNNNDDDNNNNNN", "NNNNNNNNDNNNNNNN", "NNNNNNNNNNNNNNNN", "NNNNNNNNNNNNNNNN"],
+};
+function bake(rows) {   // native size only: scaling happens once, for the whole buffer
+  const c = document.createElement("canvas"); c.width = rows[0].length; c.height = rows.length;
+  const g = c.getContext("2d");
+  rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== ".") { g.fillStyle = PAL[ch]; g.fillRect(x, y, 1, 1); } }));
+  return c;
+}
+const IMG = Object.fromEntries(Object.entries(SPR).map(([k, rows]) => [k, bake(rows)]));
+// 3x5 bitmap font (rows of 3 bits). Text is drawn pixel by pixel in palette colours, never with fillText.
+const FONT = { A: "010101111101101", B: "110101110101110", C: "011100100100011", D: "110101101101110", E: "111100110100111", F: "111100110100100",
+  G: "011100101101011", H: "101101111101101", I: "111010010010111", J: "001001001101010", K: "101101110101101", L: "100100100100111",
+  M: "101111111101101", N: "110101101101101", O: "010101101101010", P: "110101110100100", Q: "010101101110011", R: "110101110101101",
+  S: "011100010001110", T: "111010010010010", U: "101101101101111", V: "101101101101010", W: "101101111111101", X: "101101010101101",
+  Y: "101101010010010", Z: "111001010100111", 0: "111101101101111", 1: "010110010010111", 2: "110001010100111", 3: "110001010001110",
+  4: "101101111001001", 5: "111100110001110", 6: "011100111101111", 7: "111001010010010", 8: "111101111101111", 9: "111101111001110",
+  "!": "010010010000010", ".": "000000000000010", ":": "000010000010000", "-": "000000111000000", "/": "001001010100100", ">": "100110111110100", " ": "000000000000000" };
+// z = whole-pixel scale for logos (3x5 glyphs become 9x15 blocks; still palette-only, still crisp)
+function text(g, str, x, y, col = "w", shadow = "k", z = 1) {
+  const glyphs = (c, d) => [...String(str).toUpperCase()].forEach((ch, i) => { const bits = FONT[ch] || FONT[" "]; g.fillStyle = PAL[c];
+    for (let k = 0; k < 15; k++) if (bits[k] === "1") g.fillRect(x + (i * 4 + (k % 3)) * z + d, y + Math.floor(k / 3) * z + d, z, z); });
+  if (shadow) glyphs(shadow, Math.max(1, z - 1));   // the whole shadow first, then the letters on top
+  glyphs(col, 0);
+}
+const textW = (str, z = 1) => (String(str).length * 4 - 1) * z;
+
+// DATA: the level comes from the design (a source comment belongs here). # wall, o coin, @ start.
+const MAP = [
+  "####################",
+  "#@.....#...........#",
+  "#......#....o......#",
+  "#..o...#...........#",
+  "#......####..#######",
+  "#..................#",
+  "#.....o.......o....#",
+  "#..................#",
+  "#..........#.......#",
+  "####################",
+];
+const solid = (tx, ty) => (MAP[ty] || "")[tx] === "#";
+const fresh = () => { const s = { x: 0, y: 0, coins: [], got: 0, t: 0, flash: 0 };
+  MAP.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === "@") { s.x = x * TILE; s.y = y * TILE; } if (ch === "o") s.coins.push({ x: x * TILE, y: y * TILE }); }));
+  return s; };
+let S = fresh();
+// Scenes: title -> play <-> pause. Menus are drawn in the buffer with the bitmap font and a cursor.
+const UI = { scene: "title", sel: 0 };
+const MENUS = { title: [["START", () => (UI.scene = "play")], ["HOW TO PLAY", () => (UI.scene = "how")]],
+  pause: [["RESUME", () => (UI.scene = "play")], ["QUIT TO TITLE", () => { S = fresh(); UI.scene = "title"; }]] };
+
+// Rules: movement with tile collision; coins collected on overlap. Positions may be fractional; drawing rounds.
+function move(dx, dy) {
+  const nx = S.x + dx, ny = S.y + dy, box = (x, y) => [[x + 3, y + 3], [x + 12, y + 3], [x + 3, y + 14], [x + 12, y + 14]];
+  if (!box(nx, S.y).some(([px, py]) => solid(Math.floor(px / TILE), Math.floor(py / TILE)))) S.x = nx;
+  if (!box(S.x, ny).some(([px, py]) => solid(Math.floor(px / TILE), Math.floor(py / TILE)))) S.y = ny;
+  S.coins = S.coins.filter((c) => { const hit = Math.abs(c.x - S.x) < 12 && Math.abs(c.y - S.y) < 12; if (hit) { S.got++; S.flash = 6; } return !hit; });
+}
+
+// Rendering: buffer at VW x VH, integer upscale, whole-pixel positions.
+const buf = document.createElement("canvas"); buf.width = VW; buf.height = VH;
+const b = buf.getContext("2d"), screen = document.getElementById("screen"), sg = screen.getContext("2d");
+function scaleFor(w, h) { return Math.max(1, Math.floor(Math.min(w / VW, h / VH))); }
+function fit() { const k = scaleFor(innerWidth, innerHeight); screen.width = VW * k; screen.height = VH * k;
+  screen.style.left = Math.floor((innerWidth - VW * k) / 2) + "px"; screen.style.top = Math.floor((innerHeight - VH * k) / 2) + "px"; sg.imageSmoothingEnabled = false; }
+function menu(items, y) {
+  items.forEach(([label], i) => { const x = Math.floor((VW - textW(label)) / 2);
+    text(b, label, x, y + i * 10, i === UI.sel ? "y" : "L"); if (i === UI.sel) text(b, ">", x - 8, y + i * 10, "y"); });
+}
+function draw() {
+  b.fillStyle = PAL.k; b.fillRect(0, 0, VW, VH);
+  if (UI.scene === "title" || UI.scene === "how") {   // the logo is pixels in the world, not a web font over it
+    MAP.forEach((row, y) => [...row].forEach((ch, x) => y > 6 && b.drawImage(ch === "#" ? IMG.wall : IMG.floor, x * TILE, (y - 1) * TILE)));
+    b.drawImage(IMG.hero, 152, 116 - (Math.floor(S.t * 2) % 2));
+    const name = "PIXEL PROTO"; text(b, name, Math.floor((VW - textW(name, 3)) / 2), 22, "y", "r", 3);
+    if (UI.scene === "how") { text(b, "ARROWS OR WASD MOVE", 122, 64); text(b, "COLLECT EVERY COIN", 124, 74); text(b, "ENTER: BACK", 138, 90, "L"); }
+    else menu(MENUS.title, 64);
+    sg.drawImage(buf, 0, 0, screen.width, screen.height); return;
+  }
+  MAP.forEach((row, y) => [...row].forEach((ch, x) => b.drawImage(ch === "#" ? IMG.wall : IMG.floor, x * TILE, y * TILE)));
+  const bob = Math.floor(S.t * 4) % 2;   // a 1 px, two-frame bob: motion in whole pixels
+  S.coins.forEach((c) => b.drawImage(IMG.coin, Math.round(c.x) + 4, Math.round(c.y) + 4 - bob));
+  b.drawImage(IMG.hero, Math.round(S.x), Math.round(S.y));
+  if (S.flash > 0) { b.fillStyle = PAL.y; b.fillRect(0, 0, VW, 1); }
+  text(b, "COINS " + S.got + "/" + (S.got + S.coins.length), 4, VH - 9);
+  if (UI.scene === "pause") { b.fillStyle = PAL.k; b.fillRect(100, 56, 120, 50); text(b, "PAUSED", 148, 62, "w"); menu(MENUS.pause, 78); }
+  sg.drawImage(buf, 0, 0, screen.width, screen.height);
+}
+const keys = {};
+addEventListener("keydown", (e) => {
+  keys[e.key] = true; const items = MENUS[UI.scene];
+  if (UI.scene === "how") { if (e.key === "Enter" || e.key === " " || e.key === "Escape") UI.scene = "title"; return; }
+  if (e.key === "Escape" && (UI.scene === "play" || UI.scene === "pause")) { UI.scene = UI.scene === "play" ? "pause" : "play"; UI.sel = 0; return; }
+  if (!items) return;
+  if (e.key === "ArrowDown" || e.key === "s") UI.sel = (UI.sel + 1) % items.length;
+  if (e.key === "ArrowUp" || e.key === "w") UI.sel = (UI.sel + items.length - 1) % items.length;
+  if (e.key === "Enter" || e.key === " ") { const f = items[UI.sel][1]; UI.sel = 0; f(); }
+});
+addEventListener("keyup", (e) => (keys[e.key] = false));
+addEventListener("resize", fit);
+
+const hexRGB = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const lum = (h) => { const [r, g, bl] = hexRGB(h).map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * bl; };
+function selftest() {
+  const out = [], ok = (name, cond, info = "") => out.push({ name, pass: !!cond, info });
+  ok("palette stays small (16 colours)", Object.keys(PAL).length <= 16, Object.keys(PAL).length + " colours");
+  ok("integer scaling: 1920x1080 gives x6", scaleFor(1920, 1080) === 6);
+  ok("integer scaling never goes below 1", scaleFor(200, 100) === 1);
+  ok("sprites are baked at native size (no mixels)", Object.entries(SPR).every(([k, rows]) => IMG[k].width === rows[0].length && IMG[k].height === rows.length));
+  ok("every sprite row has the same width", Object.values(SPR).every((rows) => rows.every((r) => r.length === rows[0].length)));
+  // pixel contract: a drawn frame (with text, a fractional hero position and the flash) holds palette colours only
+  S = fresh(); UI.scene = "title"; draw(); const td = b.getImageData(0, 0, VW, VH).data;
+  ok("title screen is drawn in palette colours with the bitmap font", [...Array(td.length / 4).keys()].every((i) => Object.values(PAL).some((h) => hexRGB(h).join(",") === td[i * 4] + "," + td[i * 4 + 1] + "," + td[i * 4 + 2])));
+  UI.scene = "play";
+  S = fresh(); S.x += 0.4; S.y += 0.6; S.flash = 3; S.t = 0.3; draw();
+  const allowed = new Set(Object.values(PAL).map((h) => hexRGB(h).join(","))), d = b.getImageData(0, 0, VW, VH).data;
+  let stray = 0, first = "";
+  for (let i = 0; i < d.length; i += 4) { const k = d[i] + "," + d[i + 1] + "," + d[i + 2]; if (!allowed.has(k) || d[i + 3] !== 255) { stray++; first = first || k; } }
+  ok("frame uses palette colours only (no anti-aliasing from text, scaling or sub-pixel drawing)", stray === 0, stray + " stray pixels " + first);
+  // value check: in greyscale the hero must stand apart from the floor it walks on
+  const heroCols = SPR.hero.join("").replace(/\./g, ""), heroL = [...heroCols].reduce((a, ch) => a + lum(PAL[ch]), 0) / heroCols.length;
+  const floorL = lum(PAL.N), ratio = (Math.max(heroL, floorL) + 0.05) / (Math.min(heroL, floorL) + 0.05);
+  ok("hero stands out from the floor in greyscale (mean luminance contrast >= 2:1)", ratio >= 2, ratio.toFixed(2) + ":1");
+  S = fresh(); const x0 = S.x; move(-4, 0); ok("walls block movement", S.x === x0);
+  // Bot: BFS over tiles to the next coin, then walk tile centre to tile centre with the real move().
+  S = fresh(); const total = S.coins.length; let guard = 0;
+  const path = (sx, sy, tx, ty) => { const prev = new Map([[sx + "," + sy, null]]), q = [[sx, sy]];
+    while (q.length) { const [x, y] = q.shift(); if (x === tx && y === ty) break;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (x + dx) + "," + (y + dy); if (!solid(x + dx, y + dy) && !prev.has(k)) { prev.set(k, [x, y]); q.push([x + dx, y + dy]); } } }
+    const out = []; let c = [tx, ty]; while (c) { out.unshift(c); c = prev.get(c[0] + "," + c[1]); } return out; };
+  while (S.coins.length && guard < 20000) { const c = S.coins[0];
+    for (const [tx, ty] of path(Math.round(S.x / TILE), Math.round(S.y / TILE), Math.round(c.x / TILE), Math.round(c.y / TILE))) {
+      while ((S.x !== tx * TILE || S.y !== ty * TILE) && guard++ < 20000) move(Math.sign(tx * TILE - S.x), Math.sign(ty * TILE - S.y)); } }
+  ok("bot collects every coin", S.got === total, S.got + "/" + total + " in " + guard + " steps");
+  const pass = out.every((o) => o.pass);
+  const el = document.getElementById("selftest"); el.textContent = JSON.stringify({ game: "pixel-template", pass, results: out }, null, 1); el.hidden = false;
+  document.title = "SELFTEST " + (pass ? "PASS" : "FAIL"); S = fresh(); UI.scene = "title";
+}
+const params = new URLSearchParams(location.search);
+fit();
+if (params.has("test")) selftest();
+if (params.get("shot") === "1") { UI.scene = "play"; move(40, 20); S.t = 0.3; }
+let last = performance.now();
+(function frame(now) {
+  const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; S.t += dt; S.flash = Math.max(0, S.flash - 1);
+  const sp = UI.scene === "play" ? 70 * dt : 0; move(((keys.ArrowRight || keys.d) ? sp : 0) - ((keys.ArrowLeft || keys.a) ? sp : 0), ((keys.ArrowDown || keys.s) ? sp : 0) - ((keys.ArrowUp || keys.w) ? sp : 0));
+  draw(); requestAnimationFrame(frame);
+})(last);
+</script>
+</body>
+</html>

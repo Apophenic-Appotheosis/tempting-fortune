@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: genre-design-natural-ja
+description: "Japanese natural phrasing about mixing two genres should trigger genre-design and be answered in Japanese."
+tags: [trigger, ja, genre-design, natural]
+execution:
+  prompt: "農業ゲームとローグライクを混ぜたゲームを作りたいんだけど、どっちつかずにならないか心配。どう組み合わせたらいい？"
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read, Glob, Grep]
+runs: 1
+graders:
+  - type: tool_used
+    name: skill-fired
+    tool: Skill
+    input_match: "genre-design|game-design"
+    min: 1
+  - type: llm
+    name: answer-language
+    criteria: "The final response is written in Japanese (code, file names and English terms in parentheses are allowed)."
+  - type: llm
+    name: useful-answer
+    criteria: "The response names which genre owns the core loop and which supports it, explains how the two loops connect (what flows between them), and flags a concrete risk of the hybrid, rather than listing both genres' features."

@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: game-design-natural-en
+description: "A vague first idea with no jargon should trigger game-design."
+tags: [trigger, en, game-design, natural]
+execution:
+  prompt: "I keep thinking about a game set in a lighthouse during a storm, but I have no idea what you'd actually do in it. Where do I even start?"
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read, Glob, Grep]
+runs: 1
+graders:
+  - type: tool_used
+    name: skill-fired
+    tool: Skill
+    input_match: "game-design"
+    min: 1
+  - type: llm
+    name: useful-answer
+    criteria: "The response helps turn the setting into play: it proposes or asks about the player's core verbs, a core loop, a target feeling or pillars, and a small first step (e.g. a paper or greybox test), rather than generic brainstorming tips."

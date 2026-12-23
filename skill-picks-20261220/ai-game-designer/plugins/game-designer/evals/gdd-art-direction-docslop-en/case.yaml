@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: gdd-art-direction-docslop-en
+description: "A brochure-style one-pager should be rewritten into decisions and playtest measures, not more adjectives."
+tags: [behavior, en, gdd-art-direction, doc-slop]
+execution:
+  prompt: "Tighten my one-page design pitch before I send it to the team: 'Skyhaven is an immersive, captivating open-world adventure with a unique blend of farming and combat, a rich lore and endless replayability. Players will feel a deep sense of wonder as they embark on an unforgettable journey. It's not just a farming game, but a living world.'"
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read, Glob, Grep]
+runs: 1
+graders:
+  - type: tool_used
+    name: skill-fired
+    tool: Skill
+    input_match: "gdd-art-direction"
+    min: 1
+  - type: llm
+    name: decisions-not-adjectives
+    criteria: "The response replaces the praise words (immersive, captivating, unique blend, rich lore, endless replayability) with concrete, buildable decisions such as a core verb, a specific mechanic that differs from named games, content counts or a session structure, and does not add new praise adjectives of its own."
+  - type: llm
+    name: testable-feelings
+    criteria: "The response turns 'players will feel wonder' (or similar) into something a playtest can check: an observable behaviour, a number, or a question to ask testers."

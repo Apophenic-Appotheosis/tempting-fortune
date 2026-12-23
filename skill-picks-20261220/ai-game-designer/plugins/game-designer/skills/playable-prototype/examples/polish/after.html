@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Beacon Keeper: a fixture for the /game-designer:polish command (before.html is the input). Provenance lives here and on the Credits screen. -->
+<title>Beacon Keeper</title>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* Harbour at night: sign-painter slab for the carved quarterboard, Caslon for the keeper's log and notices. */
+  :root { --bg:#08101c; --ink:#efe6cf; --ink2:#a9b3c2; --lamp:#ffd36b; --wood:#5a3a20; --paper:#efe3c4; --logink:#2a1d12;
+    --disp:"Alfa Slab One",Georgia,serif; --ui:"Libre Caslon Text",Georgia,serif; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; overflow:hidden; background:var(--bg); color:var(--ink); font:18px/1.45 var(--ui); user-select:none; }
+  #stage { position:absolute; left:0; top:0; width:1280px; height:720px; transform-origin:0 0; overflow:hidden; }
+  canvas { position:absolute; inset:0; width:1280px; height:720px; }
+  #bMenu { position:absolute; right:22px; top:20px; width:44px; height:44px; border:2px solid #4a3216; border-radius:4px; background:#b98a3e; color:#2b1a08; cursor:pointer; font:24px/1 var(--ui); box-shadow:inset 0 -3px 0 #8a6326; }
+  #bMenu:focus-visible { outline:3px solid var(--lamp); outline-offset:2px; }
+  /* A paper tally slip tacked to the shore rock with a brass pin. */
+  #log { position:absolute; left:26px; bottom:24px; padding:12px 18px 8px; background:var(--paper); color:var(--logink); transform:rotate(-1.5deg); box-shadow:2px 3px 0 rgba(0,0,0,.45); font-size:20px; }
+  #log::before { content:""; position:absolute; left:50%; top:-5px; width:12px; height:12px; margin-left:-6px; border-radius:50%; background:#b98a3e; box-shadow:inset -2px -2px 0 #7a5a22; }
+  #log b { font-size:26px; }
+  #screen { position:absolute; inset:0; display:none; } #screen.show { display:block; }
+  /* Title: the name is carved and gilded on a quarterboard bolted to two harbour piles. */
+  .board { position:absolute; left:140px; top:176px; width:680px; height:124px; display:flex; align-items:center; justify-content:center;
+    clip-path:polygon(4% 0,96% 0,100% 50%,96% 100%,4% 100%,0 50%);
+    background:repeating-linear-gradient(178deg,#6b4526 0 7px,#61401f 7px 11px,#70492a 11px 19px); box-shadow:inset 0 0 0 6px #4a2f17; }
+  .board h1 { margin:0; font:68px/1 var(--disp); color:#e2b24e; letter-spacing:1px; text-shadow:-1px -2px 0 rgba(20,10,2,.75), 1px 2px 0 #f6dc93; }
+  .menu { position:absolute; left:250px; bottom:64px; display:flex; flex-direction:column; align-items:flex-start; gap:2px; }
+  .menu.center { position:static; align-items:flex-start; margin:16px 0 0 4px; }
+  .menu button { font:28px/1.4 var(--ui); color:var(--ink2); background:none; border:0; padding:0 0 0 28px; cursor:pointer; position:relative; }
+  .menu button::before { content:"◆"; position:absolute; left:0; font-size:15px; top:50%; transform:translateY(-50%) scale(0); color:var(--lamp); transition:transform .12s; }
+  .menu button:is(:hover,:focus-visible) { color:var(--ink); outline:none; }
+  .menu button:is(:hover,:focus-visible)::before { transform:translateY(-50%) scale(1); }
+  /* Sheets are pages from the keeper's log: ruled paper with a red margin. */
+  .sheet { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) rotate(-.6deg); width:580px; padding:28px 36px 26px 64px; text-align:left; color:var(--logink);
+    background:linear-gradient(90deg,transparent 46px,#c0574a 46px 48px,transparent 48px),repeating-linear-gradient(180deg,var(--paper) 0 29px,#cdbf9e 29px 30px);
+    box-shadow:4px 6px 0 rgba(0,0,0,.5); }
+  .sheet h2 { margin:0 0 12px; font:36px/1.1 var(--disp); color:#3a2814; }
+  .sheet p { margin:0 0 8px; } .sheet .menu button { color:#6b5440; font-size:26px; } .sheet .menu button:is(:hover,:focus-visible) { color:var(--logink); }
+  .sheet .menu button::before { color:#b4442e; }
+</style>
+<script>addEventListener("error", (e) => { document.documentElement.dataset.error = String(e.message || e.error); });</script>
+</head><body>
+<div id="stage">
+  <canvas id="c" width="1280" height="720" aria-label="A bay at night with five harbour lamps on rocks and a lighthouse on the headland"></canvas>
+  <div id="log" hidden>Lamps lit <b id="lit">0</b> of 5</div>
+  <button id="bMenu" aria-label="Menu (Esc)" hidden>≡</button>
+  <div id="screen"></div>
+</div>
+<pre id="selftest" hidden></pre>
+<script>
+"use strict";
+// Rules: unchanged from the original prototype. Lamp positions and the 22-unit hit radius are in the 800x480 field.
+const LAMPS = [[120,120],[300,90],[520,160],[650,320],[260,380]]; let S = { lit: [] };
+const $ = (i) => document.getElementById(i), cv = $("c"), g = cv.getContext("2d");
+function light(i) { if (!S.lit.includes(i)) S.lit.push(i); }
+
+// Presentation only: the field is drawn at 1.5x inside the 1280x720 stage.
+const SC = 1.5, OX = 40, OY = 0, fx = (x) => OX + x * SC, fy = (y) => OY + y * SC;
+const UI = { screen: "title", paused: false, t: 0, back: null };
+const params = new URLSearchParams(location.search), FROZEN = params.has("shot");
+const R = (() => { let a = 9; return () => { a = (a * 16807) % 2147483647; return a / 2147483647; }; })();
+const RIPPLES = Array.from({ length: 110 }, () => [R() * 1280, R() * 720, 8 + R() * 22, R() * 6.28]);
+const STARS = Array.from({ length: 70 }, () => [R() * 1280, R() * 400, R() < 0.2 ? 1.6 : 1]);
+
+function ripples(top, alpha) {
+  g.strokeStyle = `rgba(150,180,215,${alpha})`; g.lineWidth = 1.5;
+  for (const [x, y, w, p] of RIPPLES) { if (y < top) continue; const dx = Math.sin(UI.t * 0.6 + p) * 6; g.beginPath(); g.moveTo(x + dx, y); g.lineTo(x + dx + w, y); g.stroke(); }
+}
+function beam(x, y, a, len, alpha) {
+  g.fillStyle = `rgba(255,222,150,${alpha})`; g.beginPath(); g.moveTo(x, y);
+  g.lineTo(x + Math.cos(a - 0.07) * len, y + Math.sin(a - 0.07) * len); g.lineTo(x + Math.cos(a + 0.07) * len, y + Math.sin(a + 0.07) * len); g.fill();
+}
+function drawTitle() {
+  const sky = g.createLinearGradient(0, 0, 0, 440); sky.addColorStop(0, "#070d19"); sky.addColorStop(1, "#1a2a43");
+  g.fillStyle = sky; g.fillRect(0, 0, 1280, 440);
+  g.fillStyle = "#cfd6e0"; for (const [x, y, s] of STARS) g.fillRect(x, y, s, s);
+  g.fillStyle = "#e9e1c8"; g.beginPath(); g.arc(1180, 92, 28, 0, 7); g.fill();
+  g.fillStyle = "#0a1626"; g.fillRect(0, 440, 1280, 280); ripples(450, 0.22);
+  beam(1050, 178, Math.PI + Math.sin(UI.t * 0.45) * 0.5 - 0.15, 1100, 0.10);
+  g.fillStyle = "#121a14"; g.beginPath(); g.moveTo(870, 720); g.lineTo(925, 470); g.lineTo(1000, 446); g.lineTo(1130, 452); g.lineTo(1210, 486); g.lineTo(1280, 520); g.lineTo(1280, 720); g.fill();
+  g.fillStyle = "#e8e2d4"; g.beginPath(); g.moveTo(1012, 460); g.lineTo(1028, 205); g.lineTo(1072, 205); g.lineTo(1088, 460); g.fill();
+  g.fillStyle = "#a8382c"; for (const y of [250, 350]) { const w = 22 + (y - 205) * 0.063; g.fillRect(1050 - w, y, w * 2, 34); }
+  g.fillStyle = "#2b2b2b"; g.fillRect(1014, 198, 72, 8);
+  g.fillStyle = "#ffd36b"; g.fillRect(1032, 166, 36, 32);
+  g.fillStyle = "#2b2b2b"; g.beginPath(); g.moveTo(1026, 166); g.lineTo(1050, 140); g.lineTo(1074, 166); g.fill();
+  for (let y = 474, k = 0; y < 716; y += 7 + (k % 3) * 3, k++) {   // broken reflection of the lantern, fading toward the shore
+    const w = 10 + RIPPLES[k][2] * (y - 440) / 140; g.fillStyle = `rgba(255,211,107,${0.42 - (y - 474) / 700})`;
+    g.fillRect(1050 - w / 2 + Math.sin(UI.t * 1.3 + RIPPLES[k][3]) * 5 + (RIPPLES[k][0] % 14 - 7), y, w, 2 + (k % 2)); }
+  g.fillStyle = "#24170d"; for (const x of [178, 770]) { g.fillRect(x, 150, 22, 470); g.fillStyle = "#3a2716"; g.fillRect(x, 150, 22, 6); g.fillStyle = "#24170d"; }
+}
+function drawBay() {
+  g.fillStyle = "#0b1a2c"; g.fillRect(0, 0, 1280, 720); ripples(0, 0.14);
+  g.fillStyle = "#141d16";   // shores: left cliff, bottom beach, the lighthouse headland
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(70, 0); g.lineTo(96, 140); g.lineTo(60, 300); g.lineTo(88, 470); g.lineTo(40, 720); g.lineTo(0, 720); g.fill();
+  g.beginPath(); g.moveTo(0, 690); g.bezierCurveTo(300, 650, 640, 700, 900, 676); g.lineTo(1040, 600); g.bezierCurveTo(1110, 540, 1230, 540, 1280, 560); g.lineTo(1280, 720); g.lineTo(0, 720); g.fill();
+  const lx = 1180, ly = 620; beam(lx, ly, -Math.PI / 2 - 0.4 + Math.sin(UI.t * 0.45) * 0.9, 900, S.lit.length === 5 ? 0.16 : 0.08);
+  g.fillStyle = "#e8e2d4"; g.beginPath(); g.arc(lx, ly, 26, 0, 7); g.fill(); g.fillStyle = "#a8382c"; g.beginPath(); g.arc(lx, ly, 18, 0, 7); g.fill();
+  g.fillStyle = "#ffd36b"; g.beginPath(); g.arc(lx, ly, 9, 0, 7); g.fill();
+  LAMPS.forEach(([x, y], i) => {
+    const X = fx(x), Y = fy(y), on = S.lit.includes(i), r = 18 * SC;
+    if (on) { const h = g.createRadialGradient(X, Y, r * 0.5, X, Y, r * 4); h.addColorStop(0, "rgba(255,211,107,.45)"); h.addColorStop(1, "rgba(255,211,107,0)"); g.fillStyle = h; g.beginPath(); g.arc(X, Y, r * 4, 0, 7); g.fill(); }
+    g.fillStyle = "#1c2128"; g.beginPath(); g.ellipse(X + 4, Y + 16, r * 1.45, r * 0.95, -0.2, 0, 7); g.fill();
+    g.fillStyle = on ? "#ffd36b" : "#29313d"; g.beginPath(); g.arc(X, Y, r, 0, 7); g.fill();
+    g.lineWidth = 4; g.strokeStyle = on ? "#7a4f17" : "#6c7586"; g.stroke();   // iron cage around the glass, wick in the middle
+    g.fillStyle = on ? "#fff6dc" : "#4a5362"; g.beginPath(); g.arc(X, Y, r * 0.32, 0, 7); g.fill();
+    g.fillStyle = on ? "#f6e3b0" : "#8c97a8"; g.font = "700 17px 'Libre Caslon Text', Georgia, serif"; g.textAlign = "center"; g.fillText(String(i + 1), X + r * 1.25, Y + r * 1.45);
+  });
+}
+function draw() { if (UI.screen === "title") drawTitle(); else drawBay(); $("lit").textContent = S.lit.length; }
+
+const screen = (html) => { const s = $("screen"); s.innerHTML = html; s.classList.add("show"); const f = s.querySelector("button"); if (f) f.focus({ preventScroll: true }); };
+const hide = () => { $("screen").classList.remove("show"); $("screen").innerHTML = ""; };
+function sheet(title, body, back) {
+  UI.back = back; screen(`<div class="sheet"><h2>${title}</h2>${body}<nav class="menu center"><button id="back">Back</button></nav></div>`); $("back").onclick = back;
+}
+const MANUAL = "<p>The harbour lamps have gone dark. Row out to each one and light it.</p><p>Click a lamp, or press its number, 1 to 5. A lit lamp stays lit.</p>";
+function titleScreen() {
+  UI.screen = "title"; UI.paused = false; UI.back = null; S = { lit: [] }; $("bMenu").hidden = true; $("log").hidden = true;
+  screen(`<div class="board"><h1>Beacon Keeper</h1></div><nav class="menu"><button id="start">Light the lamps</button><button id="how">Keeper's manual</button><button id="cred">Credits</button></nav>`);
+  $("start").onclick = () => { UI.screen = "play"; UI.back = null; $("bMenu").hidden = false; $("log").hidden = false; hide(); };
+  $("how").onclick = () => sheet("Keeper's manual", MANUAL, titleScreen);
+  $("cred").onclick = () => sheet("Credits", "<p>Beacon Keeper is an original prototype, polished from a deliberately generic first draft by the /game-designer:polish command.</p>", titleScreen);
+}
+function resume() { UI.paused = false; UI.back = null; hide(); $("bMenu").focus({ preventScroll: true }); }
+function pauseMenu() {
+  if (UI.screen !== "play") return; UI.paused = true; UI.back = resume;
+  screen(`<div class="sheet"><h2>Keeper's log</h2><p>Lamps lit tonight: ${S.lit.length} of 5.</p><nav class="menu center"><button id="res">Back to the bay</button><button id="how">Keeper's manual</button><button id="quit">Leave the tower</button></nav></div>`);
+  $("res").onclick = resume;
+  $("how").onclick = () => sheet("Keeper's manual", MANUAL, pauseMenu);
+  $("quit").onclick = titleScreen;
+}
+
+cv.onclick = (e) => {
+  if (UI.screen !== "play" || UI.paused) return;
+  const r = cv.getBoundingClientRect(), x = ((e.clientX - r.left) * 1280 / r.width - OX) / SC, y = ((e.clientY - r.top) * 720 / r.height - OY) / SC;
+  LAMPS.forEach(([lx, ly], i) => { if (Math.hypot(x - lx, y - ly) < 22) light(i); });
+};
+$("bMenu").onclick = pauseMenu;
+addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { if (UI.back) UI.back(); else pauseMenu(); return; }
+  if (UI.screen !== "play" || UI.paused) return;
+  const n = Number(e.key); if (n >= 1 && n <= LAMPS.length) light(n - 1);
+});
+function fit() { const k = Math.min(innerWidth / 1280, innerHeight / 720), st = $("stage"); st.style.transform = `scale(${k})`; st.style.left = `${(innerWidth - 1280 * k) / 2}px`; st.style.top = `${(innerHeight - 720 * k) / 2}px`; }
+addEventListener("resize", fit); fit();
+
+titleScreen();
+if (params.has("test")) { const out = []; S = { lit: [] }; LAMPS.forEach((_,i) => light(i)); out.push({ name: "all five lamps can be lit", pass: S.lit.length === 5, info: "" });
+  titleScreen(); out.push({ name: "title screen is a menu, focused on its first item", pass: document.activeElement === $("start") && $("screen").querySelectorAll(".menu button").length >= 3, info: "" });
+  // Menu walk through the real handlers: every item opens on top and closes with Back or Esc.
+  const esc = () => dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })), h = () => $("screen").querySelector("h1,h2")?.textContent || "", walk = [];
+  const at = (x, y) => { const r = cv.getBoundingClientRect(); cv.dispatchEvent(new MouseEvent("click", { clientX: r.left + (OX + x * SC) * r.width / 1280, clientY: r.top + (OY + y * SC) * r.height / 720 })); };
+  const step = (label, cond) => { if (!cond) walk.push(label); };
+  $("how").click(); step("manual", h() === "Keeper's manual"); esc(); step("esc to title", h() === "Beacon Keeper");
+  $("cred").click(); step("credits", h() === "Credits"); $("back").click(); step("back to title", h() === "Beacon Keeper");
+  $("start").click(); step("play", UI.screen === "play" && !$("screen").classList.contains("show") && !$("bMenu").hidden);
+  at(120, 120); at(300 + 20, 90); at(520 + 24, 160); step("canvas hits use the 22-unit radius", S.lit.join() === "0,1");
+  esc(); step("esc pauses", UI.paused && h() === "Keeper's log"); at(260, 380); step("no lighting while paused", S.lit.length === 2);
+  $("how").click(); esc(); step("esc from manual to pause", UI.paused && h() === "Keeper's log");
+  $("res").click(); step("resume", !UI.paused && !$("screen").classList.contains("show"));
+  $("bMenu").click(); esc(); step("menu button then esc", !UI.paused);
+  $("bMenu").click(); $("quit").click(); step("leave to fresh title", UI.screen === "title" && S.lit.length === 0 && $("bMenu").hidden && $("log").hidden);
+  esc(); step("esc on title is inert", UI.screen === "title" && !UI.paused);
+  out.push({ name: "menu walk: title, manual, credits, play, Esc pause, resume, leave", pass: walk.length === 0, info: walk.join(", ") });
+  const pass = out.every(o => o.pass);
+  $("selftest").textContent = JSON.stringify({ game: "beacon", pass, results: out }); $("selftest").hidden = false; document.title = `SELFTEST ${pass ? "PASS" : "FAIL"}`; S = { lit: [] }; }
+else if (params.get("shot") === "1") { $("start").click(); [0, 2, 3].forEach(light); }
+
+let last = performance.now();
+function frame(now) { const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now; if (!FROZEN) UI.t += dt; draw(); requestAnimationFrame(frame); }
+draw(); requestAnimationFrame(frame);
+</script></body></html>

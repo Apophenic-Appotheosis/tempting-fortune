@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: fun-curve-natural-en
+description: "Natural phrasing (no jargon) about a dragging middle should trigger fun-curve."
+tags: [trigger, en, fun-curve, natural]
+execution:
+  prompt: "Playtesters keep quitting my roguelite around minute 20 of a 40-minute run. The opening is exciting and the boss is great, but the middle just drags. What's going on and what should I change?"
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read, Glob, Grep]
+runs: 1
+graders:
+  - type: tool_used
+    name: skill-fired
+    tool: Skill
+    input_match: "fun-curve|game-design|design-review"
+    min: 1
+  - type: llm
+    name: useful-answer
+    criteria: "The response diagnoses the mid-run slump with concrete pacing causes (flat intensity, no new decisions or rewards, repetition) and proposes specific changes with a way to measure them, not generic advice."

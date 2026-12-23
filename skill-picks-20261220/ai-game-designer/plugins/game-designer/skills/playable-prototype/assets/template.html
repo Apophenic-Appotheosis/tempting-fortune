@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Implements design-doc.md (name the exact document and version). Provenance lives here and on the Credits screen. -->
+<title>Prototype title</title>
+<style>
+  /* Palette from the style guide: keep gameplay colors reserved.
+     Fonts: pick a display face and a UI face from the setting (era, material, culture), load them
+     from Google Fonts, and check the numerals. Avoid the usual web picks (references/anti-slop.md). */
+  :root { --bg:#0d121d; --ink:#ede6d6; --ink2:#9aa6ba; --accent:#f0b44c; --wood:#5b3a22;
+    --disp:Georgia,serif; --ui:system-ui,-apple-system,"Segoe UI",sans-serif; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; overflow:hidden; background:var(--bg); color:var(--ink); font:16px/1.45 var(--ui); user-select:none; }
+  #stage { position:absolute; left:0; top:0; width:1280px; height:720px; transform-origin:0 0; overflow:hidden; }
+  canvas { position:absolute; inset:0; width:1280px; height:720px; }
+  #bMenu { position:absolute; right:20px; top:18px; width:42px; height:42px; border:2px solid var(--wood); border-radius:6px; background:#f3e3c3; color:var(--wood); cursor:pointer; font:20px var(--ui); }
+  #screen { position:absolute; inset:0; display:none; } #screen.show { display:block; }
+  /* Title: the logo belongs to the world (painted, carved, stencilled, reflected), never a gradient headline. */
+  .logo { position:absolute; left:0; right:0; top:150px; text-align:center; margin:0; font:120px/1 var(--disp); color:var(--ink); text-shadow:0 4px 0 #000; }
+  /* Menu: verbs in the world's voice, a cursor from the world, keyboard focus on the first item. */
+  .menu { position:absolute; left:96px; bottom:80px; display:flex; flex-direction:column; align-items:flex-start; gap:4px; }
+  .menu.center { position:static; align-items:center; margin-top:18px; }
+  .menu button, .menu a { font:26px/1.35 var(--disp); color:var(--ink2); background:none; border:0; padding:0 0 0 26px; cursor:pointer; text-decoration:none; position:relative; }
+  .menu button::before, .menu a::before { content:"◆"; position:absolute; left:0; font-size:14px; top:50%; transform:translateY(-50%) scale(0); color:var(--accent); transition:transform .12s; }
+  .menu :is(button,a):is(:hover,:focus-visible) { color:var(--ink); outline:none; }
+  .menu :is(button,a):is(:hover,:focus-visible)::before { transform:translateY(-50%) scale(1); }
+  .sheet { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:560px; padding:30px 36px; text-align:center; background:#f3e3c3; color:#2a1d12; border:3px solid var(--wood); }
+  .sheet h2 { margin:0 0 10px; font:40px var(--disp); } .sheet p { margin:0 0 6px; } .sheet .menu button { color:#6b5440; } .sheet .menu button:hover { color:#2a1d12; }
+</style>
+<script>addEventListener("error", (e) => { document.documentElement.dataset.error = String(e.message || e.error); });   // check.py reports this</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" width="1280" height="720" aria-label="Describe what the player sees"></canvas>
+  <button id="bMenu" aria-label="Menu (Esc)">≡</button>
+  <div id="screen"></div>
+</div>
+<pre id="selftest" hidden></pre>
+<script>
+"use strict";
+// 1. DATA: copied verbatim from the design, with provenance. Mark guesses as placeholders.
+const DATA = { goalLevel: 5, baseCost: 10, costGrowth: 1.5, baseYield: 3 };   // source: design-doc.md §Economy (placeholder values)
+const cost = (lvl) => DATA.baseCost * Math.pow(DATA.costGrowth, lvl - 1);
+
+// 2. Seeded RNG: every random call goes through rng() so tests and screenshots repeat exactly.
+let rng = Math.random;
+function seeded(a) { return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+// 3. One state object. UI holds presentation-only state (which screen, sound).
+const fresh = () => ({ level: 1, coins: 0, harvests: 0, pending: null, sparkle: 0 });
+let S = fresh();
+const UI = { screen: "title", paused: false, sound: true };
+
+// 4. Rules: change S only. Record outcomes in S.pending; never open UI from here.
+function harvest() { const gain = DATA.baseYield * S.level + (rng() < 0.2 ? 1 : 0); S.coins += gain; S.harvests++; S.sparkle = 1; return gain; }
+function upgrade() {
+  if (S.level >= DATA.goalLevel || S.coins < cost(S.level)) return false;
+  S.coins -= cost(S.level); S.level++;
+  if (S.level >= DATA.goalLevel) S.pending = "win";
+  return true;
+}
+
+// 5. Rendering reads S. Numbers live in the world (on the orb), not in a sidebar.
+const $ = (id) => document.getElementById(id);
+const cv = $("c"), g = cv.getContext("2d");
+function draw(dt) {
+  S.sparkle = Math.max(0, S.sparkle - dt * 2);
+  g.fillStyle = "#050814"; g.fillRect(0, 0, 1280, 720);
+  const r = 60 + S.level * 18 + S.sparkle * 10;
+  g.fillStyle = "#f0b44c"; g.beginPath(); g.arc(640, 380, r, 0, Math.PI * 2); g.fill();
+  if (UI.screen !== "play") return;
+  g.fillStyle = "#2a1800"; g.font = "700 30px system-ui"; g.textAlign = "center";
+  g.fillText(Math.floor(S.coins), 640, 392);
+  g.fillStyle = "#ede6d6"; g.font = "22px Georgia";
+  g.fillText(S.level >= DATA.goalLevel ? "" : `next ring ${Math.ceil(cost(S.level))}`, 640, 380 + r + 34);
+}
+const screen = (html) => { const s = $("screen"); s.innerHTML = html; s.classList.add("show"); const f = s.querySelector("button"); if (f) f.focus({ preventScroll: true }); };
+const hide = () => { $("screen").classList.remove("show"); $("screen").innerHTML = ""; };
+function titleScreen() {
+  UI.screen = "title"; S = fresh(); $("bMenu").hidden = true;
+  screen(`<h1 class="logo">Prototype title</h1><nav class="menu"><button id="go">Begin</button><button id="how">How to play</button><button id="cred">Credits</button></nav>`);
+  $("go").onclick = () => { UI.screen = "play"; $("bMenu").hidden = false; hide(); };
+  $("how").onclick = () => sheet("How to play", "<p>Click or press Space to harvest. Press U to grow the orb.</p>", titleScreen);
+  $("cred").onclick = () => sheet("Credits", `<p>An original prototype of <a href="#">design-doc.md</a>.</p>`, titleScreen);
+}
+function sheet(title, body, back) {
+  screen(`<div class="sheet"><h2>${title}</h2>${body}<nav class="menu center"><button id="back">Back</button></nav></div>`); $("back").onclick = back;
+}
+function pauseMenu() {
+  if (UI.screen !== "play") return; UI.paused = true;
+  screen(`<div class="sheet"><h2>Paused</h2><nav class="menu center"><button id="res">Resume</button><button id="snd">Sound: ${UI.sound ? "on" : "off"}</button><button id="quit">Quit to title</button></nav></div>`);
+  $("res").onclick = () => { UI.paused = false; hide(); };
+  $("snd").onclick = () => { UI.sound = !UI.sound; pauseMenu(); };
+  $("quit").onclick = () => { UI.paused = false; titleScreen(); };
+}
+function ui() {
+  if (S.pending === "win" && UI.screen === "play") {
+    UI.screen = "end"; $("bMenu").hidden = true;
+    sheet("The orb is full", `<p>${S.harvests} harvests.</p>`, titleScreen);
+  }
+}
+
+// 6. Input calls rules, then the frame loop re-renders.
+$("stage").addEventListener("click", (e) => { if (UI.screen === "play" && !UI.paused && e.target === cv) harvest(); });
+$("bMenu").onclick = pauseMenu;
+addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { if (UI.paused) { UI.paused = false; hide(); } else pauseMenu(); return; }
+  if (UI.screen !== "play" || UI.paused) return;
+  if (e.key === " ") { e.preventDefault(); harvest(); } if (e.key.toLowerCase() === "u") upgrade();
+});
+function fit() { const k = Math.min(innerWidth / 1280, innerHeight / 720), st = $("stage"); st.style.transform = `scale(${k})`; st.style.left = `${(innerWidth - 1280 * k) / 2}px`; st.style.top = `${(innerHeight - 720 * k) / 2}px`; }
+addEventListener("resize", fit); fit();
+
+// 7. Self-test (?test=1) and screenshot states (?shot=1, ?shot=title).
+function selftest() {
+  const out = [], ok = (name, cond, info = "") => out.push({ name, pass: !!cond, info });
+  ok("fidelity: cost(1) equals the design's base cost", cost(1) === DATA.baseCost);
+  ok("fidelity: cost grows by the design's factor", Math.abs(cost(3) / cost(2) - DATA.costGrowth) < 1e-9);
+  S = fresh(); ok("rule: cannot upgrade without coins", !upgrade());
+  // Bot: harvest, upgrade when affordable, many seeds, must reach the goal.
+  const seeds = 20; let finished = 0, steps = 0;
+  for (let s = 0; s < seeds; s++) { rng = seeded(100 + s); S = fresh(); let guard = 0;
+    while (!S.pending && guard++ < 1000) { harvest(); while (upgrade()); }
+    if (S.pending === "win") finished++; steps += S.harvests; }
+  ok("bot reaches the goal on every seed", finished === seeds, `avg ${(steps / seeds).toFixed(1)} harvests`);
+  // Anti-fun screen (references/testing-and-bots.md): decisions must matter and keep coming.
+  rng = seeded(100); S = fresh(); let idle = 0; while (!S.pending && idle++ < 1000) { harvest(); if (S.coins >= cost(S.level) * 50) upgrade(); }
+  ok("anti-fun: hoarding instead of upgrading is much slower (the choice matters)", S.harvests >= 2 * (steps / seeds), `${S.harvests} vs ${(steps / seeds).toFixed(1)} harvests`);
+  rng = seeded(101); S = fresh(); let gap = 0, worst = 0; while (!S.pending && gap < 1000) { harvest(); if (upgrade()) { worst = Math.max(worst, gap); gap = 0; while (upgrade()); } else gap++; }
+  ok("anti-fun: an upgrade decision comes at least every 6 harvests", worst <= 6, `longest wait ${worst} harvests`);
+  titleScreen(); ok("title screen is a menu, focused on its first item", document.activeElement === $("go") && $("screen").querySelectorAll(".menu button").length >= 3);
+  const pass = out.every((o) => o.pass);
+  $("selftest").textContent = JSON.stringify({ game: "template", pass, results: out }, null, 1);
+  $("selftest").hidden = false; document.title = `SELFTEST ${pass ? "PASS" : "FAIL"}`;
+  S = fresh(); rng = Math.random;
+}
+const params = new URLSearchParams(location.search);
+titleScreen();
+if (params.has("test")) selftest();
+else if (params.get("shot") === "1") { rng = seeded(7); $("go").click(); for (let i = 0; i < 6; i++) { harvest(); upgrade(); } }
+
+// 8. Frame loop. Draw once now as well: some headless browsers never fire requestAnimationFrame.
+let last = performance.now();
+function frame(now) { const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now; draw(dt); ui(); requestAnimationFrame(frame); }   // rAF time can precede performance.now()
+draw(0); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
