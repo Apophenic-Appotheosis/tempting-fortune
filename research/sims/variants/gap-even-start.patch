@@ -1,0 +1,65 @@
+diff --git a/index.html b/index.html
+index 56adadd..648ff3f 100644
+--- a/index.html
++++ b/index.html
+@@ -5,7 +5,7 @@ function wash(a){for(let i=a.length-1;i;i--){let j=rand(i+1);[a[i],a[j]]=[a[j],a
+ // override any of them (globalThis.TUNE_OVERRIDE) to sweep the economy.
+ const TUNE=Object.assign({round:4,rounds:5,stakes:[10,20,30],tokenCredits:10,dailyCredits:10,bankruptcyCredits:10,
+ moonRunCap:Infinity,tokenHoldCap:Infinity,moonOnHang:1,moonPhase:[[1,3],[2,4],[1,3]],moonSpreadTick:1,
+-jackpot:343,deathSpins:6,ignobleDeathSpins:3},typeof TUNE_OVERRIDE==='object'?TUNE_OVERRIDE:{})
++jackpot:343,potCap:4,behind:35,deathSpins:6,ignobleDeathSpins:3},typeof TUNE_OVERRIDE==='object'?TUNE_OVERRIDE:{})
+ const ROUND=TUNE.round,ROUNDS=TUNE.rounds,MAX_SPINS=ROUND*ROUNDS,MOON_RUN_CAP=TUNE.moonRunCap,TOKEN_HOLD_CAP=TUNE.tokenHoldCap;let g={tokens:0,wallet:30,best:0,day:'',runs:0,rev:0},sel=null,note='',busy=false
+ function relink(s){if(s.live)s.draw=s.draw.map((c,i)=>c?s.reels[i].find(x=>x.id===c.id)||null:null);return s}
+ try{g=relink(JSON.parse(localStorage.arcanaV5)||g)}catch{}
+@@ -100,7 +100,10 @@ if(last){driveAll();g.spin=12;let m=suspended(18);m.phase=2;m.bank=5
+ queueDraw([1,2,3,4].map(n=>{let x=locate(n,0);x.inv=false;return x}))
+ g.tip='One spin until the Moon pays. Cashing out now forfeits the banked tokens.';note='Jackpot · Moon phase 3'}
+ render()}
+-function lot(){if(jackpot())return jackpotScore();
++// Every run starts the same distance behind, whatever the stake; the Pot's growth per spin is capped.
++function lot(){return jackpot()?jackpotScore():rawLot()+(g.practice?0:(g.stake||0)-TUNE.behind)}
++function potScore(){return g.practice?spinScore():Math.min(TUNE.potCap,spinScore())}
++function rawLot(){
+ let sun=suspended(19)
+ if(sun)return sign(sun)*value(sun)
+ let n=basicLot()
+@@ -301,8 +304,8 @@ a[first]=null}
+ log('Tower · moan')}
+ function freeSpin(i){
+ let h=g.hang[i];if(!ma(h,21))return
+-let old=spinScore();g.draw[i]=sample(i);drop(i);spell(i);automatic(i)
+-starCheck();memorize();let diff=spinScore()-old;g.delta+=diff;g.pot+=diff;capPot();if(g.pot<=0){g.pot=0;finish('Bust')}}
++let old=potScore();g.draw[i]=sample(i);drop(i);spell(i);automatic(i)
++starCheck();memorize();let diff=potScore()-old;g.delta+=diff;g.pot+=diff;capPot();if(g.pot<=0){g.pot=0;finish('Bust')}}
+ function newActions(z,i,c,add){
+ if(ma(c,16))return
+ if(ma(c,21)&&z==='hang')add('Free respin '+roman[i],'Free')
+@@ -359,7 +362,7 @@ else if(prize>0)note=reason+' · '+prize+' credits back · '+(prize<stake?'lost
+ else note=reason+' · 0 credits · lost your '+stake+' stake'
+ if(g.earned)note+=' · '+g.earned+' Moon token'+(g.earned>1?'s':'')+' kept'
+ if(g.wallet<TUNE.stakes[0]){g.wallet+=TUNE.bankruptcyCredits;note+=' · Bankruptcy token +'+TUNE.bankruptcyCredits}}
+-function settle(){let n=spinScore();g.pot+=n-g.delta;capPot();g.delta=n;if(g.pot<=0){g.pot=0;finish('Bust')}else verifyDeath()}
++function settle(){let n=potScore();g.pot+=n-g.delta;capPot();g.delta=n;if(g.pot<=0){g.pot=0;finish('Bust')}else verifyDeath()}
+ function drop(i){let c=g.hang[i];g.hang[i]=null;dropped();if(c.copy)return;if(ma(c,21)){insert(c,3);return}if(ma(c,20))judgement();if(ma(c,12)){queueHM(c);return}i=sunLane(c,i);c.home=i;delete c.left;g.reels[i].splice(rand(g.reels[i].length+1),0,c)}
+ function log(s){g.events.unshift(s);g.events.length=Math.min(5,g.events.length)}
+ function insert(c,i,redress=false){i=sunLane(c,i);
+@@ -428,9 +431,9 @@ function canHang(c,j,chariot=false){if(sunCard(c)&&!middle(j))return false;if(ch
+ function act(op,j,planned=false){if(!sel||!g.live)return;let [z,i]=sel,c=g[z][i];if(!c)return;if((op==="Hang"||op==="Drive")&&(!lanes.includes(j)||!canHang(c,j,op==="Drive"||planned===2)))return;if(["Ride","Pull"].includes(op)&&!g.hand.includes(null)||op==="Bide"&&(!g.hand.includes(null)||g.hand[j]))return;memorize();perform(op,j,planned);if(g.live){starCheck();vacancies();capPot();verifyDeath();memorize();judgement()}}
+ function perform(op,j,planned){
+ let [z,i]=sel,c=g[z][i];sel=null;note='';if(newAct(op,z,i,j,c))return;if(op==='Challenge'){challenge(z,i);return}if(extraAct(op,z,i,j,c,planned))return
+-if(op==='Reveal'||op==='Turn'){let old=spinScore()
++if(op==='Reveal'||op==='Turn'){let old=potScore()
+ if(op==='Reveal')c.hidden=false;else g.draw[i].inv=!g.draw[i].inv
+-if(op==="Reveal"&&z==="draw")automatic(i);if(!g.live)return;checkMage();let diff=spinScore()-old;g.delta+=diff;g.pot+=diff;capPot();if(g.pot<=0){g.pot=0;finish('Bust')}return}
++if(op==="Reveal"&&z==="draw")automatic(i);if(!g.live)return;checkMage();let diff=potScore()-old;g.delta+=diff;g.pot+=diff;capPot();if(g.pot<=0){g.pot=0;finish('Bust')}return}
+ if(op==='Pull'){moveBide(c);
+ if(ma(c,3)&&c.inv)g.pot-=10
+ g.hand[g.hand.indexOf(null)]=remove(z,i);if(z==='draw'&&!ma(c,3))g.pulled=true}
+@@ -562,6 +565,7 @@ if(jam)row+='<div class="msg" role="status">'+(dj?'Final management · ':'Spin '
+ else if(note.startsWith('Fold and'))row+=btn('Confirm fold',"finish('Fold');render()")+btn('Keep playing',"note='';render()")
+ else if(g.choice)row+='<div class="msg">Choose a Page or skip to continue.</div>'
+ else if(jackpot()&&!win)row+='<div class="msg">Tie at 343 · Lower the Pot to cash out.</div>';else row+=win?'<span class="win">Cash out available</span>':(g.pot-lot()+1)+' more points to cash out'
++if(!g.practice)row+='<p><small>Every run starts '+TUNE.behind+' points behind, whatever you stake. The Pot grows by at most '+TUNE.potCap+' a spin.</small></p>'
+ if(moon?.phase===3)row+='<div class="msg">Moon paid in full'+(g.paidAt===g.spin&&g.lastPaid?' · +'+g.lastPaid+' tokens':'')+'.'+(jam?'':' The Moon leaves on the next spin.')+'</div>';else if(moon)row+='<div class="msg">Moon · Phase '+(moon.phase+1)+' of 3 · '+(ROUND-(g.spin-moon.born)%ROUND)+' spins to next phase'+(moon.bank?' · '+moon.bank+' banked':'')+'<br>Ending now forfeits unpaid tokens.</div>'
+ if(g.paidAt===g.spin&&g.lastPaid&&moon?.phase!==3)row+='<p class="win">Moon paid '+g.lastPaid+' tokens before management.</p>'
+ return row}

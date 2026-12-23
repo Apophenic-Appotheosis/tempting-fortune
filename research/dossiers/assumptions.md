@@ -44,7 +44,7 @@ Every recommendation says how it sits against this line.
 - The player wins about **1 run in 3**, and a typical win pays about **2.5× the stake** (25 on a 10 stake, 75 on a 30 stake).
 - A **slow drain** overall: most runs lose or break even.
 - Now and then a **smash win of 200 to 300** (20–30× a 10 stake). Playtests saw 200–500 from 1–3 token stakes, and big returns are good.
-- 1/3 × 2.5 puts typical return near **80–85%**. Which bot stands in for the "typical" player is open. For `simple`, stake 15 lands on these targets (81%, 30% wins, 2.6×).
+- 1/3 × 2.5 puts typical return near **80–85%**. Which bot stands in for the "typical" player is open. For `simple`, stake 15 on v0.6.0 is about break-even: 101% (92–111), 34% wins, 2.8× (1,000 runs; an earlier 81% was a low sample).
 - **Combo multipliers stay** (for example the Star's bonus from stacked Pentacles, up to about 195) but must be very rare and exceptionally rewarding.
 - **Devil + Emperor** (the Devil's scaling bonus boosting the Emperor) is the strongest strategy the bots find. Keep it; measure it; flag if it starts to dominate.
 
@@ -59,13 +59,14 @@ Every recommendation says how it sits against this line.
 
 | Id | Idea (Aush's words, condensed) | Status |
 | --- | --- | --- |
-| S1 | At stake 20 the player starts with 1 Minor Arcana in the spread; at stake 30, 1 Major. | To evaluate |
-| S2 | Stake +1 token for a 5th spread slot. | To evaluate |
+| S1 | At stake 20 the player starts with 1 Minor Arcana in the spread; at stake 30, 1 Major. | Tested 2026-12-23: advise dropping both |
+| S2 | Stake +1 token for a 5th spread slot. | Tested: small help at 20 and 30 |
 | S3 | Blocking position: a card laid sideways across another (an obstacle in tarot). It takes hits first; maybe a block deliberately shuts a card down for a while. | To evaluate (design first) |
-| S4 | Upgrade shop at higher stakes: run-long buffs and tokens, but a higher starting Pot. | To evaluate |
-| S5 | Optional extra stake with no benefit, for players who want to bet more. | To evaluate (ethics check) |
-| S6 | Champion bracket at 10+ token stakes, where multiplier options are allowed. | To evaluate |
-| S7 | Stake 30 break-even: a win should pay about 75. Getting 75 on the Pot is easy; covering it with a 75-point spread before the Pot balloons is the problem. | Framing for S1–S6 |
+| S4 | Upgrade shop at higher stakes: run-long buffs and tokens, but a higher starting Pot. | Proxy tested, unclear: a higher Pot is a prize, not a cost |
+| S5 | Optional extra stake with no benefit, for players who want to bet more. | Advise no (ethics) |
+| S6 | Champion bracket at 10+ token stakes, where multiplier options are allowed. | Tested at 100: Lot ×2 looks best (57% / 113%) |
+| S7 | Stake 30 break-even: a win should pay about 75. Getting 75 on the Pot is easy; covering it with a 75-point spread before the Pot balloons is the problem. | Not met today: median win 51–56 |
+| S8 | Pot growth limit plus an even start (team idea, 2026-12-23): 45 behind, at most 8 a spin | Team pick, waiting for Aush. See `reports/2026-12-23-skill-gap.md` |
 
 Known open problem: higher stakes return less than stake 10 because Lot does not scale with the stake.
 

@@ -5,7 +5,7 @@ Dossier 2 of 6. Owner: `tf-statistician`. Build for every number below unless a 
 ## The short version
 1. **The lab's "skilled" bot was too weak.** `greedy` only improves this spin. `builder`, which fills the spread with cards that stay, wins 60–67% of runs and returns 263 / 176 / 133% at stakes 10 / 20 / 30.
 2. **A plain rule beats greedy too.** `simple` (each spin pull the highest upright card worth 5+, cash out when offered) returns 133 / 70 / 44%.
-3. **Stake 15 fits Aush's targets for that rule-of-thumb player**: 81% return, 30% net wins, 2.6× average win. The same stake gives a builder about 200%.
+3. **Stake 15 is about break-even for that rule-of-thumb player**: 101% return (92–111), 34% net wins, 2.8× average win (1,000 runs). The same stake gives a builder 227%. An earlier 81% was a low sample.
 4. So one stake can't suit both players. The skill gap is the main tuning problem, ahead of any stake perk.
 
 ## Definitions
@@ -75,6 +75,121 @@ Seeds 1–400, stakes 15 and 50 (`--name stakes-mid`):
 
 **What this does to the stake-idea study** (2026-12-21): its "skilled" rows used `greedy`. Rerun S1, S2 and S6 with `simple` and `builder` before deciding anything.
 
+## Gap finalists, confirmed (2026-12-23)
+**Question.** Do the rule changes from `notes/2026-12-23-gap-theorist.md` hold on fresh seeds? Pass mark: `reports/2026-12-23-skill-gap-frame.md`. Nothing was tuned here.
+
+**Answer.** No config meets the whole pass mark. **even-start** is the only one that closes the gap at every stake against every skilled bot tried (1.22 / 1.20 / 1.17). It costs the big wins (best 7.1×), casual players win too often (45%) and too small (2.0 / 1.5 / 1.3×), and stake 10 stays the best deal. **middle** gets the casual win rate right but leaves the gap at 1.7. **breakaway** keeps 20× wins, but a skilled player who adapts reopens the gap to about 1.6 at stakes 10 and 20.
+
+v0.6.0, commit 3cdbebb. Seeds 60001–61000, 1,000 runs a row (`random`: 60001–60300, 300 runs). Returns, differences and gaps: bootstrap, 2,000 resamples, paired by seed. Rates: Wilson. All 95%. Moon tokens not counted. No run errored.
+
+Rules: **even-start** starts every run 35 behind, Pot rises at most 4 a spin. **middle** starts 45 behind, at most 8 a spin. **breakaway** is even-start with the cap off once Lot leads by more than 60.
+
+| Config | Player | Stake | Return | Net win | Win mean / median | Bust | ≥20× (runs of 1,000) | Prize ≥200 | Median spins | Top 0.5% share |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| today | builder | 10 | 282% (261–304) | 68% (65–70) | 4.13× / 3.20× | 20% | 4 | 0.4% | 3 | 5% |
+| today | builder | 15 | 227% (211–244) | 68% (65–71) | 3.28× / 2.53× | 16% | 3 | 0.5% | 4 | 5% |
+| today | builder | 20 | 189% (173–206) | 66% (63–69) | 2.83× / 2.15× | 14% | 2 | 0.6% | 4 | 7% |
+| today | builder | 30 | 142% (130–154) | 61% (58–64) | 2.28× / 1.78× | 10% | 2 | 1.0% | 6 | 7% |
+| today | patient6-m15 | 10 | 392% (351–436) | 41% (38–44) | 9.53× / 7.90× | 32% | 22 | 2.2% | 8 | 8% |
+| today | patient6-m15 | 20 | 220% (191–251) | 40% (37–43) | 5.51× / 4.50× | 22% | 4 | 2.9% | 13 | 11% |
+| today | patient6-m15 | 30 | 159% (131–194) | 37% (34–40) | 4.31× / 3.17× | 16% | 5 | 3.3% | 17 | 18% |
+| today | random (300 runs) | 10 | 42% (28–57) | 13% (9–17) | 3.23× / 2.40× | 33% | 0 | 0.0% | 15.5 | 13% |
+| today | random (300 runs) | 20 | 23% (15–32) | 10% (7–14) | 2.22× / 1.75× | 26% | 0 | 0.0% | 20 | 14% |
+| today | random (300 runs) | 30 | 13% (8–18) | 8% (5–11) | 1.69× / 1.50× | 19% | 0 | 0.0% | 20 | 15% |
+| today | simple | 10 | 142% (129–156) | 38% (35–41) | 3.64× / 3.00× | 22% | 0 | 0.0% | 5 | 5% |
+| today | simple | 15 | 101% (92–111) | 34% (31–37) | 2.81× / 2.37× | 18% | 0 | 0.0% | 6 | 5% |
+| today | simple | 20 | 77% (70–85) | 30% (27–33) | 2.36× / 2.05× | 15% | 0 | 0.1% | 8 | 6% |
+| today | simple | 30 | 44% (39–49) | 20% (18–23) | 1.80× / 1.53× | 11% | 0 | 0.1% | 10 | 6% |
+| even-start | builder | 10 | 119% (113–126) | 61% (58–64) | 1.90× / 1.80× | 34% | 0 | 0.0% | 3 | 2% |
+| even-start | builder | 20 | 101% (96–105) | 67% (64–70) | 1.42× / 1.40× | 25% | 0 | 0.0% | 4 | 1% |
+| even-start | builder | 30 | 95% (92–99) | 68% (65–71) | 1.27× / 1.27× | 21% | 0 | 0.0% | 4 | 1% |
+| even-start | patient3-x | 10 | 120% (113–126) | 61% (58–64) | 1.89× / 1.80× | 34% | 0 | 0.0% | 3 | 2% |
+| even-start | patient3-x | 20 | 101% (97–105) | 67% (64–70) | 1.42× / 1.40× | 26% | 0 | 0.0% | 4 | 1% |
+| even-start | patient3-x | 30 | 96% (92–99) | 68% (65–71) | 1.28× / 1.27× | 21% | 0 | 0.0% | 4 | 1% |
+| even-start | patient6-m15 | 10 | 102% (93–112) | 37% (34–40) | 2.71× / 2.20× | 57% | 0 | 0.0% | 5 | 3% |
+| even-start | patient6-m15 | 20 | 81% (75–87) | 42% (39–45) | 1.84× / 1.60× | 47% | 0 | 0.0% | 8 | 3% |
+| even-start | patient6-m15 | 30 | 75% (70–80) | 44% (41–47) | 1.55× / 1.40× | 38% | 0 | 0.0% | 10 | 2% |
+| even-start | random (300 runs) | 10 | 67% (54–80) | 29% (24–34) | 2.30× / 2.10× | 58% | 0 | 0.0% | 6 | 5% |
+| even-start | random (300 runs) | 20 | 54% (45–63) | 32% (27–37) | 1.64× / 1.55× | 49% | 0 | 0.0% | 8 | 4% |
+| even-start | random (300 runs) | 30 | 49% (41–57) | 33% (28–39) | 1.41× / 1.37× | 41% | 0 | 0.0% | 9 | 3% |
+| even-start | simple | 10 | 98% (91–105) | 45% (42–48) | 2.04× / 1.90× | 38% | 0 | 0.0% | 4 | 3% |
+| even-start | simple | 20 | 84% (79–88) | 45% (42–48) | 1.52× / 1.45× | 21% | 0 | 0.0% | 4 | 2% |
+| even-start | simple | 30 | 81% (78–85) | 45% (42–48) | 1.34× / 1.30× | 14% | 0 | 0.0% | 4 | 2% |
+| middle | builder | 10 | 172% (162–183) | 59% (56–62) | 2.90× / 2.70× | 34% | 0 | 0.0% | 4 | 2% |
+| middle | builder | 20 | 130% (123–136) | 68% (65–71) | 1.86× / 1.80× | 22% | 0 | 0.0% | 5 | 2% |
+| middle | builder | 30 | 116% (111–120) | 72% (69–75) | 1.55× / 1.50× | 17% | 0 | 0.0% | 5 | 1% |
+| middle | patient3-x | 10 | 173% (163–184) | 59% (56–62) | 2.91× / 2.80× | 34% | 0 | 0.0% | 4 | 2% |
+| middle | patient3-x | 20 | 130% (124–136) | 68% (65–71) | 1.86× / 1.80× | 23% | 0 | 0.0% | 5 | 2% |
+| middle | patient3-x | 30 | 116% (111–121) | 72% (69–75) | 1.55× / 1.50× | 17% | 0 | 0.0% | 5 | 1% |
+| middle | patient6-m15 | 10 | 161% (146–176) | 39% (36–42) | 4.12× / 3.60× | 47% | 0 | 0.0% | 6 | 4% |
+| middle | patient6-m15 | 20 | 117% (108–125) | 46% (43–49) | 2.51× / 2.20× | 36% | 0 | 0.0% | 9 | 3% |
+| middle | patient6-m15 | 30 | 101% (95–108) | 50% (46–53) | 1.98× / 1.80× | 28% | 0 | 0.0% | 11 | 2% |
+| middle | random (300 runs) | 10 | 54% (36–74) | 12% (9–17) | 4.35× / 3.80× | 52% | 0 | 0.0% | 10 | 14% |
+| middle | random (300 runs) | 20 | 42% (30–55) | 17% (13–22) | 2.41× / 2.05× | 40% | 0 | 0.0% | 12.5 | 10% |
+| middle | random (300 runs) | 30 | 37% (28–46) | 19% (15–24) | 1.88× / 1.53× | 33% | 0 | 0.0% | 15 | 8% |
+| middle | simple | 10 | 102% (91–113) | 31% (28–34) | 3.18× / 2.70× | 39% | 0 | 0.0% | 6 | 5% |
+| middle | simple | 20 | 76% (69–82) | 33% (30–36) | 2.06× / 1.85× | 26% | 0 | 0.0% | 6 | 4% |
+| middle | simple | 30 | 70% (65–75) | 33% (30–36) | 1.70× / 1.57× | 16% | 0 | 0.0% | 7 | 3% |
+| breakaway | builder | 10 | 119% (113–126) | 61% (58–64) | 1.90× / 1.80× | 34% | 0 | 0.0% | 3 | 2% |
+| breakaway | builder | 20 | 104% (100–108) | 68% (65–71) | 1.45× / 1.40× | 24% | 0 | 0.0% | 4 | 2% |
+| breakaway | builder | 30 | 100% (97–104) | 72% (69–74) | 1.31× / 1.27× | 19% | 0 | 0.0% | 4 | 1% |
+| breakaway | patient6-m15 | 10 | 158% (139–180) | 39% (36–42) | 4.03× / 2.30× | 55% | 5 | 0.5% | 5 | 9% |
+| breakaway | patient6-m15 | 20 | 133% (118–150) | 46% (43–50) | 2.81× / 1.80× | 43% | 2 | 0.8% | 7 | 9% |
+| breakaway | patient6-m15 | 30 | 116% (105–130) | 50% (47–53) | 2.24× / 1.53× | 35% | 2 | 1.0% | 10 | 8% |
+| breakaway | random (300 runs) | 10 | 67% (54–80) | 29% (24–34) | 2.30× / 2.10× | 58% | 0 | 0.0% | 6 | 5% |
+| breakaway | random (300 runs) | 20 | 55% (46–64) | 32% (27–38) | 1.65× / 1.55× | 48% | 0 | 0.0% | 8 | 4% |
+| breakaway | random (300 runs) | 30 | 50% (42–58) | 34% (29–39) | 1.42× / 1.37× | 41% | 0 | 0.0% | 9 | 3% |
+| breakaway | simple | 10 | 98% (91–105) | 45% (42–48) | 2.04× / 1.90× | 38% | 0 | 0.0% | 4 | 3% |
+| breakaway | simple | 20 | 84% (79–88) | 45% (42–48) | 1.52× / 1.45× | 21% | 0 | 0.0% | 4 | 2% |
+| breakaway | simple | 30 | 81% (78–85) | 45% (42–48) | 1.34× / 1.30× | 14% | 0 | 0.0% | 4 | 2% |
+
+Wilson intervals for the rare wins: 0 in 1,000 means under 0.4%; 2 is 0.05–0.7%; 5 is 0.2–1.2%; 22 is 1.5–3.3%.
+
+**Gap to `simple`, at 10 / 20 / 30.** "Best skilled" is the highest-returning skilled bot run on that config.
+| Config | `builder` ÷ `simple` | Best skilled ÷ `simple` | Best skilled bot |
+| --- | --- | --- | --- |
+| today | 1.98 (1.77–2.22) / 2.45 (2.13–2.79) / 3.24 (2.82–3.74) | 2.76 (2.40–3.19) / 2.84 (2.40–3.36) / 3.65 (2.94–4.52) | patient6-m15 |
+| even-start | 1.22 (1.14–1.30) / 1.20 (1.14–1.27) / 1.17 (1.12–1.23) | 1.22 (1.15–1.31) / 1.20 (1.15–1.27) / 1.17 (1.12–1.23) | patient3-x, level with `builder` |
+| middle | 1.68 (1.52–1.87) / 1.71 (1.57–1.87) / 1.66 (1.55–1.80) | 1.69 (1.53–1.88) / 1.72 (1.58–1.88) / 1.66 (1.55–1.80) | patient3-x, level with `builder` |
+| breakaway | 1.22 (1.15–1.30) / 1.24 (1.18–1.31) / 1.23 (1.18–1.29) | 1.61 (1.41–1.84) / 1.59 (1.41–1.80) / 1.43 (1.29–1.59) | patient6-m15 |
+
+**Pass mark** (point estimates, at 10 / 20 / 30; P pass, F fail, ~ the interval crosses the limit).
+| Line | today | even-start | middle | breakaway |
+| --- | --- | --- | --- | --- |
+| `simple` return 75–95% | F / P~ / F | F~ / P / P | F~ / P~ / F~ | F~ / P / P |
+| `simple` net win 25–40% | P~ / P / F | F / F / F | P / P / P | F / F / F |
+| `simple` average win 2–3× | F / P / F | P / F / F | F / P / F | P / F / F |
+| `builder` at most 120% | F / F / F | P~ / P / P | F / F / P~ | P~ / P / P (adapted bot: F / F~ / P~) |
+| Gap 1.5 or less, `builder` | F | P | F | P |
+| Gap 1.5 or less, best skilled | F | P | F | F~ / F~ / P~ |
+| 20 and 30 within 10 points of 10 | F | F: `simple` −14, −17; `builder` −18, −24 | F: −27, −33; −42, −56 | F: −14, −17; −15, −19 |
+| `builder` > `simple` > `random` | P | P | P | P |
+| Some 20× wins for a skilled player | P | F (best 7.1×) | F (best 14.9×) | P (5 / 2 / 2 runs in 1,000) |
+
+**What changed from screening** (seeds 30001–30200, 200 runs a cell)
+- "Fair across stakes for casual players" does not hold for even-start and breakaway. Screening had `simple` at −9 / −9; it is −14 (−17 to −11) and −17 (−21 to −13).
+- `simple` at stake 10 is 98% (91–105), not 88%, so it leaves the 75–95% band. The two samples do not clearly differ (−6 to +24); screening was within noise.
+- Breakaway's skilled gap at 2.27 / 1.81 / 1.65 was too high. It is 1.61 / 1.59 / 1.43. It does not rest on one run, though: the top 0.5% of runs carry 8–9% of the return, and without them the bot still returns 144 / 121 / 107%.
+- On today's rules patient6-m15 beats `builder` at stake 10 (+110, 73 to 149) and stake 20 (+31, 3 to 62). Stake 30 is unclear (−8 to +51); one 3,640 run is 12 of its 159 points.
+- Middle held: 97 / 74 / 70% in screening, 102 / 76 / 70% here. The gap failed both times.
+
+**Stake 15 on today's rules is richer than this dossier said.** `simple` returns 101% (92–111), wins 34% (31–37), average 2.8×. The earlier 81% (400 runs, seeds 1–400) was a low sample; the two differ by 3 to 36 points. Pooled, 1,400 runs: 95% (87–104), 33% wins (30–35), 2.7×. So it is near break-even for a casual player, not a slow drain. `builder` returns 227% (211–244).
+
+**Rule wording.** For `builder`, the Pot rose past the cap in about 0.5% of spins, in all three capped files tested (even-start, middle, and middle rebuilt in the even-start file), by up to 26 at cap 4 and 34 at cap 8. For `simple`, never (300 runs each at stakes 10 and 30). Cause not traced. "At most N a spin" needs a fix or a footnote before it goes on screen. The middle file's known turn/reveal gap does not matter: the same rule in the even-start file (`potCap:8, behind:45`) moves every row by 1 point or less.
+
+**Limits.** Bots, not people. The skilled bots were not tuned to these variants, so real best play may be higher; that matters most for breakaway. "Best skilled" is picked after the runs, which nudges it up slightly.
+
+**Reproduce.** Output: `lab-kit/reports/cf-*.csv` (gitignored).
+```bash
+V=lab-kit/reports/variants; S="--stakes 10,20,30 --runs 1000 --seed 60001 --jobs 4"
+node research/sims/batch.mjs --name cf-today --players simple,builder --stakes 10,15,20,30 --runs 1000 --seed 60001 --jobs 4
+node research/sims/batch.mjs --name cf-even-start --game $V/gap-even-start.html --players simple,builder $S
+node research/sims/batch.mjs --name cf-breakaway --game $V/gap-breakaway.html --players simple,builder $S
+node research/sims/batch.mjs --name cf-middle --game $V/gap-knobs.html --tune '{"potCap":8,"lead":35,"head":1}' --players simple,builder $S
+# skilled: bots-adapted.mjs, same --game/--tune, --players patient6-m15,patient3-x $S --name cf-<config>-ad
+# random: batch.mjs --players random --runs 300 --name cf-<config>-random
+```
+
 ## Limits
 - Bots are not people. No human runs are logged, so nobody knows which bot is the typical player.
 - `builder` looks one move ahead, so true expert play is higher still.
@@ -95,3 +210,4 @@ About 1,000 `builder` runs take 15 s on 4 cores. Output goes to `lab-kit/reports
 
 ## Log
 - 2026-12-23: filled from lab runs; new bots, statistics and trace tools.
+- 2026-12-23: added "Gap finalists, confirmed": four configs on fresh seeds 60001–61000, because screening reused its tuning seeds. Stake 15 re-measured: 101% for `simple`, not 81%.

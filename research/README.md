@@ -1,10 +1,6 @@
 # Research
 
-The Tempting Fortune research group, built in two phases.
-
-**Phase 1 (now):** `tf-researcher` (`.claude/agents/tf-researcher.md`) builds a verified knowledge base in six living dossiers across five lanes, and the simulation toolkit the statistician will inherit. Its method is the `research-method` skill.
-
-**Phase 2 (later):** an orchestrator routes work to specialist subagents seeded from the dossiers. Start with three merged lanes and split to five only if needed:
+The Tempting Fortune team. `tf-orchestrator` (`.claude/agents/tf-orchestrator.md`) runs it: it frames a study, briefs the specialists, checks their numbers and writes the report. It grew out of the researcher and still does the research.
 
 | Agent | Lanes | Dossiers |
 | --- | --- | --- |
@@ -13,19 +9,20 @@ The Tempting Fortune research group, built in two phases.
 | `tf-designer` | Design | `design.md` |
 | `tf-theorist` | Strategy and exploits | Exploit log in the `exploit-hunting` skill |
 
-All four are built (2026-12-23). One role is still to name. The orchestrator doesn't exist yet: `tf-researcher` will be changed into it.
+One role is still to name.
 
 ## Folders
 
 - `tools.md`: the tool register (agent, tool, access, install, how to run, tested). The orchestrator reads it at every start.
 - `dossiers/`: `assumptions.md` (read first), `math.md`, `game-economy.md`, `design.md`, `behavior.md`, `playtesting.md`, `sources.md`.
+- `sims/variants/`: rule changes under test, as patches to a copy of the game.
 - `sims/`: batch runner, research bots, statistics, run tracer, palette check.
 - `notes/`, `reports/`: working notes and merged reports.
 
-## Using the researcher
+## Using the team
 
 Open Claude Code in the repo root and ask, for example:
 
-> Use tf-researcher on the Behavior lane: fill behavior.md on near misses and losses disguised as wins, starting from the three seed sources.
+> `claude --agent tf-orchestrator` then: "Which stake ideas get skilled and casual players closer? Don't change the game."
 
 Numbers about the real rules come from `lab-kit/` (Node 20+). Nobody edits `index.html` for research; ideas are tested on copies in `lab-kit/reports/variants/`.
