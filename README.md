@@ -1,4 +1,4 @@
-# Tempting Fortune v0.5.4
+# Tempting Fortune v0.6.0
 
 A virtual slot-machine arcade cabinet built on tarot cards. Play-credit only: no real money.
 
@@ -14,7 +14,18 @@ Start with Practice · Drive All or Jackpot · Final Moon Phase. The Major Arcan
 
 Review targets include payout settlement, Moon timing, Ragnarok, card movement, wallet persistence across tabs and readability. The current prototype is a play-credit game. There is no payment service.
 
-Known limitations include a potential stale-save overwrite with concurrent tabs and a practice hint that can remain after defeating Death. The source preserves the published version for review.
+Known limitations include a practice hint that can remain after defeating Death, and higher stakes returning less than stake 10 (stake fairness is still open).
+
+## What changed in v0.6.0
+
+Phase 1 fairness and free-credit fixes:
+
+- A run lasts at most 20 spins: 5 rounds of 4. After spin 20 the lever jams for final management, and **Last call** settles the run like Ragnarok (Lot above Pot pays the Pot, otherwise nothing).
+- Cashing out for less than your stake is no longer called a win. The button reads "Take back X of Y" and the result says how much of the stake was lost.
+- A jackpot cash-out pays the 343 it shows, not the current Pot.
+- The daily 10 credits are paid once per new day. Moving the device clock back and forward no longer pays again, and missed days are not paid in arrears.
+- A second tab can no longer overwrite a newer save. Each save carries a revision number; a stale tab takes the newer game instead of overwriting it, and tabs refresh on focus or when another tab saves.
+- Payout numbers live in one `TUNE` settings block at the top of the script (stakes, token value, daily credit, Moon payouts, Death timers, jackpot, spin limit, optional Moon token caps). Token caps are off by default: the plan is to make tokens worth spending rather than to limit them.
 
 ## Test lab
 

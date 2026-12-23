@@ -38,7 +38,13 @@ const SKIP = [
 const FOLD = [/^note='Fold/, /finish\('Fold'\)/, /^note='';render\(\)$/]
 
 export class Engine {
-  constructor({ game = DEFAULT_GAME, seed = 1, fastRender = true } = {}) {
+  // store: a shared object to act as localStorage (two engines sharing one store
+  // behave like two browser tabs). Without it, saves go nowhere, so snapshots
+  // and restores in the bots never collide with a saved game.
+  // now: the clock in milliseconds, for daily-credit checks.
+  // bankroll: wallet to start with; null keeps whatever the save holds.
+  // tune: overrides for the game's TUNE settings, e.g. { moonRunCap: 6 }.
+  constructor({ game = DEFAULT_GAME, seed = 1, fastRender = true, store = null, now = 1766188800000, bankroll = 1e9, tune = null } = {}) {
     const htmlText = fs.readFileSync(game, 'utf8')
     const m = htmlText.match(/<script>([\s\S]*)<\/script>/)
     if (!m) throw new Error('No <script> block found in ' + game)
@@ -54,17 +60,19 @@ export class Engine {
         documentElement: { cloneNode: () => ({ querySelector: () => ({}), outerHTML: '' }) },
         createElement: () => ({ click() {} }),
       },
-      localStorage: {},
+      localStorage: store || Object.defineProperty({}, 'arcanaV5', { get() {}, set() {} }),
       structuredClone,
       console,
     }
     this.ctx = vm.createContext(sandbox)
     // Seeded randomness and a fixed clock before the game script runs.
-    vm.runInContext('Math.random = __rand; Date.now = () => 1766188800000', Object.assign(this.ctx, { __rand: () => this.rng.next() }))
+    vm.runInContext('Math.random = __rand; Date.now = () => ' + Number(now), Object.assign(this.ctx, { __rand: () => this.rng.next() }))
+    if (tune) this.ctx.TUNE_OVERRIDE = tune
     vm.runInContext(this.source, this.ctx, { filename: 'tempting-fortune.js' })
+    this.tune = this.exec("typeof TUNE === 'object' ? JSON.parse(JSON.stringify(TUNE, (k, v) => v === Infinity ? 'none' : v)) : null")
     this.exec('__fullRender = render')
     if (fastRender) this.exec('render = function(){ normalizePair(); capPot() }')
-    this.exec('g.wallet = 1e9')
+    if (bankroll != null) this.exec('g.wallet = ' + Number(bankroll))
   }
 
   exec(code) { return vm.runInContext(code, this.ctx) }
@@ -123,7 +131,7 @@ export class Engine {
 
   newRun(stake, seed) {
     if (seed != null) this.rng.state = seed >>> 0
-    this.exec('g.live=false; g.practice=false; g.wallet=1e9')
+    this.exec('g.live=false; g.practice=false; g.wallet=1e9; g.tokens=0') // tokens per run, not piled up across runs
     this.exec(`start(${stake})`)
     return this.status()
   }
@@ -131,7 +139,7 @@ export class Engine {
   // Start from one of the game's own practice setups (rare cards, jackpot, Death).
   startScenario(code, seed) {
     if (seed != null) this.rng.state = seed >>> 0
-    this.exec('g.live=false; g.practice=false; g.wallet=1e9')
+    this.exec('g.live=false; g.practice=false; g.wallet=1e9; g.tokens=0') // tokens per run, not piled up across runs
     this.exec(code)
     return this.status()
   }
@@ -139,7 +147,7 @@ export class Engine {
   status() {
     return this.exec(`({live:!!g.live, pot:g.pot, lot:g.live?lot():0, spin:g.spin, win:g.live?checkWin():false,
       jammed:jammed(), choice:!!g.choice, jackpot:jackpot(), endAt:g.endAt||0, earned:g.earned||0,
-      note, dead:(g.dead||[]).length})`)
+      note, dead:(g.dead||[]).length, devilEmperor:g.live&&all().some(c=>ma(c,15))&&all().some(c=>ma(c,4))})`)
   }
 
   // Rule checks that should always hold. Returns a list of problems.
@@ -166,6 +174,9 @@ export class Engine {
       g.draw.forEach((c,i) => { if (c && !g.reels[i].includes(c) && seen.has(c.id)) out.push('Draw ' + roman[i] + ' not on its own reel · ' + (c.s===4?maj[c.r]:'suit card') + ' sits on ' + seen.get(c.id)) })
       for (const c of deck()) num(value(c), 'Value of ' + (c.s===4?maj[c.r]:'a suit card'))
       if (g.hand.length < 4 || g.hand.length > 5) out.push('Spread has ' + g.hand.length + ' slots')
+      if (typeof MAX_SPINS === 'number' && !g.practice && g.spin > MAX_SPINS) out.push('Run past the spin limit · spin ' + g.spin)
+      if (typeof MOON_RUN_CAP === 'number' && !g.practice && (g.earned || 0) > MOON_RUN_CAP) out.push('Moon tokens over the run cap · ' + g.earned)
+      if (typeof TOKEN_HOLD_CAP === 'number' && g.tokens > TOKEN_HOLD_CAP) out.push('Tokens over the hold cap · ' + g.tokens)
       return out
     })()`)
   }
@@ -181,10 +192,11 @@ export const SCENARIOS = [
 // How a run ended, from the game's own end message.
 export function outcomeOf(note) {
   if (note.startsWith('Practice ended')) return 'Practice · ' + note.split(' · ')[1]
-  if (note.startsWith('Ragnarok')) return /· [1-9]\d* credits won/.test(note) ? 'Ragnarok win' : 'Ragnarok loss'
+  for (const tag of ['Ragnarok', 'Last call']) if (note.startsWith(tag)) return tag + (prizeOf(note) > 0 ? ' win' : ' loss')
   return note.split(' · ')[0]
 }
 export function prizeOf(note) {
-  const m = note.match(/(\d+) credits won/)
+  // v0.5.4 says "N credits won"; v0.6.0 says "won" only above the stake and "back" otherwise.
+  const m = note.match(/(\d+) credits (?:won|back)/)
   return m ? Number(m[1]) : 0
 }

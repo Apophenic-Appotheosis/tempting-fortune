@@ -8,7 +8,7 @@ No installs. Needs only Node 20 or newer.
 
 | Folder | What's in it |
 | --- | --- |
-| `../index.html` | The game it tests: the published v0.5.4 file. |
+| `../index.html` | The game it tests. |
 | `lab/` | The tools below. |
 | `reports/` | What each run writes: Markdown tables, JSON and per-run CSV. |
 
@@ -17,6 +17,14 @@ No installs. Needs only Node 20 or newer.
 `lab/engine.mjs` loads the game's own `<script>` unchanged into Node, with a seeded random number generator and a fake page. The lab plays by running the same `onclick` code the page's buttons run. Rule changes in `game/index.html` therefore reach every tool automatically, with no second copy of the rules to keep in sync. The same seed always plays the same run.
 
 ## Tools
+
+### Rule checks (all roles)
+
+```powershell
+node lab/checks.mjs
+```
+
+Sets up one situation per rule in the real game code and confirms it holds: cash-out wording above and below the stake, the jackpot paying 343, the daily credit against clock changes, two tabs sharing one save, the 20-spin limit and the Moon token caps. Exit code 1 if any fail. Add `--game path` to run them against another build (v0.5.4 fails 7 of 8, as expected).
 
 ### Economy simulator (game economist, game theorist)
 
@@ -30,6 +38,7 @@ It plays many runs with bot players and reports, per player and stake:
 - Win, bust, fold and Ragnarok rates, plus jackpot rate.
 - Average spins and card moves per run.
 - Prize median, 90th percentile and maximum.
+- A payout-shape table: net win rate, share of runs at a loss or break-even, wins of 5× stake or more, the 99th percentile prize, how much of all prize money the luckiest 1% of runs paid, tokens per run, and how often the Devil and Emperor were in play together, with those runs' return.
 
 The bot players:
 
@@ -49,6 +58,15 @@ Options:
 | `--giveUpAt 40` | Spins without a win before a bot folds. |
 | `--seed N` | Seed to start from. |
 | `--game path` | Test a different HTML build. |
+| `--tune '{"moonRunCap":6}'` | Override the game's `TUNE` settings for this run, to try payout changes without editing the game. |
+
+### Stake idea study (game economist)
+
+```powershell
+node lab/stakes.mjs --runs 300 --players random,greedy
+```
+
+Tries proposed stake perks without changing the game: a starting minor or major card, a 5th spread slot, a shop combo, and a champion stake of 100 with the Lot multiplied (a lab-only patch). Each perk is game code run right after the stake is placed. Reports return, win rate, average win size, smash wins and the top prizes per bot and stake.
 
 ### Bug hunter (playtester, QA)
 
@@ -75,7 +93,7 @@ node lab/fuzz.mjs --replay reports/fuzz-XXXX.json --case 1
 
 ### Shortcuts
 
-`npm run sim`, `npm run sim:quick`, `npm run sim:targets`, `npm run fuzz`, `npm test` (a short bug hunt plus a small simulation).
+`npm run sim`, `npm run sim:quick`, `npm run sim:targets`, `npm run fuzz`, `npm run check`, `npm test` (rule checks, a short bug hunt and a small simulation).
 
 ## Ideas for next tools
 

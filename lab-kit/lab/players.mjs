@@ -69,12 +69,14 @@ export const greedy = {
 export const PLAYERS = { passive, random, greedy }
 
 // Plays one run to the end and returns what happened.
-export function playRun(e, player, { stake, seed, target = 1, maxSpins = 30, giveUpAt = 40, maxSteps = 3000, audit = false, trace = false, setup = null }) {
+export function playRun(e, player, { stake, seed, target = 1, maxSpins = 30, giveUpAt = 40, maxSteps = 3000, audit = false, trace = false, setup = null, after = null }) {
   const r = makeRng(seed ^ 0x5bd1e995)
   const opts = { target, maxSpins }
   const mem = {}
   if (setup) e.startScenario(setup, seed); else e.newRun(stake, seed)
-  const rec = { setup, seed, stake, player: player.name, steps: 0, moves: 0, jackpot: false, ragnarok: false, problems: [], error: null, trace: trace ? [] : null }
+  // after: game code run once the run has started, e.g. a stake perk the study is testing.
+  if (after) e.exec(after)
+  const rec = { setup, seed, stake, player: player.name, steps: 0, moves: 0, jackpot: false, ragnarok: false, devilEmperor: false, problems: [], error: null, trace: trace ? [] : null }
   let st = e.status()
   while (st.live && rec.steps < maxSteps) {
     // A real player walks away eventually. Past giveUpAt spins with no win, fold.
@@ -91,6 +93,7 @@ export function playRun(e, player, { stake, seed, target = 1, maxSpins = 30, giv
     st = e.status()
     if (st.jackpot) rec.jackpot = true
     if (st.endAt) rec.ragnarok = true
+    if (st.devilEmperor) rec.devilEmperor = true
     if (audit && st.live) for (const p of e.audit()) rec.problems.push({ p, step: rec.steps, code })
     // A stuck run: the same spin for too long with nothing left to press.
     if (code === CASH && st.live && !st.jammed && !st.win) break
