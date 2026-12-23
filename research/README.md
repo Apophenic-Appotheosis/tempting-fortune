@@ -16,6 +16,7 @@ Also on the roster: a game theorist with an exploit-finding skill book, and one 
 
 ## Folders
 
+- `tools.md`: the tool register (agent, tool, access, install, how to run, tested). The orchestrator reads it at every start.
 - `dossiers/`: `assumptions.md` (read first), `math.md`, `game-economy.md`, `design.md`, `behavior.md`, `playtesting.md`, `sources.md`.
 - `sims/`: Python analysis and Monte Carlo scripts.
 - `notes/`, `reports/`: working notes and merged reports.
