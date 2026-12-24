@@ -93,7 +93,100 @@ export function chaser(need, hold = 0) {
     },
   }
 }
+// ablH-R:tag  : ablation bots for "what does a skilled player exploit?". abl0-x is builder, abl6-m15 is patient6-m15, each with ONE habit removed.
+//   max1..max3 never holds more than N spread cards by choice; noswap never takes a card out of the spread; nohang never hangs a card;
+//   noturn never turns a card face; now judges only this spin's Lot - Pot (no thought for kept cards); onlypull may only pull;
+//   noc4, noc15, ... never moves that Major into the spread or Gallows; nopent/nosw/nowa/nocu the same for a suit; noq for Queens; noace for Aces.
+//   reveal turns every hidden drawn or kept card up first (an added habit, not a removed one). Tags join with "+".
+const HELD = `({hand:g.hand.filter(Boolean).map(c=>[c.id,c.hidden?9:c.s,c.r]),hang:g.hang.filter(Boolean).map(c=>[c.id,c.hidden?9:c.s,c.r])})`
+const SUIT = { nosw: 0, nowa: 1, nocu: 2, nopent: 3 }
+function blocker(tags) {
+  const rules = tags.map(t => {
+    if (/^max\d$/.test(t)) return (a, b) => b.hand.length > a.hand.length && b.hand.length > +t[3]
+    if (t === 'noswap') return (a, b) => a.hand.some(c => !b.hand.some(x => x[0] === c[0]))
+    if (t === 'nohang') return (a, b) => b.hang.some(c => !a.hang.some(x => x[0] === c[0]))
+    if (t === 'noturn') return (a, b, m) => /'(Turn|Use)'|chooseHudu/.test(m)
+    if (t === 'onlypull') return (a, b, m) => !/'Pull'/.test(m) && !/choice|prompt/.test(m)
+    const card = /^noc\d+$/.test(t) ? c => c[1] === 4 && c[2] === +t.slice(3) : t in SUIT ? c => c[1] === SUIT[t] : t === 'noq' ? c => c[1] < 4 && c[2] === 13 : t === 'noace' ? c => c[1] < 4 && c[2] === 14 : null
+    return card && ((a, b) => [...b.hand, ...b.hang].some(c => card(c) && ![...a.hand, ...a.hang].some(x => x[0] === c[0])))
+  }).filter(Boolean)
+  return rules.length ? (a, b, m) => rules.some(f => f(a, b, m)) : null
+}
+// Coin rules: payouts are whole coins, so bots read the payout, not the Pot. coinPaid is defined by research/sims/variants/coins.patch.
+const PAID = '(g.live?(typeof coinPaid==="function"?coinPaid():g.pot):0)'
+// Shared one-move planner. stop(e, st, stake) says whether to take the offer now. good(paid, stake) says which wins are worth a move.
+function planner({ name, h = 0, tags = [], stop, good }) {
+  const moon = tags.includes('moon'), block = blocker(tags), now = tags.includes('now'), reveal = tags.includes('reveal')
+  const measure = (e, s) => !s.live ? (prizeOf(s.note) > 0 ? 1e6 : -1e6) : (moon ? 20 * s.earned + (e.exec(MOONLEFT) ? 200 : 0) : 0) + base(e, s)
+  const base = (e, s) => now ? s.lot - s.pot : e.exec(later(h)) - s.pot + 0.01 * (s.lot - s.pot)
+  return {
+    name,
+    next(e, st, stake, o, r, mem) {
+      if (st.spin !== mem.spin) { mem.spin = st.spin; mem.used = 0 }
+      if (!st.choice && st.win && !st.jammed && stop(e, st, stake)) return CASH
+      const all = e.legalActions()
+      if (reveal && !st.choice) { const m = all.find(m => /^pick\('(draw|hand)'.*'Reveal'/.test(m)); if (m) return m }
+      const snap = e.snapshot(), fin = st.jammed, a = block && e.exec(HELD)
+      let best = null, top = fin ? st.lot - st.pot : measure(e, st), win = null
+      if (mem.used < 8) for (const m of all.filter(m => m !== CASH && m !== SPIN && !UNKNOWN.test(m))) {
+        let v
+        try {
+          e.rng.state = (snap.rng ^ (0x9e3779b9 + r.int(1e9))) >>> 0
+          e.exec(m)
+          const s = e.status()
+          if (block && s.live && block(a, e.exec(HELD), m)) { e.restore(snap); continue }
+          v = fin && s.live ? s.lot - s.pot : measure(e, s)
+          if (good && !st.win && s.live && s.win && !s.choice && good(e.exec(PAID), stake) && (!win || s.pot > win.pot)) win = { m, pot: s.pot }
+        } catch { v = -1e9 }
+        e.restore(snap)
+        if (v > top + 1e-9) { top = v; best = m }
+      }
+      if (win) { mem.used++; return win.m }
+      if (st.choice) return best || 'g.choice=false;render()'
+      if (best) { mem.used++; return best }
+      return st.jammed ? CASH : SPIN
+    },
+  }
+}
+const num = x => x === 'x' ? null : Number(x.replace('m', '-'))
+function ablation(name) {
+  const m = name.match(/^abl(\d+)-(x|m?\d+)(?::([\w+]+))?$/)
+  if (!m) return null
+  const ride = num(m[2])
+  return planner({ name, h: +m[1], tags: (m[3] || '').split('+').filter(Boolean),
+    stop: (e, st, stake) => st.jackpot || !(st.pot < stake || ride != null && e.exec(KEPT) - st.pot > ride),
+    good: ride == null ? (paid, stake) => paid >= stake : null })
+}
+// Coin bots (research/sims/variants/coins.patch). A payout that rounds down to the stake is a break-even, not a profit.
+//   coinsimple : the casual rule; spins on at a break-even, cashes at the first real profit. coinfirst: same cards, takes the first offer of any size.
+//   coinH-B-N-W[:tags] : builder/patient. At a break-even it spins on while kept cards lead the Pot by more than B. In profit it spins on only
+//                when the next coin is one spin away and the lead is over N, or the lead is over W. "x" = never spin on there.
+//   tag moon: hangs the Moon when it can and waits for it to finish paying tokens before cashing out. tag farmN: also turns wins down until spin N while the Moon has paid nothing.
+const MOONLEFT = '(()=>{let m=g.live&&suspended(18);return !!m&&!m.copy&&(m.phase||0)<3&&(g.earned||0)<MOON_RUN_CAP})()'
+export const coinsimple = { name: 'coinsimple', next: (e, st, stake, ...rest) => simple.next(e, st.win && !st.jammed && !st.jackpot && e.exec(PAID) <= stake ? { ...st, win: false } : st, stake, ...rest) }
+export const coinfirst = { name: 'coinfirst', next: (...a) => simple.next(...a) }
+function coinpro(name) {
+  const m = name.match(/^coin(\d+)-(x|m?\d+)-(x|m?\d+)-(x|m?\d+)(?::([\w+]+))?$/)
+  if (!m) return null
+  const [be, near, wide] = [m[2], m[3], m[4]].map(num), tags = (m[5] || '').split('+').filter(Boolean)
+  const farm = +(tags.find(t => /^farm\d+$/.test(t)) || 'farm0').slice(4), moon = tags.includes('moon')
+  return planner({ name, h: +m[1], tags,
+    stop: (e, st, stake) => {
+      if (st.jackpot) return true
+      if (moon && st.spin < 19 && e.exec(MOONLEFT) || !st.earned && st.spin < farm) return false
+      const lead = e.exec(KEPT) - st.pot, paid = e.exec(PAID)
+      if (paid < stake) return false
+      if (paid === stake) return be == null || lead <= be
+      return !(wide != null && lead > wide || near != null && lead > near && 10 - st.pot % 10 <= e.exec('TUNE.potCap'))
+    },
+    good: (paid, stake) => be == null ? paid >= stake : paid > stake })
+}
 export function adapted(name) {
+  if (name.startsWith('abl')) return ablation(name)
+  if (name === 'coinsimple') return coinsimple
+  if (name === 'coinfirst') return coinfirst
+  if (/^coin\d/.test(name)) return coinpro(name)
+  if (name === 'simple') return simple
   if (name === 'simpleride') return simpleride
   if (name === 'chasedraw') return chasedraw
   if (name === 'chasesimple') return chasesimple

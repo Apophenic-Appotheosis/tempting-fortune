@@ -1,0 +1,159 @@
+--- a/index.html
++++ b/index.html
+@@ -3,9 +3,20 @@
+ function wash(a){for(let i=a.length-1;i;i--){let j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+ // Tuning: every payout number the economy depends on, in one place. The lab can
+ // override any of them (globalThis.TUNE_OVERRIDE) to sweep the economy.
+-const TUNE=Object.assign({round:4,rounds:5,stakes:[10,20,30],tokenCredits:10,dailyCredits:10,bankruptcyCredits:10,
++const TUNE=Object.assign({round:4,rounds:5,stakes:[10,20,30,40],tokenCredits:10,dailyCredits:10,bankruptcyCredits:10,
+ moonRunCap:Infinity,tokenHoldCap:Infinity,moonOnHang:1,moonPhase:[[1,3],[2,4],[1,3]],moonSpreadTick:1,
+-jackpot:343,deathSpins:6,ignobleDeathSpins:3},typeof TUNE_OVERRIDE==='object'?TUNE_OVERRIDE:{})
++jackpot:343,potCap:4,behind:42,closer:6,
++// Coins. coinPay: a cash-out pays whole coins of the kind staked (tokenCredits points each), rounded down.
++// coinChange: 0, or the points one smaller coin is worth; the remainder is then paid in smaller coins (2 = a fifth of a coin).
++// rescue: a broke player gets bankruptcyCredits after every run. pentTop: the most one hanging or kept Pentacle in a row can pay.
++// moonValue: points one Moon token redeems for (2 = a fifth of a coin; 10 = a whole coin, as in v0.6.0).
++coinPay:true,coinChange:0,moonValue:2,rescue:false,pentTop:Infinity,
++// Big wins. draw: when the Fortune card is turned ('win','cash','run' or ''). drawCards: winning cards out of drawDeck at each stake.
++draw:'run',drawCards:[1,2,3,4],drawDeck:240,drawPrize:250,
++// combo: '' or 'lot' (cash out pays the Lot, up to comboMax) or 'cap' (Pot limit off) or 'prize' (pays comboPrize) while a pair in comboPairs is upright in the spread.
++combo:'',comboPairs:[[15,4]],comboPrize:250,comboMul:1,comboMax:2000,
++// cel: how many of Star, Moon, Sun and World pay celPrize. celZone: 'hang','draw','open' (first draw only) or 'board'.
++cel:0,celZone:'board',celPrize:250,deathSpins:6,ignobleDeathSpins:3},typeof TUNE_OVERRIDE==='object'?TUNE_OVERRIDE:{})
+ const ROUND=TUNE.round,ROUNDS=TUNE.rounds,MAX_SPINS=ROUND*ROUNDS,MOON_RUN_CAP=TUNE.moonRunCap,TOKEN_HOLD_CAP=TUNE.tokenHoldCap;let g={tokens:0,wallet:30,best:0,day:'',runs:0,rev:0},sel=null,note='',busy=false
+ function relink(s){if(s.live)s.draw=s.draw.map((c,i)=>c?s.reels[i].find(x=>x.id===c.id)||null:null);return s}
+ try{g=relink(JSON.parse(localStorage.arcanaV5)||g)}catch{}
+@@ -71,8 +82,29 @@
+ case 20:return 1+m+deck().filter(x=>x!==c&&!g.dead.includes(x)&&(x.undead||x.v<0)).reduce((t,x)=>t+1+Number(x.inv===c.inv),0)
+ case 21:return 10+10*all().filter(x=>x!==c&&ma(x,21)).length+m}}
+ const constellation=row=>[17,18,19,21].every(r=>row.some(c=>ma(c,r)))
+-function jackpot(){return !!g.live&&constellation(g.hang)}
+-function jackpotScore(){return TUNE.jackpot}
++// Points behind at the start: each token above the first starts the run closer.
++const startBehind=n=>TUNE.behind-TUNE.closer*(n/TUNE.tokenCredits-1)
++const fullJackpot=()=>constellation(g.hang)
++function lesser(){if(!TUNE.cel||g.practice)return false
++let z=TUNE.celZone,row=z==='hang'?g.hang:z==='board'?[...g.draw,...g.hand,...g.hang]:z==='open'&&g.spin!==1?[]:g.draw
++return [17,18,19,21].filter(r=>row.some(c=>ma(c,r)&&!c.copy)).length>=TUNE.cel}
++function jackpot(){return !!g.live&&(fullJackpot()||lesser())}
++function jackpotScore(){return !g.live||fullJackpot()?TUNE.jackpot:TUNE.celPrize}
++// A named pair, both upright in the spread.
++function combo(){return TUNE.combo&&!g.practice?TUNE.comboPairs.find(p=>p.every(r=>g.hand.some(c=>ma(c,r)&&!c.inv))):null}
++function payout(){let p=jackpot()?jackpotScore():g.pot
++return p&&!jackpot()&&TUNE.combo!=='cap'&&combo()?Math.max(p,TUNE.combo==='lot'?Math.min(TUNE.comboMax,TUNE.comboMul*lot()):TUNE.comboPrize):Math.min(p,TUNE.combo==='cap'?TUNE.comboMax:p)}
++// The Fortune card: one card from a fresh deck, at fixed odds that depend only on the stake.
++const luckyCards=()=>TUNE.drawCards[TUNE.stakes.indexOf(g.stake)]||0
++function fortune(prize){let on=TUNE.draw,n=luckyCards()
++if(!on||!n||on==='win'&&prize<=g.stake||on==='cash'&&!prize)return null
++let c=rand(TUNE.drawDeck);return {hit:c<n,card:TUNE.drawDeck>78?'number '+(c+1)+' of '+TUNE.drawDeck:c<22?maj[(21-c)]:([,'Ace',2,3,4,5,6,7,8,9,10,'Page','Knight','Queen','King'][1+(c-22)%14]+' of '+suits[Math.floor((c-22)/14)%4])}}
++// The Pot's growth in one spin is the capped total, however the score changes during that spin.
++function growPot(n){g.raw=n;let d=g.practice||TUNE.combo==='cap'&&combo()?n:Math.min(TUNE.potCap,n);g.pot+=d-g.delta;g.delta=d;capPot();if(g.pot<=0){g.pot=0;finish('Bust')}}
++// What a cash-out pays now, in points: whole coins, plus change if coinChange is on.
++const inCoins=p=>TUNE.coinPay?p-p%(TUNE.coinChange||TUNE.tokenCredits):p
++const coinWord=p=>{let w=Math.floor(p/TUNE.tokenCredits),x=TUNE.coinChange?Math.floor(p%TUNE.tokenCredits/TUNE.coinChange):0;return w+' coin'+(w===1?'':'s')+(x?' and '+x+' small':'')}
++function coinPaid(){return inCoins(payout())}
+ function capPot(){if(jackpot())g.pot=Math.min(g.pot,jackpotScore())}
+ function checkWin(){return lot()>g.pot}
+ function driveAll(){
+@@ -100,7 +132,8 @@
+ queueDraw([1,2,3,4].map(n=>{let x=locate(n,0);x.inv=false;return x}))
+ g.tip='One spin until the Moon pays. Cashing out now forfeits the banked tokens.';note='Jackpot · Moon phase 3'}
+ render()}
+-function lot(){if(jackpot())return jackpotScore();
++function lot(){return jackpot()?jackpotScore():rawLot()+(g.practice?0:(g.stake||0)-startBehind(g.stake||TUNE.stakes[0]))}
++function rawLot(){
+ let sun=suspended(19)
+ if(sun)return sign(sun)*value(sun)
+ let n=basicLot()
+@@ -302,7 +335,7 @@
+ function freeSpin(i){
+ let h=g.hang[i];if(!ma(h,21))return
+ let old=spinScore();g.draw[i]=sample(i);drop(i);spell(i);automatic(i)
+-starCheck();memorize();let diff=spinScore()-old;g.delta+=diff;g.pot+=diff;capPot();if(g.pot<=0){g.pot=0;finish('Bust')}}
++starCheck();memorize();growPot((g.raw??g.delta)+spinScore()-old)}
+ function newActions(z,i,c,add){
+ if(ma(c,16))return
+ if(ma(c,21)&&z==='hang')add('Free respin '+roman[i],'Free')
+@@ -344,7 +377,7 @@
+ const sign=c=>c.inv?-1:1
+ function limit(n,c){let p=all().find(x=>ma(x,2));if(!p||c===p||!n)return n
+ return Math.sign(n)*(p.inv?Math.min:Math.max)(Math.abs(n),value(p))}
+-function pent(row){let t=0,k=0;for(let c of row){let star=ma(c,17);k=active(c)&&(c.s===3||star)&&!c.inv?k+1:0;if(k)t+=limit(5*(k-Number(star)),c)}return t}
++function pent(row){let t=0,k=0;for(let c of row){let star=ma(c,17);k=active(c)&&(c.s===3||star)&&!c.inv?k+1:0;if(k)t+=limit(Math.min(TUNE.pentTop,5*(k-Number(star))),c)}return t}
+ function score(row){
+ let a=all(),count=s=>row.filter(c=>member(c,s)).length
+ return pent(row)+row.reduce((t,c,i)=>{
+@@ -353,13 +386,13 @@
+ return t+limit(n,c)+(g.aura||0)},0)}
+ const basicLot=()=>score(g.draw)+score(g.hand)+score(g.pair)+pent(g.hang)-g.loss+g.hang.filter(c=>active(c)&&c.echo===g.spin).reduce((t,c)=>t+sign(c)*value(c),0),locked=c=>active(c)&&c.s===3&&c.inv
+ function finish(reason){if(g.practice){g.live=false;g.practice=false;sel=null;note='Practice ended · '+reason;return}
+-let stake=g.stake||g.pot,prize=reason==='Cash out'?(jackpot()?jackpotScore():g.pot):0;g.wallet+=prize;g.live=false;sel=null
++let stake=g.stake||g.pot,prize=reason==='Cash out'?coinPaid():0,f=TUNE.draw!=='run'&&reason==='Cash out'&&jackpot()||reason==='Exit'?null:fortune(prize),base=prize;if(f?.hit)prize+=TUNE.drawPrize;g.wallet+=prize;g.live=false;sel=null
+ if(prize>stake){g.best=Math.max(g.best,prize);note=reason+' · '+prize+' credits won · +'+(prize-stake)+' over your '+stake+' stake'}
+ else if(prize>0)note=reason+' · '+prize+' credits back · '+(prize<stake?'lost '+(stake-prize)+' of':'broke even on')+' your '+stake+' stake'
+ else note=reason+' · 0 credits · lost your '+stake+' stake'
+-if(g.earned)note+=' · '+g.earned+' Moon token'+(g.earned>1?'s':'')+' kept'
+-if(g.wallet<TUNE.stakes[0]){g.wallet+=TUNE.bankruptcyCredits;note+=' · Bankruptcy token +'+TUNE.bankruptcyCredits}}
+-function settle(){let n=spinScore();g.pot+=n-g.delta;capPot();g.delta=n;if(g.pot<=0){g.pot=0;finish('Bust')}else verifyDeath()}
++if(f)note+=(TUNE.drawDeck>78?' · Fortune ':' · Fortune card: ')+f.card+(f.hit?' · '+base+' + '+TUNE.drawPrize:', no prize');if(g.earned)note+=' · '+g.earned+' Moon token'+(g.earned>1?'s':'')+' kept'
++if(TUNE.coinPay&&prize)note+=' · '+coinWord(prize);if(TUNE.rescue&&g.wallet<TUNE.stakes[0]){g.wallet+=TUNE.bankruptcyCredits;note+=' · Bankruptcy token +'+TUNE.bankruptcyCredits}}
++function settle(){growPot(spinScore());if(g.live)verifyDeath()}
+ function drop(i){let c=g.hang[i];g.hang[i]=null;dropped();if(c.copy)return;if(ma(c,21)){insert(c,3);return}if(ma(c,20))judgement();if(ma(c,12)){queueHM(c);return}i=sunLane(c,i);c.home=i;delete c.left;g.reels[i].splice(rand(g.reels[i].length+1),0,c)}
+ function log(s){g.events.unshift(s);g.events.length=Math.min(5,g.events.length)}
+ function insert(c,i,redress=false){i=sunLane(c,i);
+@@ -419,7 +452,7 @@
+ if(!h.inv&&d&&g.draw[i])insert(h,rand(4),true);else die(h)}
+ }
+ function spin(){if(!g.live||jammed()||g.choice)return;normalizePair();
+-memorize();resetTurns();sel=null;note='Select a card to manage it.';g.spin++;g.delta=0;g.pulled=false;g.aura=0
++memorize();resetTurns();sel=null;note='Select a card to manage it.';g.spin++;g.delta=0;g.raw=0;g.pulled=false;g.aura=0
+ preNew();upkeep();lanes.forEach(before);if(!g.live)return;if(g.pot<=0){g.pot=0;finish("Bust");return}
+ for(let i of lanes)if(!locked(g.draw[i])&&(!ma(g.hang[i],12)||!g.draw[i])){let r=g.reels[i];g.draw[i]=sample(i)}
+ forceDraw();lanes.forEach(after);checkMage();lanes.forEach(spell);lanes.forEach(automatic);checkMage();planNow();release();vacancies(true);postNew();if(g.live)settle()}
+@@ -430,7 +463,7 @@
+ let [z,i]=sel,c=g[z][i];sel=null;note='';if(newAct(op,z,i,j,c))return;if(op==='Challenge'){challenge(z,i);return}if(extraAct(op,z,i,j,c,planned))return
+ if(op==='Reveal'||op==='Turn'){let old=spinScore()
+ if(op==='Reveal')c.hidden=false;else g.draw[i].inv=!g.draw[i].inv
+-if(op==="Reveal"&&z==="draw")automatic(i);if(!g.live)return;checkMage();let diff=spinScore()-old;g.delta+=diff;g.pot+=diff;capPot();if(g.pot<=0){g.pot=0;finish('Bust')}return}
++if(op==="Reveal"&&z==="draw")automatic(i);if(!g.live)return;checkMage();growPot((g.raw??g.delta)+spinScore()-old);return}
+ if(op==='Pull'){moveBide(c);
+ if(ma(c,3)&&c.inv)g.pot-=10
+ g.hand[g.hand.indexOf(null)]=remove(z,i);if(z==='draw'&&!ma(c,3))g.pulled=true}
+@@ -555,16 +588,26 @@
+ else if(checkWin())finish('Cash out')
+ render()}
+ function controls(){
+-let jam=jammed(),dj=deathJam(),win=checkWin(),moon=suspended(18),pay=jackpot()?jackpotScore():g.pot,stake=g.stake||pay,ahead=pay>stake
+-let cashLabel=dj?'Ragnarok':jam?'Last call':ahead?'Cash out '+pay:'Take back '+pay+' of '+stake
++let jam=jammed(),dj=deathJam(),win=checkWin(),moon=suspended(18),pay=coinPaid(),stake=g.stake||pay,ahead=pay>stake
++let cashLabel=dj?'Ragnarok':jam?'Last call':ahead?'Cash out '+(TUNE.coinPay?coinWord(pay):pay):'Take back '+(TUNE.coinPay?coinWord(pay)+' of '+coinWord(stake):pay+' of '+stake)
+ let row='<div class="bar">'+(jam?'':btn('Fold',"note='Fold and forfeit the pot?';sel=null;render()"))+btn(jam?'Lever jammed':'✦ Spin','go()',!jam&&!g.choice,'gold')+btn(cashLabel,'cash()',!g.choice&&(jam||win),dj?'rag':ahead&&(jam?win:true)?'gold':'')+'</div>'
+ if(jam)row+='<div class="msg" role="status">'+(dj?'Final management · ':'Spin '+MAX_SPINS+' of '+MAX_SPINS+' · Final management · ')+(win?(dj?'Ragnarok':'Last call')+' pays '+pay+' credits'+(ahead?'.':', below your '+stake+' stake.'):(dj?'Ragnarok':'Last call')+' ends the run with no prize.')+' You can still manage your cards.</div>'
+ else if(note.startsWith('Fold and'))row+=btn('Confirm fold',"finish('Fold');render()")+btn('Keep playing',"note='';render()")
+ else if(g.choice)row+='<div class="msg">Choose a Page or skip to continue.</div>'
+ else if(jackpot()&&!win)row+='<div class="msg">Tie at 343 · Lower the Pot to cash out.</div>';else row+=win?'<span class="win">Cash out available</span>':(g.pot-lot()+1)+' more points to cash out'
++if(!g.practice)row+='<p><small>'+bigRules()+'</small></p>'
+ if(moon?.phase===3)row+='<div class="msg">Moon paid in full'+(g.paidAt===g.spin&&g.lastPaid?' · +'+g.lastPaid+' tokens':'')+'.'+(jam?'':' The Moon leaves on the next spin.')+'</div>';else if(moon)row+='<div class="msg">Moon · Phase '+(moon.phase+1)+' of 3 · '+(ROUND-(g.spin-moon.born)%ROUND)+' spins to next phase'+(moon.bank?' · '+moon.bank+' banked':'')+'<br>Ending now forfeits unpaid tokens.</div>'
+ if(g.paidAt===g.spin&&g.lastPaid&&moon?.phase!==3)row+='<p class="win">Moon paid '+g.lastPaid+' tokens before management.</p>'
+ return row}
++const luckyNames=n=>[21,20,19,18,17,16,15].slice(0,n).map(r=>maj[r]).join(', ')
++function bigRules(){let t=(TUNE.closer?'You start '+TUNE.stakes.map(n=>startBehind(n)+' points behind at '+n).join(', '):'Every run starts '+TUNE.behind+' points behind, whatever you stake')+'. The Pot grows by at most '+TUNE.potCap+' a spin.'
++if(TUNE.coinPay)t+=' A cash-out pays 1 coin for every full '+TUNE.tokenCredits+' points in the Pot'+(TUNE.coinChange?', and 1 small coin for every '+TUNE.coinChange+' left over':'; points left over are lost')+'.'
++if(TUNE.pentTop<Infinity)t+=' A Pentacle in a row pays at most '+TUNE.pentTop+'.'
++if(TUNE.draw&&TUNE.drawDeck>78)t+=' '+(TUNE.draw==='win'?'Cash out for a profit':TUNE.draw==='cash'?'Cash out':'End a run, win or lose,')+' and a Fortune number from 1 to '+TUNE.drawDeck+' is drawn. Pure chance: '+TUNE.stakes.map((n,i)=>TUNE.coinPay?coinWord(n)+(i?' wins on 1 to '+TUNE.drawCards[i]:' wins on 1'):n+' wins on 1 to '+TUNE.drawCards[i]).join(', ')+'. A hit pays '+(TUNE.coinPay?coinWord(TUNE.drawPrize):TUNE.drawPrize)+' extra.'
++else if(TUNE.draw)t+=' '+(TUNE.draw==='win'?'Cash out above your stake':TUNE.draw==='cash'?'Cash out':'End a run')+' and one card is turned from a fresh deck of '+TUNE.drawDeck+'. Pure chance: '+TUNE.stakes.map((n,i)=>TUNE.drawCards[i]+' winning card'+(TUNE.drawCards[i]>1?'s':'')+' at '+n).join(', ')+' ('+luckyNames(Math.max(...TUNE.drawCards))+'), paying '+TUNE.drawPrize+' extra.'
++if(TUNE.combo)t+=' '+TUNE.comboPairs.map(p=>p.map(r=>maj[r]).join(' and ')).join(', or ')+' upright in your spread: '+(TUNE.combo==='lot'?'cashing out pays '+(TUNE.comboMul>1?TUNE.comboMul+' times ':'')+'your Lot instead of the Pot, up to '+TUNE.comboMax:TUNE.combo==='cap'?'the Pot limit is off, up to '+TUNE.comboMax:'cashing out pays '+TUNE.comboPrize)+'.'
++if(TUNE.cel)t+=' Any '+TUNE.cel+' of Star, Moon, Sun and World '+({hang:'on the Gallows',draw:'in one draw',open:'in your first draw',board:'face up on your board'})[TUNE.celZone]+' pays '+TUNE.celPrize+'.'
++return t}
+ function verdict(){
+ if(!jammed())return
+ let l=lot(),p=g.pot,win=checkWin(),tag=deathJam()?'Ragnarok':'Last call';finish(win?'Cash out':'Game over');note=tag+' · Lot '+l+' / Pot '+p+' · '+note}
+@@ -721,7 +764,7 @@
+ function render(){normalizePair();capPot();
+ let saved=true;try{let s=newerSave();if(s)adopt(s);g.rev=(g.rev||0)+1;localStorage.arcanaV5=JSON.stringify(g)}catch{saved=false}
+ let top=(g.practice?btn('Exit practice',"finish('Exit');render()"):'')+'<small>v0.6.0 · Wallet '+g.wallet+' ◈ · Tokens '+(g.practice?g.earned:g.tokens)+' · Best '+g.best+' &nbsp; · &nbsp; Run '+g.runs+'</small><h1>☽ Tempting Fortune ☾</h1>',body
+-if(!g.live)body=(g.tokens?btn('Redeem token · +'+TUNE.tokenCredits,'g.tokens--;g.wallet+=TUNE.tokenCredits;render()'):'')+'<div class="frame">'+(note?'<p>'+note+'</p>':'')+'<div class="label">0 · The Fool &nbsp; ✦ &nbsp; XXI · The World</div><div class="grid" style="margin:22px 0">'+lanes.map(i=>'<div class="card" style="--ink:#f2cf93;--bg:#483156">'+roman[i]+icon(i)+suits[i]+'</div>').join('')+'</div><p>Choose your opening pot</p><div class="bar">'+TUNE.stakes.map(n=>btn(n+' credits','start('+n+');render()',g.wallet>=n,'gold')).join('')+'</div><small>1 token = '+TUNE.tokenCredits+' credits · Daily '+TUNE.dailyCredits+' credits automatic'+(MOON_RUN_CAP<Infinity?' · Moon pays up to '+MOON_RUN_CAP+' tokens a run':'')+' · Runs last '+MAX_SPINS+' spins</small></div><div class="bar">'+btn("Practice · Drive All","jackpotTrial()")+btn("Jackpot · Final Moon phase","jackpotTrial(true)")+'</div><details><summary>Practice · Major Arcana 0–XXI</summary><p>Try a sample run. Wallet and records stay unchanged.</p>'+rules.map((_,r)=>'<div class="bar">'+maj[r]+btn('Upright','practice('+r+',false)')+btn('Inverted','practice('+r+',true)')+'</div>').join('')+'<div class="bar">XIII · Eight dead '+btn('Noble','practice(13,false,true)')+btn('Ignoble','practice(13,true,true)')+'</div>'+btn('Moon + Ragnarok · Final spin','moonTrial()')+'</details>'
++if(!g.live)body=(g.tokens?btn('Redeem Moon token · +'+TUNE.moonValue,'g.tokens--;g.wallet+=TUNE.moonValue;render()'):'')+'<div class="frame">'+(note?'<p>'+note+'</p>':'')+'<div class="label">0 · The Fool &nbsp; ✦ &nbsp; XXI · The World</div><div class="grid" style="margin:22px 0">'+lanes.map(i=>'<div class="card" style="--ink:#f2cf93;--bg:#483156">'+roman[i]+icon(i)+suits[i]+'</div>').join('')+'</div><p>Choose your opening pot</p><div class="bar">'+TUNE.stakes.map(n=>btn(TUNE.coinPay?coinWord(n)+' · Pot '+n:n+' credits','start('+n+');render()',g.wallet>=n,'gold')).join('')+'</div><small>1 coin = '+TUNE.tokenCredits+' credits · 1 Moon token = '+TUNE.moonValue+' credits · Daily '+TUNE.dailyCredits+' credits automatic · '+bigRules()+(MOON_RUN_CAP<Infinity?' · Moon pays up to '+MOON_RUN_CAP+' tokens a run':'')+' · Runs last '+MAX_SPINS+' spins</small></div><div class="bar">'+btn("Practice · Drive All","jackpotTrial()")+btn("Jackpot · Final Moon phase","jackpotTrial(true)")+'</div><details><summary>Practice · Major Arcana 0–XXI</summary><p>Try a sample run. Wallet and records stay unchanged.</p>'+rules.map((_,r)=>'<div class="bar">'+maj[r]+btn('Upright','practice('+r+',false)')+btn('Inverted','practice('+r+',true)')+'</div>').join('')+'<div class="bar">XIII · Eight dead '+btn('Noble','practice(13,false,true)')+btn('Ignoble','practice(13,true,true)')+'</div>'+btn('Moon + Ragnarok · Final spin','moonTrial()')+'</details>'
+ else{
+ let l=lot(),win=checkWin()&&!g.choice
+ body=(g.practice&&g.tip?'<div class="msg">'+g.tip+'</div>':'')+jackpotPanel()+signs()+warning()+wheelPanel()+(g.plan?'<p>Planned '+(g.plan.spread?'move to spread':g.plan.swap?'swap':'drive')+' → '+(g.plan.spread?'Spread':roman[g.plan.j])+'</p>':'')+'<div class="bar stats">'+[['Pot',g.pot],['Lot',l],['Spin',g.delta],['Spread',score(g.hand)+pent(g.hang)]].map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('')+'</div><small>Round '+Math.min(ROUNDS,Math.max(1,Math.ceil(g.spin/ROUND)))+' of '+ROUNDS+' · Spin '+g.spin+(g.practice?'':' of '+MAX_SPINS)+' · Moon tokens '+(g.earned||0)+(MOON_RUN_CAP<Infinity?'/'+MOON_RUN_CAP:'')+' · '+(g.pulled?'Pull used':'One pull')+'</small><div class="frame"><div class="label">Gallows</div><div class="grid">'+lanes.map(i=>'<div><small>'+roman[i]+' · '+g.reels[i].length+'</small>'+card('hang',i)+'</div>').join('')+'</div>'+drivePanel()+'<div class="grid draw">'+lanes.map(i=>'<div>'+near(i,-1)+card('draw',i)+near(i,1)+'</div>').join('')+'</div><div class="label">Your spread · '+g.hand.length+' slots</div><div class="grid">'+g.hand.map((x,i)=>'<div>'+card('hand',i)+(x?.r===7&&x.s===4&&g.pair[0]?card('pair',0):'')+'</div>').join('')+'</div></div><div class="msg" aria-live="polite">'+(g.choice?choices():actions())+'</div>'+controls()

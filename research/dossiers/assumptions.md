@@ -54,6 +54,7 @@ Every recommendation says how it sits against this line.
 - Players should want to spend tokens; tokens worth little kill the edge. Moon token caps are off by default; the cap stays tunable.
 - Jackpot pays 343.
 - Hold game changes until the team has run the numbers and Aush has read them.
+- **Coins, trinkets, skill (Aush, 2026-12-24).** Direction for the economy: `reports/2026-12-24-coins-luck-frame.md`. Free download, no ads, no membership, no purchases; all coins are in-game only.
 - **Big wins stay (Aush, 2026-12-24).** It's a slot machine, so no balance change may remove the 200+ wins. Find the balance another way.
 
 ## Ideas waiting for numbers
