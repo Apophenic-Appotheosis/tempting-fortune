@@ -68,6 +68,7 @@ Every recommendation says how it sits against this line.
 | S5 | Optional extra stake with no benefit, for players who want to bet more. | Advise no (ethics) |
 | S6 | Champion bracket at 10+ token stakes, where multiplier options are allowed. | Tested at 100: Lot ×2 looks best (57% / 113%) |
 | S7 | Stake 30 break-even: a win should pay about 75. Getting 75 on the Pot is easy; covering it with a 75-point spread before the Pot balloons is the problem. | Not met today: median win 51–56 |
+| S9 | Coins, Fortune draw, Pot limit, trinket (Aush's direction, 2026-12-24) | Tested; waiting for Aush. See `reports/2026-12-24-coins-luck.md` |
 | S8 | Pot growth limit plus an even start (team idea, 2026-12-23): 45 behind, at most 8 a spin | **Rejected as it stood by Aush, 2026-12-24**: it lost the big wins. May still be the base under a big-win rule. See `reports/2026-12-24-big-wins-frame.md` |
 
 Known open problem: higher stakes return less than stake 10 because Lot does not scale with the stake.

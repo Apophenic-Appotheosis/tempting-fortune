@@ -95,7 +95,49 @@ CSVs: `lab-kit/reports/stat-*.csv` (fresh seeds: `stat-c-*.csv`).
 
 **For others.** Theorist: Death + Emperor in the spread has no ceiling except spin 20; please log it.
 
+## Coin ladder (2026-12-24)
+**Question.** On `coins2` rules with one tolcen a day, does anyone climb too fast or without limit? Run results and trinket price: `math.md`, "Coins, trinkets and the ladder, confirmed".
+
+**Model.** `python3 research/sims/ladder.py --boot 30` (needs numpy). 10,000 wallets a row, resampling 2,000 lab runs a cell, exact draw and Moon tokens added. Start 3 tolcen, 1 tolcen each morning, no rescue, free 5 to 1 exchange both ways, up to 5 runs a day (an assumption). Trinket: best of 2, a fifth of the stake each run, skipped when it can't be paid for. "Careful" stakes up to 10% of wealth but never less than 1 tolcen, so under 10 tolcen it stakes more than 10%. "4 tolcen" stakes what is left when there are fewer than 4. "Owned" = wealth has reached 5 / 25 / 125 tolcen at some point.
+
+Wealth in tolcen, median (10-90%). 5 tolcen = pent, 25 = tithe, 125 = loon.
+| Player, policy | Day 7 | Day 30 | Day 90 | Days out of coins before 5 runs | Owned pent / tithe / loon by day 30 | By day 90 | Past 10 loons by day 90 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| casual, 1 tolcen | 2 (0-20) | 9 (0-43) | 33 (1-85) | 19% | 98 / 39 / 0% | 100 / 80 / 2% | 0.00% |
+| casual, 4 tolcen | 0 (0-9) | 1 (0-20) | 1 (0-24) | 76% | 94 / 39 / 0.1% | 100 / 76 / 0.7% | 0.00% |
+| casual, move up | 0 (0-3) | 1 (0-3) | 1 (0-3) | 69% | 98 / 40 / 6% | 100 / 77 / 17% | 0.55% |
+| casual, careful | 3 (0-16) | 7 (0-25) | 11 (0-28) | 22% | 98 / 39 / 0.4% | 100 / 79 / 3% | 0.00% |
+| casual, 1 tolcen, trinket | 1 (0-13) | 3 (0-33) | 12 (0-59) | 35% | 95 / 33 / 0% | 100 / 71 / 0.8% | 0.00% |
+| casual, 4 tolcen, trinket | 0 (0-2) | 0 (0-2) | 0 (0-2) | 85% | 81 / 32 / 0% | 99 / 66 / 0% | 0.00% |
+| casual, move up, trinket | 0 (0-4) | 0 (0-4) | 0 (0-4) | 70% | 95 / 33 / 4% | 100 / 70 / 11% | 0.15% |
+| casual, careful, trinket | 1 (0-13) | 3 (0-17) | 3 (0-18) | 40% | 95 / 33 / 0.1% | 100 / 70 / 0.6% | 0.00% |
+| skilled, 1 tolcen | 4 (0-25) | 17 (1-52) | 57 (14-112) | 8% | 99 / 46 / 0% | 100 / 90 / 7% | 0.00% |
+| skilled, 4 tolcen | 0 (0-23) | 1 (0-46) | 3 (0-73) | 53% | 98 / 51 / 0.7% | 100 / 88 / 6% | 0.00% |
+| skilled, move up | 0 (0-4) | 1 (0-4) | 1 (0-4) | 59% | 99 / 46 / 9% | 100 / 83 / 23% | 1.05% |
+| skilled, careful | 4 (0-22) | 14 (1-39) | 21 (7-58) | 9% | 99 / 47 / 1% | 100 / 90 / 10% | 0.13% |
+| skilled, 1 tolcen, trinket | 2 (0-20) | 6 (0-37) | 24 (0-73) | 24% | 96 / 38 / 0% | 100 / 77 / 1% | 0.00% |
+| skilled, 4 tolcen, trinket | 0 (0-5) | 0 (0-7) | 0 (0-7) | 73% | 90 / 39 / 0% | 100 / 76 / 0.1% | 0.00% |
+| skilled, move up, trinket | 1 (0-4) | 1 (0-4) | 1 (0-4) | 59% | 95 / 36 / 4% | 100 / 74 / 13% | 0.22% |
+| skilled, careful, trinket | 2 (0-15) | 5 (0-25) | 8 (0-27) | 27% | 96 / 37 / 0.4% | 100 / 76 / 2% | 0.01% |
+
+**Reading it**
+- **Nobody has a day with nothing to play**, because the daily tolcen always buys one run. The cost shows as short days: "move up" and "4 tolcen" players run dry before their fifth run on 53-76% of days without a trinket.
+- **No compounding growth.** Every return used here is under 100%. "Move up" ends at a median of 1 tolcen with a few very rich players. "Careful" levels off: a median of 11 casual and 23 skilled after a year (5,000 wallets).
+- **Slow growth with no ceiling for the 1-tolcen player.** The daily tolcen is more than five 1-tolcen runs lose. Median after a year: 123 casual, 229 skilled. This is saved income, not winnings, but it breaks "nobody grows without limit" if read strictly.
+- **Explosions come almost only from the draw.** Past 10 loons by day 90: 0.55% of casual and 1.05% of skilled "move up" players; 53 of 55 and 97 of 105 of them had hit the 25-coin draw on a tithe or loon run. With the draw off: 2 and 3 of 10,000 (that also takes 10 points off the return). After a year it is 2.2% and 4.1%.
+- **The draw also makes the ladder.** One hit on a tolcen run pays 25 tolcen, which is a tithe. A casual 1-tolcen player owns a tithe by day 90 in 80% of cases with the draw and 17% without.
+- **A trinket every run slows everyone**, as the price intends: casual 1-tolcen median at day 90 falls from 33 to 12, skilled from 57 to 24.
+
+| Ladder mark | Result |
+| --- | --- |
+| Casual: mostly tolcen and pents, a tithe now and then | Pass for holdings (median 1 to 33). A tithe is commoner than "now and then": 39% by day 30, 75-80% by day 90 |
+| Skilled climbs slowly | Pass for 1 tolcen and careful. Skilled "move up" doesn't climb (median 1) |
+| Nobody grows without limit | Pass for play. Fails strictly for the 1-tolcen player, through the daily coin |
+
+**Trust least.** The 1-tolcen wealth: resampling the lab runs alone moves the casual day-90 median between 19 and 43 and the skilled one between 42 and 69, and it depends on 5 runs a day.
+
 ## Log
 - 2026-12-23: filled from code and lab runs.
 - 2026-12-23: added "Stake ideas with fair bots": S1, S2, S4, S6, S7 with `simple` and `builder`, because the earlier stake study used a weak skilled bot.
 - 2026-12-23: corrected the "Pot also grows by a share of the spread" lever; the theorist's screen shows it widens the gap.
+- 2026-12-24: added "Coin ladder": 90-day wallets on `coins2` with and without trinkets, because the coin plan needs a check that nobody climbs too fast.

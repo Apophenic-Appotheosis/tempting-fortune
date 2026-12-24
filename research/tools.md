@@ -25,6 +25,8 @@ All four specialists ran live from the orchestrating session on 2026-12-23 (skil
 | Statistician, Theorist | Batch runner and fair bots | `node research/sims/batch.mjs --name x --runs 1000 --players simple,builder --stakes 10,20,30` | Node | Works, about 45,000 runs today |
 | Statistician | Statistics | `python3 research/sims/stats.py summary\|compare\|wallet\|feel FILE` | Python 3 only | Self-test passes |
 | Theorist, Statistician | Adapted skilled bots | `node research/sims/bots-adapted.mjs --name x --players patient6-m15 ...` | Node | Works. `stats.py` can't read its CSV (no `maxPot` column) |
+| Statistician | Shuffle luck | `node research/sims/luck.mjs --pick 2 ...` | Node | Works |
+| Statistician | Coin ladder wallets | `python3 research/sims/ladder.py --boot 30` | Python 3, numpy | Works; needs `lab-kit/reports/c2-*.csv` |
 | Theorist | Rule variants | `patch -p1` a copy of `index.html` with `research/sims/variants/*.patch` | patch | Rebuild exactly |
 | Theorist | Run tracer | `node research/sims/trace.mjs rider0 30 485` | Node | Works |
 | Statistician | balance-sim 0.4.0 (MIT) | `node skill-picks-20261220/balance-sim/scripts/runner.mjs --adapter research/sims/balance-sim/adapter.mjs --runs 60 --personas random,smart --out lab-kit/reports/bs`, then `analyze.mjs` with `targets.json` | Node | Own tests 31 of 31; runs our game through the adapter. Judges win rate, not payout: second opinion only |

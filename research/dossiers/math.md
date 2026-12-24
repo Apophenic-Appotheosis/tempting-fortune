@@ -276,6 +276,67 @@ v0.6.0 variants. Seeds 90001–91000 (`simple` on big-fortune: 90001–93000), u
 
 **Reproduce.** `V=lab-kit/reports/variants` (gitignored). `node $V/stat-confirm.mjs $V/big-fortune.html simple 10,20,30 3000 90001 4 bfc-bf-simple` (arguments: game, players, stakes, runs, first seed, jobs, name), then `python3 $V/stat-confirm.py`. The runner is `batch.mjs` plus a log of the card; it matched the theorist's prizes on 720 of 720 runs. Forced draws: `stat-draw.mjs`. Rows: `lab-kit/reports/bfc-*.csv`.
 
+## Coins, trinkets and the ladder, confirmed (2026-12-24)
+**Question.** Does `coins2` meet the marks in `reports/2026-12-24-coins-luck-frame.md`, and what should a trinket cost? **Build:** `lab-kit/reports/variants/coins2.html` (`research/sims/variants/coins2.patch` rebuilds it exactly). Bots only. Ladder results: `game-economy.md`.
+
+**Answer.** Every mark in the frame's list that these runs can test passes for the bots named in it. Two warnings: a casual player who takes the first offer (`coinfirst`) does 18 points better at 4 coins than at 1, and every 200+ win now comes from the draw. Trinket (best of 2 deals): one coin of the next kind down per coin staked.
+
+**Method.** Seeds from 120001, 2,000 runs a cell for `coinsimple` and `coin0-m15-m5-x`, 1,000 for the rest. Run with `drawPrize:0`, then the exact draw added (25 coins x n/240 = 10.4 points at every stake). Moon tokens count a fifth of a coin. Profit and stake back are before the draw.
+| Coins | Player | Return (95%) | Profit | Stake back or better | 200+ | Most paid, no draw / with | ÷ casual (95%) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | casual `coinsimple` | 86 (82-90) | 36% | 38% | 1 in 240 | 4 / 29 coins | |
+| 2 | | 80 (77-84) | 42% | 44% | 1 in 120 | 7 / 32 | |
+| 3 | | 82 (79-85) | 48% | 50% | 1 in 80 | 8 / 33 | |
+| 4 | | 85 (82-88) | 52% | 54% | 1 in 60 | 8 / 33 | |
+| 1 | skilled `coin0-m15-m5-x` | 92 (88-96) | 30% | 51% | 1 in 240 | 3 / 28 | 1.07 (1.02-1.13) |
+| 2 | | 95 (92-99) | 45% | 60% | 1 in 120 | 7 / 32 | 1.19 (1.14-1.24) |
+| 3 | | 93 (91-96) | 45% | 64% | 1 in 80 | 7 / 32 | 1.14 (1.10-1.18) |
+| 4 | | 92 (90-94) | 43% | 66% | 1 in 60 | 7 / 32 | 1.08 (1.05-1.12) |
+| 1 / 2 / 3 / 4 | skilled `coin0-5-0-x` | 84 / 95 / 94 / 93 (±4 / 4 / 3 / 3) | 12 / 29 / 29 / 24% | 61 / 67 / 71 / 73% | same | 3 / 5 / 6 / 7 | 0.98 / 1.20 / 1.16 / 1.10 |
+| 1 / 2 / 3 / 4 | Moon waiter `coin0-m5-x-x:moon` | 96 / 99 / 96 / 95 (±6 / 5 / 4 / 3) | 21 / 37 / 36 / 34% | 54 / 61 / 66 / 68% | same | 5 / 7 / 8 / 9 | 1.12 / 1.26 / 1.19 / 1.13 |
+| 1 / 2 / 3 / 4 | casual `coinfirst` | 74 / 78 / 86 / 92 (±4 / 4 / 3 / 2) | 12 / 23 / 22 / 20% | 51 / 46 / 52 / 58% | same | 3 / 7 / 8 / 7 | |
+
+"200+" is exact: no run in 28,000 paid 200 points without the draw.
+
+| Mark | Result |
+| --- | --- |
+| Casual 70-90% | Pass. `coinfirst` at 4 coins is 92, just over |
+| Best skilled 90-110% | Pass at every stake (96 / 99 / 96 / 95, the Moon waiter). At 1 coin intervals reach 88 |
+| Ratio 1.4 or less | Pass, worst 1.26 (1.18-1.34) |
+| Skilled gets the stake back more often | Pass against `coinsimple`. At 1 coin `coinfirst` ties `coin0-m15-m5-x` (51%) by taking break-evens |
+| 200+ 1 in 60 to 250, skilled at most 2x | Pass, same odds for all. 4 coins sits on the edge |
+| Big wins at least any single exploit | Pass for Moon waiting: worth 1.5 / 3.5 / 3.5 / 2.9 points over the skilled bot, against 10.4. Other cards not re-measured on `coins2` |
+| 1 to 4 coins within 15 points | Pass: casual 6, skilled 3. `coin0-5-0-x` 11. **`coinfirst` fails: 18** |
+| 4 coins about equal to 1 of the next | Pass: 4 against 1 is -1 (-4 to +2) casual, 0 (-3 to +3) skilled |
+
+**Draw and skill.** The skilled return at 1 / 2 / 3 / 4 coins is 10.4 from the draw, 81 / 84 / 82 / 81 from cash-outs and about 1 from Moon tokens. The part skill adds over casual is 6 (1-11) / 15 (12-19) / 11 (8-15) / 7 (4-10) points. Skill shows up as break-evens: skilled players make a *profit* less often than casual ones at 1, 3 and 4 coins.
+
+**Trinket, code check.** `TUNE.trinket:K` deals K full shuffles and keeps the one with most upright cards, first one on a tie. 400 of 400 seeds each for K = 2 and 3 matched K plain deals with the best picked by hand; the other run state was the same, and nothing after `start()` reads the setting. K = 1 matches `coins.html` card for card on 400 of 400. It counts hidden upright cards too; the earlier luck study counted only visible ones. No price is built into the file.
+
+Gain in return, points (95%), 2,000 runs a cell, same seeds as above. "No-gain price" = gain x stake, in coins of the kind staked.
+| Trinket | Coins | Casual gain | Profit rate | No-gain price (95%) | Skilled gain | Profit rate | No-gain price (95%) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Best of 2 | 1 | 13 ± 6 | +6 ± 3 | 0.13 (0.07-0.19) | 11 ± 5 | +5 ± 3 | 0.11 (0.06-0.16) |
+| | 2 | 9 ± 5 | +5 ± 3 | 0.17 (0.07-0.27) | 11 ± 4 | +7 ± 3 | 0.22 (0.13-0.30) |
+| | 3 | 7 ± 4 | +5 ± 3 | 0.21 (0.09-0.33) | 8 ± 4 | +7 ± 3 | 0.25 (0.15-0.35) |
+| | 4 | 7 ± 4 | +6 ± 3 | 0.29 (0.15-0.43) | 6 ± 3 | +4 ± 3 | 0.25 (0.12-0.37) |
+| Best of 3 | 1 | 23 ± 6 | +11 ± 3 | 0.23 (0.17-0.29) | 21 ± 6 | +9 ± 3 | 0.21 (0.15-0.26) |
+| | 4 | 12 ± 4 | +10 ± 3 | 0.49 (0.36-0.63) | 13 ± 3 | +10 ± 3 | 0.53 (0.41-0.65) |
+
+Prices tried for best of 2 (a small coin = one kind down = 0.2 coin):
+- 1 small coin a run, any stake: costs more than it returns at 1 coin, but is a bargain at 4 (worth 0.29 / 0.25). Fails.
+- 1 small coin for 2 runs: a bargain already at 1 coin (0.10 against 0.13 / 0.11). Fails.
+- **1 small coin per coin staked, one run: never a bargain** (0.2 / 0.4 / 0.6 / 0.8 against at most 0.13 / 0.22 / 0.25 / 0.29; every upper limit is under the price, 0.19 against 0.20 at its closest). A tolcen has no smaller coin, so 1 tolcen covers the next 5 tolcen staked. With the price counted, 1-coin return is 83% casual and 86% skilled.
+- At 4 coins that price is about 3 times what the trinket returns, dearer than "a bit more".
+- Best of 3 at the same price is a bargain at 1 coin. It needs 2 small coins per coin staked.
+- Moon waiter with best of 2 (1,000 runs): gain 9 ± 8 at 1 coin, 5 ± 4 at 4. The rule holds.
+
+**Added afterwards by the orchestrator: Devil + Emperor on** (`coins3`: both upright in the spread pays 2x Lot, max 2,000). Seeds 130001-131000, 1,000 runs, draw added, 1 / 4 coins, off then on: casual 86 / 85 to 91 / 87; skilled 99 / 97 to 99 / 99; `chasehold` 86 / 98 to 88 / 97. 200+ paid without the draw: 0 / 4 of 3,000. Max 180 / 650 points. One look, not confirmed.
+
+**What moved or surprised.** The skilled bot at 1 coin is 92, not the 95 seen in screening (inside the interval). The bots read `TUNE.potCap`, which `coins2` renamed to `potCaps`, so their "next coin is one spin away" rule switches off silently. I passed `potCap` 3 (1 coin) or 4 (2-4 coins) in `--tune`; without it 0 of 300 runs changed at 1 coin and 2 of 300 at 4.
+
+**Reproduce.** `node research/sims/bots-adapted.mjs --game lab-kit/reports/variants/coins2.html --seed 120001 --runs 2000 --stakes 10 --players coinsimple,coin0-m15-m5-x --tune '{"drawPrize":0,"potCap":3}' --name c2-main-1` (stakes 20,30,40 with `potCap:4`; trinket runs add `"trinket":2` or `3`). Rows: `lab-kit/reports/c2-*.csv`.
+
 ## Limits
 - Bots are not people. No human runs are logged, so nobody knows which bot is the typical player.
 - `builder` looks one move ahead, so true expert play is higher still.
@@ -298,3 +359,4 @@ About 1,000 `builder` runs take 15 s on 4 cores. Output goes to `lab-kit/reports
 - 2026-12-23: filled from lab runs; new bots, statistics and trace tools.
 - 2026-12-23: added "Gap finalists, confirmed": four configs on fresh seeds 60001–61000, because screening reused its tuning seeds. Stake 15 re-measured: 101% for `simple`, not 81%.
 - 2026-12-24: added "Big wins finalists, confirmed": both Fortune card builds on fresh seeds 90001 on, because Aush needs numbers that were not used for tuning.
+- 2026-12-24: added "Coins, trinkets and the ladder, confirmed": `coins2` on fresh seeds 120001 on, trinket gains and price, because Aush decides on the coin rules from these.
