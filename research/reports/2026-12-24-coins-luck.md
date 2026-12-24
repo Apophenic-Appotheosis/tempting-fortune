@@ -1,6 +1,6 @@
 # Coins, trinkets and big wins · 2026-12-24 · v0.6.0
 
-**The coin plan works. Big wins happen by luck, a skilled player mostly breaks even more often, and nobody can beat the house by playing well.** In bot tests a casual player gets back 80–86% of what they stake and a skilled one 92–99%. Today it's 44–142% and up to 392%. The game itself is unchanged.
+**The coin plan works. Big wins happen by luck, a skilled player mostly breaks even more often, and no bot beat the house by playing well.** In bot tests a casual player gets back 80–86% of what they stake and a skilled one 92–99%. Today it's 44–142% and up to 392%. The game itself is unchanged.
 
 ## The rules we tested
 - **Coins:** stake 1 to 4 of one coin. Each coin puts 10 points in the Pot. You're paid 1 coin of the same kind for every full 10 points, and leftover points are lost.
@@ -38,7 +38,7 @@ Playing bigger empties the purse on most days. About 1 in 100 to 200 of the play
 ## Trinkets
 **What makes a shuffle lucky is how many cards are dealt upright, not which reel they're on.** The best quarter of shuffles returned a casual player 119%, the worst 57%.
 - **Reels:** the outer reels do hold one more card, but that changes a card's chance from 5.3% to 5.0% a spin. It was too small to see for any card on your list.
-- **Devil and Tower:** upright, they're among the luckiest cards. Inverted they aren't, so the way up does matter.
+- **Devil and Tower:** upright, they're among the luckiest cards. So which way up they land matters.
 
 **How it works:** the game deals two shuffles and keeps the one with more upright cards. It wins about 5 more runs in 100, and adds 6 to 13 points of return. Best of three is about twice as strong.
 
