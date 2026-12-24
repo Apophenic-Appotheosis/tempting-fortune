@@ -55,8 +55,51 @@ export const simpleride = {
     return simple.next(e, ride ? { ...st, win: false } : st, stake, ...rest)
   },
 }
+// Smash chasers for the big-win variants (research/sims/variants/big-*.patch). They read only published rules (TUNE).
+// chasedraw   : farms the Fortune card: builder that cashes at the first Pot above the stake, never at a tie.
+// chasesimple : the casual rule with the same stop, to farm it without skill.
+// chaseN      : hunts the card combination (comboPairs or cel): values each target card it keeps at 200 points and
+//               spins on until the combination is complete. Without N or more targets kept, it cashes at the first net win.
+//               chase0 never settles for less before the lever jams.
+const TARGETS = `(()=>{let up=r=>g.hand.some(c=>ma(c,r)&&!c.inv),kept=[...g.hand,...g.hang]
+  if(TUNE.combo)return Math.max(0,...TUNE.comboPairs.map(p=>p.filter(up).length))
+  if(TUNE.cel)return [17,18,19,21].filter(r=>kept.some(c=>ma(c,r))).length
+  return 0})()`
+const DONE = "g.live&&!!(jackpot()||TUNE.combo&&combo())"
+const netWinOnly = bot => ({ next: (e, st, stake, ...rest) => bot.next(e, st.win && !st.jammed && st.pot <= stake && !st.jackpot ? { ...st, win: false } : st, stake, ...rest) })
+export const chasedraw = { ...netWinOnly(patient(0, null)), name: 'chasedraw' }
+export const chasesimple = { ...netWinOnly(simple), name: 'chasesimple' }
+// chasehold   : chase1 that, once the pair is complete, keeps spinning to the last spin of the round (the Devil can only flip
+//               when a round turns), for rules where the pair pays the Lot or frees the Pot. chasehold20 rides to the jam.
+export function chaser(need, hold = 0) {
+  const stay = (e, st) => hold && !st.jammed && !st.jackpot && e.exec(DONE) && (hold === 20 || st.spin % 4 !== 0)
+  return {
+    name: 'chase' + need,
+    next(e, st, stake, o, r, mem) {
+      if (st.spin !== mem.spin) { mem.spin = st.spin; mem.used = 0 }
+      if (st.win && !st.choice && !stay(e, st) && (st.jammed || e.exec(DONE) || need && st.pot > stake && e.exec(TARGETS) < need)) return CASH
+      const worth = s => !s.live ? (prizeOf(s.note) > 0 ? 1e6 : -1e6) : (e.exec(DONE) && s.win ? 1e5 : 0) + 200 * e.exec(TARGETS) + e.exec(KEPT) - s.pot + 0.01 * (s.lot - s.pot)
+      const snap = e.snapshot()
+      let best = null, top = worth(st)
+      if (mem.used < 8) for (const m of e.legalActions().filter(m => m !== CASH && m !== SPIN && !UNKNOWN.test(m))) {
+        let v
+        try { e.rng.state = (snap.rng ^ (0x9e3779b9 + r.int(1e9))) >>> 0; e.exec(m); v = worth(e.status()) } catch { v = -1e9 }
+        e.restore(snap)
+        if (v > top + 1e-9) { top = v; best = m }
+      }
+      if (st.choice) return best || 'g.choice=false;render()'
+      if (best) { mem.used++; return best }
+      return st.jammed ? CASH : SPIN
+    },
+  }
+}
 export function adapted(name) {
   if (name === 'simpleride') return simpleride
+  if (name === 'chasedraw') return chasedraw
+  if (name === 'chasesimple') return chasesimple
+  if (name === 'chasehold') return chaser(1, 4)
+  if (name === 'chasehold20') return chaser(1, 20)
+  if (/^chase\d$/.test(name)) return chaser(+name[5])
   const m = name.match(/^patient(\d+)-(x|m?\d+)$/)
   return m ? patient(+m[1], m[2] === 'x' ? null : Number(m[2].replace('m', '-'))) : null
 }

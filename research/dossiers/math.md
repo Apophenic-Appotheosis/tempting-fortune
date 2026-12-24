@@ -190,6 +190,92 @@ node research/sims/batch.mjs --name cf-middle --game $V/gap-knobs.html --tune '{
 # random: batch.mjs --players random --runs 300 --name cf-<config>-random
 ```
 
+## Big wins finalists, confirmed (2026-12-24)
+**Question.** Do `big-fortune` and `big-fortune-pair` hold on fresh seeds? Mark: `reports/2026-12-24-big-wins-frame.md`. Proposal: `notes/2026-12-24-bigwins-theorist.md`. Nothing was tuned.
+
+**Answer.** Mostly. Casual return, the skill gap and typical smash size hold on both. Three things don't: casual smashes at stake 10 sit on or just past the 1 in 250 limit, ordinary wins at 20 and 30 are too small (1.6× / 1.4×), and `patient6-m15` misses the stake-fairness line at 30 by a hair. The pair adds nothing a casual player would notice.
+
+v0.6.0 variants. Seeds 90001–91000 (`simple` on big-fortune: 90001–93000), unused before. 1,000 runs a row, 3,000 for that `simple`. No run cut, none errored. Bootstrap 2,000 resamples, rates Wilson, all 95%. Bots and stakes share seeds, so rows are not independent. Moon tokens not counted.
+
+**Headline: the "exact" columns.** They replace the luck of the draw with its published odds (Pot paid + 250 × odds on each run that earned a draw). Same average, less noise. Raw is what the runs actually paid.
+
+| Config | Player | Stake | Return, exact | Return, raw | Net win | Ordinary win, mean / median | 200+, exact odds | 200+, seen | Max | Bust |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| big-fortune | simple | 10 | 81% (77–85) | 75% (70–81) | 30% (29–32) | 2.23× / 2.20× | 1 in 258 (245–272) | 5: 1 in 600 (257–1,404) | 268 | 48% |
+| big-fortune | simple | 20 | 79% (76–82) | 76% (71–80) | 36% (34–37) | 1.57× / 1.55× | 1 in 109 (104–114) | 19: 1 in 158 (101–246) | 308 | 30% |
+| big-fortune | simple | 30 | 87% (84–89) | 84% (80–88) | 40% (39–42) | 1.37× / 1.33× | 1 in 64 (62–67) | 38: 1 in 79 (58–108) | 314 | 17% |
+| big-fortune | builder | 10 | 123% (116–131) | 122% (109–137) | 51% (48–54) | 2.04× / 1.90× | 1 in 153 (144–163) | 6: 1 in 167 (77–363) | 274 | 42% |
+| big-fortune | builder | 20 | 114% (108–119) | 114% (104–126) | 62% (58–64) | 1.45× / 1.40× | 1 in 63 (61–67) | 16: 1 in 62 (39–101) | 286 | 29% |
+| big-fortune | builder | 30 | 110% (106–115) | 106% (98–115) | 65% (62–68) | 1.27× / 1.27× | 1 in 40 (38–42) | 20: 1 in 50 (33–77) | 294 | 24% |
+| both, identical | patient6-m15 | 10 | 94% (85–105) | 90% (78–103) | 30% (28–33) | 2.73× / 2.30× | 1 in 257 (234–285) | 2: 1 in 500 (138–1,823) | 316 | 62% |
+| both, identical | patient6-m15 | 20 | 85% (79–92) | 82% (73–91) | 39% (36–42) | 1.80× / 1.60× | 1 in 101 (94–110) | 7: 1 in 143 (70–295) | 326 | 48% |
+| both, identical | patient6-m15 | 30 | 79% (74–85) | 80% (72–89) | 39% (36–42) | 1.51× / 1.40× | 1 in 66 (61–71) | 16: 1 in 62 (39–101) | 336 | 42% |
+| big-fortune | chasedraw | 10 | 124% (116–131) | 122% (109–137) | 53% (50–56) | 2.02× / 1.90× | 1 in 148 (140–157) | 6: 1 in 167 (77–363) | 274 | 43% |
+| big-fortune | chasedraw | 20 | 114% (109–120) | 115% (104–127) | 65% (62–68) | 1.43× / 1.40× | 1 in 60 (58–63) | 17: 1 in 59 (37–94) | 286 | 31% |
+| big-fortune | chasedraw | 30 | 112% (107–116) | 107% (99–116) | 70% (67–73) | 1.26× / 1.23× | 1 in 37 (36–39) | 21: 1 in 48 (31–73) | 294 | 25% |
+| pair | simple | 10 | 80% (72–87) | 73% (65–83) | 29% (26–32) | 2.32× / 2.20× | 1 in 272 (248–300) | 1: 1 in 1,000 (177–5,664) | 266 | 49% |
+| pair | simple | 20 | 78% (73–83) | 73% (66–81) | 34% (31–37) | 1.59× / 1.55× | 1 in 114 (105–124) | 5: 1 in 200 (86–468) | 287 | 31% |
+| pair | simple | 30 | 83% (79–88) | 81% (74–89) | 37% (34–40) | 1.37× / 1.33× | 1 in 70 (65–76) | 12: 1 in 83 (48–145) | 308 | 18% |
+| pair | builder | 10 | 123% (116–131) | 122% (109–137) | 51% (48–54) | 2.04× / 1.90× | 1 in 153 (144–163) | 6: 1 in 167 (77–363) | 274 | 42% |
+| pair | builder | 20 | 114% (109–119) | 114% (104–126) | 62% (58–64) | 1.45× / 1.40× | 1 in 63 (61–67) | 16: 1 in 62 (39–101) | 286 | 29% |
+| pair | builder | 30 | 111% (106–115) | 106% (98–115) | 65% (62–68) | 1.27× / 1.27× | 1 in 40 (38–42) | 20: 1 in 50 (33–77) | 294 | 24% |
+| pair | chasehold | 10 | 122% (112–133) | 125% (108–142) | 47% (44–50) | 2.22× / 2.00× | 1 in 165 (155–176) | 7: 1 in 143 (70–295) | 414 | 48% |
+| pair | chasehold | 20 | 115% (108–124) | 117% (105–131) | 61% (58–64) | 1.51× / 1.40× | 1 in 57 (48–66) | 19: 1 in 53 (34–82) | 448 | 34% |
+| pair | chasehold | 30 | 113% (107–119) | 109% (99–118) | 66% (63–69) | 1.32× / 1.23× | 1 in 36 (31–40) | 22: 1 in 45 (30–69) | 478 | 27% |
+
+**500+: none** in 18,000 big-fortune runs or 12,000 pair runs. Median 200+ prize: `simple` 265 / 282 / 292 and 266 / 284 / 294; skilled bots 272–312.
+
+**Skill gap (exact), 10 / 20 / 30.**
+| Config | Bot ÷ `simple` | Return | How often 200+ comes, × `simple` |
+| --- | --- | --- | --- |
+| big-fortune | builder | 1.52 (1.40–1.65) / 1.44 (1.35–1.52) / 1.28 (1.21–1.34) | 1.69 / 1.72 / 1.61 |
+| big-fortune | chasedraw (best) | 1.53 (1.40–1.66) / 1.44 (1.36–1.53) / 1.29 (1.23–1.36) | 1.75 / 1.81 / 1.73 |
+| big-fortune | patient6-m15 | 1.17 (1.04–1.32) / 1.08 (0.99–1.18) / 0.92 (0.85–0.99) | 1.01 (0.90–1.12) / 1.08 (0.98–1.18) / 0.97 (0.89–1.06) |
+| pair | builder | 1.54 (1.38–1.74) / 1.46 (1.35–1.60) / 1.33 (1.24–1.43) | 1.78 / 1.79 / 1.74 |
+| pair | chasehold | 1.53 (1.35–1.74) / 1.48 (1.35–1.64) / 1.36 (1.26–1.47) | 1.65 / 1.99 / 1.96 |
+| pair | patient6-m15 | 1.18 (1.02–1.36) / 1.10 (0.99–1.22) / 0.95 (0.87–1.04) | 1.06 / 1.13 / 1.05 |
+
+**Pass mark**, exact figures at 10 / 20 / 30. P pass, F fail, ~ the interval crosses the limit.
+| Line | | big-fortune | pair |
+| --- | --- | --- | --- |
+| `simple` 200+ in 1 in 60 to 250 | Must | F~ / P / P | F~ / P / P |
+| Skilled 200+ at least as often, at most 3× | Must | builder, chasedraw P; patient6-m15 P~ / P~ / F~ (level with `simple`) | P (patient6-m15 P~) |
+| Median 200+ prize 200–350 | Must | P / P / P | P / P / P |
+| `simple` return 75–95% | Want | P / P / P | P~ / P~ / P |
+| `simple` net win 25–40% | Want | P / P / F~ (40.4%) | P / P / P |
+| Average ordinary win 2–3× | Want | P / F / F | P / F / F |
+| Best skilled at most 130% | Want | P~ / P / P | P~ / P / P |
+| Best skilled ÷ `simple` at most 1.7 | Want | P / P / P | P~ / P / P |
+| 20 and 30 within 15 points of 10 | Want | `simple` −2, +6 P; builder −9, −13 P / P~; chasedraw −9, −12 P / P~; patient6-m15 −9, −15.1 P~ / F~ | `simple` −2, +3 P; builder −9, −13 P / P~; chasehold −7, −9 P / P~; patient6-m15 as left |
+| No run above about 2,000 | Want | P (max 336) | P (max 478) |
+
+**The draw, checked.** From the code: `rand(78)` is uniform over 0–77 and maps to 78 different cards; the first 1, 2 or 3 win at 10, 20, 30; it runs only when the prize is above the stake and adds exactly 250. Two details: a winning Last call or Ragnarok also draws, and the 343 jackpot never does (the rule text doesn't say so).
+- Forced draws, 200,000 a stake: hits 2,569 / 5,066 / 7,904, expected 2,564 / 5,128 / 7,692. Card spread fits uniform (chi-square 76 / 88 / 73 on 77 degrees). No draw at or below the stake.
+- `simple` in the study ran cold: 5 / 19 / 38 hits, expected 11.6 / 27.5 / 46.6 (exact binomial p = 0.05 / 0.12 / 0.23; the stakes share seeds, so this is about one unlucky sample, not three). Skilled rows: p 0.28 to 1.0.
+- Independent check, `simple`, 6,000 runs a stake on separate seeds (110001, 120001, 130001 on): 21 / 59 / 108 hits, expected 24.2 / 55.9 / 95.3 (p = 0.61 / 0.64 / 0.19). So the cold run was luck. Its exact returns, 84 / 82 / 89%, agree with the table.
+
+**How long until a casual player sees a smash** (arithmetic from the exact rate, `simple`, big-fortune):
+| Stake | Half of players by run | 90% by run |
+| --- | --- | --- |
+| 10 | 179 (169–188) | 594 (562–626) |
+| 20 | 75 (72–79) | 250 (239–262) |
+| 30 | 44 (42–46) | 147 (141–154) |
+
+**Against today's rules** (200+ rate, seeds 60001–61000, table above): `simple` 0.0 / 0.1 / 0.1% → 0.39 / 0.92 / 1.55%. `builder` 0.4 / 0.6 / 1.0% → 0.65 / 1.6 / 2.5%. `patient6-m15` 2.2 / 2.9 / 3.3% → 0.39 / 0.99 / 1.5%: the most patient player loses over half of today's big wins, and the 500+ ones.
+
+**What moved from the theorist's run** (exact returns, seeds 83001 on)
+- `patient6-m15` fell from 117 / 97 / 90% to 94 / 85 / 79%; at 10 the difference is −22 (−35 to −9). Same bot and file, so sampling; pool both before quoting it.
+- `chasehold` at 10 fell from 139% to 122% (−32 to −1), so the pair's one failed "best skilled" line now passes. `builder`, `chasedraw` and `simple` are 2–9 points lower, none clearly.
+- Stake 10 casual smash rate is on the line: 1 in 242 there, 1 in 258 here, 1 in 248 in the independent check.
+
+**The pair barely exists for casual players.** On the same seeds it changed 2 / 2 / 1 of 1,000 `simple` runs, for 58 to 106 credits, and 1 in 1,000 for `builder`. The hunter got a 200+ from it in 0 / 2 / 3 runs of 1,000.
+
+**Think, not measured.** `big-fortune` is the one to show Aush. Stake 10 needs slightly better odds if 1 in 250 is firm.
+
+**Trust least:** the `patient6-m15` returns, then any "seen" 200+ rate at stake 10 (1 to 7 hits a row).
+
+**Reproduce.** `V=lab-kit/reports/variants` (gitignored). `node $V/stat-confirm.mjs $V/big-fortune.html simple 10,20,30 3000 90001 4 bfc-bf-simple` (arguments: game, players, stakes, runs, first seed, jobs, name), then `python3 $V/stat-confirm.py`. The runner is `batch.mjs` plus a log of the card; it matched the theorist's prizes on 720 of 720 runs. Forced draws: `stat-draw.mjs`. Rows: `lab-kit/reports/bfc-*.csv`.
+
 ## Limits
 - Bots are not people. No human runs are logged, so nobody knows which bot is the typical player.
 - `builder` looks one move ahead, so true expert play is higher still.
@@ -211,3 +297,4 @@ About 1,000 `builder` runs take 15 s on 4 cores. Output goes to `lab-kit/reports
 ## Log
 - 2026-12-23: filled from lab runs; new bots, statistics and trace tools.
 - 2026-12-23: added "Gap finalists, confirmed": four configs on fresh seeds 60001–61000, because screening reused its tuning seeds. Stake 15 re-measured: 101% for `simple`, not 81%.
+- 2026-12-24: added "Big wins finalists, confirmed": both Fortune card builds on fresh seeds 90001 on, because Aush needs numbers that were not used for tuning.
