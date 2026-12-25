@@ -76,6 +76,10 @@ Every recommendation says how it sits against this line.
 
 Known open problem: higher stakes return less than stake 10 because Lot does not scale with the stake.
 
+## Current handoff
+
+Game rules work is handed over in `../handoff/rules-balance/`: `SPEC.md` for rules and targets, `HANDOFF.md` for status and the next step.
+
 ## The lab (numbers come from here, not from guesses)
 
 `lab-kit/` needs only Node 20+. Run everything from `lab-kit/`.
