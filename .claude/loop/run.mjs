@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Work loop runner: one fresh Claude session per block. Run it from the repo root, signed in to Claude Code.
-//   node .claude/loop/run.mjs --handoff research/handoff/<slug>/HANDOFF.md [--blocks 4] [--model NAME] [--budget USD per block] [--sync no]
+//   node .claude/loop/run.mjs --handoff research/handoff/<slug>/HANDOFF.md [--blocks 4] [--model NAME] [--budget USD per block] [--sync no] [--shared BRANCH]
 // Each block reads only the spec and HANDOFF.md, does the single next step, checks, commits, updates HANDOFF.md and ends.
-// Before a block it pulls the latest main into your branch; after it, it pushes that branch. It never works on or pushes to main.
+// Before a block it pulls the latest shared branch (sharedBranch in config.json) into your work branch; after it,
+// it pushes the work branch. It never works on or pushes to the shared branch or main.
 // It skips both when the folder has no "origin" (a local or shared folder), or with --sync no.
 // It goes on only while HANDOFF.md says "Status: ready". It stops and says why when:
 //   the status changes, the guard left a STOP flag for an error or compactions, a block crashes twice in a row,
@@ -28,13 +29,14 @@ const flags = () => { try { return fs.readFileSync(path.join(stateDir, 'STOP.jso
 
 const git = (...x) => { const r = spawnSync('git', x, { encoding: 'utf8' }); return { ok: r.status === 0, out: ((r.stdout || '') + (r.stderr || '')).trim() } }
 const sync = a.sync !== 'no' && git('remote', 'get-url', 'origin').ok
+const shared = a.shared || cfg.sharedBranch || 'main'
 const branch = sync ? git('symbolic-ref', '--short', 'HEAD').out : ''
-if (sync && (!git('symbolic-ref', '-q', 'HEAD').ok || /^(main|master)$/.test(branch))) end(7, 'switch to a work branch first. Blocks never commit or push to main.')
+if (sync && (!git('symbolic-ref', '-q', 'HEAD').ok || ['main', 'master', shared.toLowerCase()].includes(branch.toLowerCase()))) end(7, `switch to a work branch first. Blocks never commit or push to main or ${shared}.`)
 function pull() {
-  let r = git('fetch', 'origin', 'main'); if (!r.ok) end(7, 'could not pull main: ' + r.out)
+  let r = git('fetch', 'origin', 'refs/heads/' + shared); if (!r.ok) end(7, `could not pull ${shared}: ` + r.out)
   if (git('merge-base', '--is-ancestor', 'FETCH_HEAD', 'HEAD').ok) return
   r = git('merge', '--no-edit', 'FETCH_HEAD')
-  if (!r.ok) { git('merge', '--abort'); end(7, `the latest main does not merge cleanly into ${branch}: ` + r.out) }
+  if (!r.ok) { git('merge', '--abort'); end(7, `the latest ${shared} does not merge cleanly into ${branch}: ` + r.out) }
 }
 function push() {
   const r = git('push', '-u', 'origin', `HEAD:refs/heads/${branch}`)

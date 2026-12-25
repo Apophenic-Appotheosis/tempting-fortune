@@ -25,9 +25,9 @@ Run as the main session: `claude --agent tf-orchestrator` from the repo root, or
 
 Quality drops as the context fills, usually from 50 to 65%. So work in blocks, and stop on a task boundary or context fill first. The clock is only a backstop.
 
-1. **Pull first.** A block that works in the repo starts from the latest `main`: `git fetch origin main`, then merge it into your work branch. If it conflicts and the fix isn't obvious, stop and tell Aush.
+1. **Pull first.** A block that works in the repo starts from the latest shared branch, named as `sharedBranch` in `.claude/loop/config.json`: fetch it, then merge it into your work branch. If it conflicts and the fix isn't obvious, stop and tell Aush.
 2. **One block = one scoped task** with one clear milestone, at most about 60% context or 30 to 45 minutes. If the next step won't fit, split it before you start.
-3. **Checkpoint before you stop:** run the checks, update `research/handoff/<slug>/HANDOFF.md`. Keep it under a page: a `Status:` line (`ready`, `waiting on Aush: <what>` or `done`), what's done, exact paths and branch, test results, and `## Next step` with a single step. Rules and targets go word for word in `SPEC.md` beside it, not in the handoff. Then commit and push your own branch, never `main`. Under `run.mjs` the runner pulls and pushes, so only commit. Work that lives only in the shared project folder or a local folder needs neither.
+3. **Checkpoint before you stop:** run the checks, update `research/handoff/<slug>/HANDOFF.md`. Keep it under a page: a `Status:` line (`ready`, `waiting on Aush: <what>` or `done`), what's done, exact paths and branch, test results, and `## Next step` with a single step. Rules and targets go word for word in `SPEC.md` beside it, not in the handoff. Then commit and push your own branch, never the shared branch or `main`. Under `run.mjs` the runner pulls and pushes, so only commit. Work that lives only in the shared project folder or a local folder needs neither.
 4. **Hard reset:** the next block is a fresh session that reads only the spec and `HANDOFF.md`. Compact at most twice, and only to finish a milestone.
 5. **Loop breaker:** if the same error fails 2 to 3 times in a row, stop. Set `Status: waiting on Aush: <the error>`, write what you tried, and tell Aush. Don't rename or reword a command to get round the count.
 

@@ -12,12 +12,12 @@ Bring the best skilled bot's return at a 1-coin stake down from about 112% to 10
 
 - v0.7.1 is built: coins, exchange, Fortune draw, practice run, stepping reels, runaway Pots, and the face-down Major fix.
 - The trick of hiding a cash-out offer so the Pot keeps growing is closed.
-- The work loop is in the team's kit: `.claude/loop/README.md`. It pulls the latest `main` before each block and pushes the work branch after it.
+- The work loop is in the team's kit: `.claude/loop/README.md`. It pulls the latest `Rodeo` before each block and pushes the work branch after it.
 
 ## Where things are
 
 - Repo: `apophenic-appotheosis/tempting-fortune`. PR 2 (casino-7) was merged into `main` on 2026-12-24, 8:28 PM Chicago, by Aush's account. `main` and `casino-7` then had identical files, v0.7.1 included (`8cf6e40`).
-- **Branch for the next block:** `claude/project-thread-9dx0am`, started again from `main`. It carries the work loop and this handoff, in PR 3. Once that is merged, start again from `main`. Don't use `casino-7`: pushes there no longer reach `main`.
+- **Branch for the next block:** `claude/project-thread-9dx0am`, with PR 3 into `Rodeo`, the shared branch for now. Aush merges `Rodeo` into `main` once it's stable. When PR 3 is merged, start again from `Rodeo`. Don't use `casino-7`: pushes there no longer reach `main` or `Rodeo`.
 - Rules and tunable numbers: `index.html`, the `TUNE` block at the top.
 - Full results: `research/reports/2026-12-25-v0.7-standard.md`
 - Bots: `research/sims/bots-adapted.mjs`. Casual is `coinsimple`, skilled is `coin0-m15-m5-x`, the trick is `coin0-m15-m5-x:dodge`.

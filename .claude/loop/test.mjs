@@ -64,18 +64,21 @@ else for (const [name, mode, status, code, blocks] of [
 if (process.platform !== 'win32') {
   const sh = (cmd, cwd) => { const r = spawnSync('sh', ['-c', cmd], { cwd, encoding: 'utf8' }); if (r.status) throw new Error(cmd + r.stderr); return r.stdout.trim() }
   const id2 = 'git config user.name t && git config user.email t@example.invalid'
-  const go = (name, prep, mode, code, test) => {
+  const go = (name, prep, mode, code, test, shared = 'main') => {
     const d = fs.mkdtempSync(path.join(tmp, 'g-'))
     sh(`git init -q --bare -b main o.git && git clone -q o.git w 2>/dev/null && git clone -q o.git x 2>/dev/null; cd w && ${id2} && git checkout -qB main && printf 'Status: ready\\n## Next step\\nstep 1\\n' > H.md && echo a > f && git add -A && git commit -qm one && git push -q origin main && git checkout -qb work && cd ../x && ${id2} && git pull -q origin main && echo b > f && git commit -qam two && git push -q origin HEAD:main`, d)
     if (prep) sh(prep, d + '/w')
     const main = sh('git rev-parse main', d + '/o.git')
-    const r = spawnSync('node', [path.join(here, 'run.mjs'), '--handoff', 'H.md'], { cwd: d + '/w', encoding: 'utf8', env: { ...process.env, TF_CLAUDE: fake, MODE: mode, HAND: 'H.md', TF_LOOP_STATE: path.join(d, 'state') } })
+    const r = spawnSync('node', [path.join(here, 'run.mjs'), '--handoff', 'H.md', '--shared', shared], { cwd: d + '/w', encoding: 'utf8', env: { ...process.env, TF_CLAUDE: fake, MODE: mode, HAND: 'H.md', TF_LOOP_STATE: path.join(d, 'state') } })
     const got = { code: r.status, out: r.stdout + r.stderr, mainSame: main === sh('git rev-parse main', d + '/o.git'), pushed: sh('git rev-parse -q --verify work || true', d + '/o.git'), head: sh('git rev-parse HEAD', d + '/w'), f: fs.readFileSync(d + '/w/f', 'utf8').trim() }
     check(name, got.code === code && got.mainSame && test(got), got)
   }
   go('Sync: pulls main first, pushes only its own branch', '', 'commit', 0, g => g.f === 'b' && g.pushed === g.head)
   go('Sync: refuses to work on main', 'git checkout -q main', 'commit', 7, g => !g.pushed)
   go('Sync: stops on a merge conflict and leaves the branch as it was', 'echo c > f && git commit -qam mine', 'commit', 7, g => g.f === 'c' && !g.pushed)
+  const team = 'git push -q origin main:Team && git fetch -q && git checkout -qb t origin/Team && echo t > f && git commit -qam t && git push -q origin t:Team && git checkout -q work'
+  go('Sync: pulls the shared branch that is set, not main', team, 'commit', 0, g => g.f === 't' && g.pushed === g.head, 'Team')
+  go('Sync: refuses to work on the shared branch', team + ' && git checkout -qb Team', 'commit', 7, g => !g.pushed, 'Team')
   go('Sync: skipped in a folder with no origin', 'git remote remove origin', 'commit', 0, g => g.f === 'a' && !g.pushed)
 }
 fs.rmSync(tmp, { recursive: true, force: true })
