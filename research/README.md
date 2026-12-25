@@ -4,7 +4,8 @@ The Tempting Fortune team. `tf-orchestrator` (`.claude/agents/tf-orchestrator.md
 
 | Agent | Lanes | Dossiers |
 | --- | --- | --- |
-| `tf-statistician` | Math + Game Economy | `math.md`, `game-economy.md` |
+| `tf-statistician` | Math of runs | `math.md` |
+| `tf-economist` | Coins over days and weeks | `game-economy.md` |
 | `tf-skinner` | Behavior + Playtesting | `behavior.md`, `playtesting.md` |
 | `tf-designer` | Design | `design.md` |
 | `tf-theorist` | Strategy and exploits | Exploit log in the `exploit-hunting` skill |

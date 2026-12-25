@@ -5,12 +5,13 @@ Which agent has which tool, where it runs and how to run it. The orchestrator ke
 **Tested** = run in the cloud session on 2026-12-23 with the result shown. Nothing here was tested on Aush's PC. Paths are from the repo root. `GD` = `skill-picks-20261220/ai-game-designer/plugins/game-designer/skills`.
 
 ## Agents
-All four specialists ran live from the orchestrating session on 2026-12-23 (skill gap study) through the Agent tool. They took 4 to 42 minutes each.
+The first four specialists ran live from the orchestrating session on 2026-12-23 (skill gap study) through the Agent tool. They took 4 to 42 minutes each.
 
 | Agent | File | Skill book | Owns | Start it for |
 | --- | --- | --- | --- | --- |
 | `tf-orchestrator` | `.claude/agents/tf-orchestrator.md` | `research-method` | `sources.md`, `assumptions.md`, `reports/`, this file | Any study; new evidence and tools (it was `tf-researcher`) |
-| `tf-statistician` | `.claude/agents/tf-statistician.md` | `game-stats` | `math.md`, `game-economy.md` | Any number |
+| `tf-statistician` | `.claude/agents/tf-statistician.md` | `game-stats` | `math.md` | Any number about runs |
+| `tf-economist` | `.claude/agents/tf-economist.md` | `coin-economy` | `game-economy.md`, `wallets.py` | Wallets, income, prices |
 | `tf-skinner` | `.claude/agents/tf-skinner.md` | `reward-psychology` | `behavior.md`, `playtesting.md` | Loops, harm, playtests |
 | `tf-theorist` | `.claude/agents/tf-theorist.md` | `exploit-hunting` | Exploit log | Best play, exploits |
 | `tf-designer` | `.claude/agents/tf-designer.md` | `cabinet-design` | `design.md` | Screens, art, sound direction |
@@ -26,11 +27,12 @@ All four specialists ran live from the orchestrating session on 2026-12-23 (skil
 | Statistician | Statistics | `python3 research/sims/stats.py summary\|compare\|wallet\|feel FILE` | Python 3 only | Self-test passes |
 | Theorist, Statistician | Adapted skilled bots | `node research/sims/bots-adapted.mjs --name x --players patient6-m15 ...` | Node | Works. `stats.py` can't read its CSV (no `maxPot` column) |
 | Statistician | Shuffle luck | `node research/sims/luck.mjs --pick 2 ...` | Node | Works |
-| Statistician | Coin ladder wallets | `python3 research/sims/ladder.py --boot 30` | Python 3, numpy | Works; needs `lab-kit/reports/c2-*.csv` |
+| Economist | Two-week wallets, current coin rules | `python3 research/sims/wallets.py --csv A.csv,B.csv --boot 30` (recipe in `coin-economy`) | Python 3, numpy | Works (2026-12-25). Its ledger balances, and the coin rules it uses were checked against v0.7.2 code |
+| Economist | Coin ladder wallets, old rules with trinkets | `python3 research/sims/ladder.py --boot 30` | Python 3, numpy | Works; needs `lab-kit/reports/c2-*.csv` |
 | Theorist | Rule variants | `patch -p1` a copy of `index.html` with `research/sims/variants/*.patch` | patch | Rebuild exactly |
 | Theorist | Run tracer | `node research/sims/trace.mjs rider0 30 485` | Node | Works |
 | Statistician | balance-sim 0.4.0 (MIT) | `node skill-picks-20261220/balance-sim/scripts/runner.mjs --adapter research/sims/balance-sim/adapter.mjs --runs 60 --personas random,smart --out lab-kit/reports/bs`, then `analyze.mjs` with `targets.json` | Node | Own tests 31 of 31; runs our game through the adapter. Judges win rate, not payout: second opinion only |
-| Statistician | Economy model (ai-game-designer 1.11.0, MIT) | `python3 GD/balance-economy/scripts/economy_sim.py config.json --out DIR` | Python 3; charts need matplotlib | Runs its example. No Tempting Fortune config yet |
+| Economist | Economy model (ai-game-designer 1.11.0, MIT) | `python3 GD/balance-economy/scripts/economy_sim.py config.json --out DIR` | Python 3; charts need matplotlib | Runs its example. No Tempting Fortune config yet |
 | Skinner | Fun curve | `python3 GD/fun-curve/scripts/fun_curve.py beats.csv --out DIR --no-plot` | Python 3 | Works on a sample run |
 | Skinner | Playtest report | `python3 GD/design-review/scripts/playtest_report.py log.csv --out DIR` | Python 3 | Runs its example. No real log yet |
 | Skinner | Dark-pattern and playtest guides | Read `GD/design-review/references/` | – | Read |
@@ -56,4 +58,4 @@ No tool needs an account, a key or a paid service. Packs are read in place, so n
 ## Missing
 - **Human play data.** No logger in the game, no sessions recorded.
 - matplotlib and Pillow aren't installed in the cloud. Optional; only for charts.
-- The sixth role still has no name.
+- One roster role still has no name.
