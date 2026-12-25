@@ -1,0 +1,1 @@
+{ "targetPersona": "smart", "tolerance": 0.05, "curve": { "start": 0.33, "end": 0.33, "shape": "linear" } }

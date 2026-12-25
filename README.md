@@ -1,4 +1,4 @@
-# Tempting Fortune v0.5.4
+# Tempting Fortune v0.7.1
 
 A virtual slot-machine arcade cabinet built on tarot cards. Play-credit only: no real money.
 
@@ -14,7 +14,32 @@ Start with Practice · Drive All or Jackpot · Final Moon Phase. The Major Arcan
 
 Review targets include payout settlement, Moon timing, Ragnarok, card movement, wallet persistence across tabs and readability. The current prototype is a play-credit game. There is no payment service.
 
-Known limitations include a potential stale-save overwrite with concurrent tabs and a practice hint that can remain after defeating Death. The source preserves the published version for review.
+Known limitations include a practice hint that can remain after defeating Death.
+
+## What changed in v0.7
+
+The standard coin rules. Trinkets are not in yet.
+
+- **Coins:** Tolcen, Alum, Oric, Lün and Lat, each worth 5 of the one before. Stake 1 to 4 of one kind. Each coin puts 10 points in the Pot, and a cash-out pays 1 coin of that kind per full 10 points. Exchange 5 for 1 either way between runs. You begin with 3 Tolcen and get 1 a day; 5 Moon tokens trade for 1 Tolcen. There is no rescue coin.
+- **Practice run:** a full run with the normal rules, no coins in or out.
+- **Fortune draw:** each run opens with a number from 1 to 240. Each coin staked is one winning number, and a hit pays 25 coins at once.
+- **Devil and Emperor** both upright in the spread: a cash-out pays twice the Lot, up to 2,000 points.
+- **Reels** travel a set number of steps from where they stopped, instead of drawing a card at random. Ranges are provisional.
+- **Pot:** it grows by 3 or 4 points a spin at most. From round 2 that limit is off for any spin you pull while you are behind, so Pots can run away.
+- A face-down Major no longer shows its rule text when tapped.
+
+Everything tunable is in the `TUNE` block at the top of the script.
+
+## What changed in v0.6.0
+
+Phase 1 fairness and free-credit fixes:
+
+- A run lasts at most 20 spins: 5 rounds of 4. After spin 20 the lever jams for final management, and **Last call** settles the run like Ragnarok (Lot above Pot pays the Pot, otherwise nothing).
+- Cashing out for less than your stake is no longer called a win. The button reads "Take back X of Y" and the result says how much of the stake was lost.
+- A jackpot cash-out pays the 343 it shows, not the current Pot.
+- The daily 10 credits are paid once per new day. Moving the device clock back and forward no longer pays again, and missed days are not paid in arrears.
+- A second tab can no longer overwrite a newer save. Each save carries a revision number; a stale tab takes the newer game instead of overwriting it, and tabs refresh on focus or when another tab saves.
+- Payout numbers live in one `TUNE` settings block at the top of the script (stakes, token value, daily credit, Moon payouts, Death timers, jackpot, spin limit, optional Moon token caps). Token caps are off by default: the plan is to make tokens worth spending rather than to limit them.
 
 ## Test lab
 

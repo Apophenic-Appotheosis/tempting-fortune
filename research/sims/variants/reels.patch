@@ -1,0 +1,66 @@
+--- a/index.html
++++ b/index.html
+@@ -3,7 +3,9 @@
+ function wash(a){for(let i=a.length-1;i;i--){let j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+ // Tuning: every payout number the economy depends on, in one place. The lab can
+ // override any of them (globalThis.TUNE_OVERRIDE) to sweep the economy.
+-const TUNE=Object.assign({round:4,rounds:5,stakes:[10,20,30,40],tokenCredits:10,dailyCredits:10,bankruptcyCredits:10,
++const TUNE=Object.assign({
++// Stepping reels per reel: [minimum steps, shortest slowdown, longest slowdown]. null = every card equally likely each spin.
++reelSteps:[[3,0,6],[3,0,6],[4,0,8],[5,0,9]],round:4,rounds:5,stakes:[10,20,30,40],tokenCredits:10,dailyCredits:10,bankruptcyCredits:10,
+ moonRunCap:Infinity,tokenHoldCap:Infinity,moonOnHang:1,moonPhase:[[1,3],[2,4],[1,3]],moonSpreadTick:1,
+ jackpot:343,potCaps:[3,4,4,4],behinds:[30,36,30,24],trinket:1,
+ // Coins. coinPay: a cash-out pays whole coins of the kind staked (tokenCredits points each), rounded down.
+@@ -61,7 +63,7 @@
+ let majors=wash(Array.from({length:20},(_,i)=>i+1)),p=majors.indexOf(19)
+ if(!middle(p%4)){let q=4*rand(5)+1+rand(2);[majors[p],majors[q]]=[majors[q],majors[p]]}
+ majors.forEach((r,i)=>add(4,r,i%4));add(4,0,0);add(4,21,3);g.reels.forEach(wash);let u=g.reels.flat().filter(c=>!c.inv).length;if(!best||u>best.u)best={u,reels:g.reels}}
+-g.reels=best.reels;sel=null;note='Spin to begin.'
++g.reels=best.reels;Object.assign(g,{pos:TUNE.reelSteps?g.reels.map(r=>rand(r.length)):[0,0,0,0],half:[0,0,0,0],trip:[0,0,0,0],at:blank(),ring:blank()});sel=null;note='Spin to begin.'
+ }
+ const ma=(c,r)=>active(c)&&c.s===4&&c.r===r,wild=c=>ma(c,0)||ma(c,3),member=(c,s)=>active(c)&&(c.s===s||wild(c)),round=()=>Math.ceil(g.spin/4)
+ const deck=()=>[...new Set([...g.reels.flat(),...g.hand,...g.pair,...g.hang,...g.sky,...g.dead,...g.w.extra,g.tenant,g.waiting,g.omen].filter(Boolean))],choose=a=>a[rand(a.length)],small=()=>g.reels.findIndex(r=>r.length===Math.min(...g.reels.map(a=>a.length))),suspended=r=>g.hang.find(x=>ma(x,r))
+@@ -69,7 +71,7 @@
+ let e=a.find(x=>ma(x,3)),seen={...e?.memory}
+ for(let q of a.filter(x=>x.s<4&&x.r===13))seen[q.id]=a.filter(x=>member(x,q.s)).length
+ return Object.values(seen).reduce((t,x)=>t+x,0)}
+-function memorize(){let e=findMA(3);if(!e){g.empress=false;return}
++function memorize(){track();let e=findMA(3);if(!e){g.empress=false;return}
+ if(!g.empress||!e.memory)e.memory={}
+ g.empress=true
+ for(let q of all().filter(x=>x.s<4&&x.r===13))e.memory[q.id]=all().filter(x=>member(x,q.s)).length}
+@@ -225,7 +227,25 @@
+ }
+ for(let x of g.hand)if(ma(x,18)&&!x.inv&&tick)coins(TUNE.moonSpreadTick)
+ judgement()}
++// Stepping reels: reel i rolls TUNE.reelSteps[i] = [minimum, shortest slowdown, longest slowdown] stops, evenly drawn.
++// g.pos = the stop each reel rests on, g.half = 1 on the second stop of a wide Pentacle, g.trip = stops rolled last time,
++// g.ring = card ids in order after the pointer, so the pointer keeps its place when its card leaves the reel. null = the old even pick.
++function track(only){if(!TUNE.reelSteps||!g.live)return
++for(let i of only==null?lanes:[only]){let r=g.reels[i],p=g.draw[i]?r.indexOf(g.draw[i]):-1;if(p<0)continue
++if(r[p].id!==g.at[i]){g.at[i]=r[p].id;g.half[i]=0}
++g.pos[i]=p;g.ring[i]=[...r.slice(p+1),...r.slice(0,p)].map(c=>c.id)}}
++function roll(i){
++let r=g.reels[i],star=suspended(17),stops=[],first=[];if(!r.length)return null
++track(i);r.forEach((c,k)=>{first.push(stops.length);stops.push([c,0]);if(star&&c.s===3)stops.push([c,1])})
++let here=g.draw[i]?r.indexOf(g.draw[i]):-1,from
++if(here>=0)from=first[here]+(star&&r[here].s===3?g.half[i]:0)
++else if(g.ring[i]){let id=g.ring[i].find(id=>r.some(c=>c.id===id)),k=r.findIndex(c=>c.id===id);from=k<0?rand(stops.length):first[k]-1}
++else from=first[g.pos[i]%r.length]
++let [min,lo,hi]=TUNE.reelSteps[i],n=min+lo+rand(hi-lo+1),[c,half]=stops[(from+n+stops.length)%stops.length],p=r.indexOf(c)
++g.trip[i]=n;g.pos[i]=p;g.half[i]=half;g.at[i]=c.id;g.ring[i]=[...r.slice(p+1),...r.slice(0,p)].map(c=>c.id)
++return c}
+ function sample(i){
++if(TUNE.reelSteps)return roll(i)
+ let a=g.reels[i];return choose(suspended(17)?a.concat(a.filter(c=>c.s===3)):a)||null}
+ function newDraw(i){
+ let c=g.draw[i];if(!active(c)||c.s!==4||c.r<14)return
+@@ -261,7 +281,7 @@
+ if(old&&z==='hand')return false
+ if(z==='hang'&&old)drop(i)
+ takeOut(x);x.hidden=false
+-if(z==='draw'){insert(x,i);g.draw[i]=x}
++if(z==='draw'){insert(x,i);g.draw[i]=x;track(i)}
+ if(z==='hang')hang(x,i)
+ if(z==='hand')g.hand[i]=x
+ if(z==='pair'){if(g.pair[0]&&g.pair[0]!==x)insert(g.pair[0],g.pair[0].home);g.pair[0]=x}

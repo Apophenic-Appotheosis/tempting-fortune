@@ -1,0 +1,102 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Mock-up · Lot split</title><style>
+/* Look copied from index.html v0.6.0. Smallest text 16px, targets 44px+, no outside requests. */
+*{box-sizing:border-box}
+body{margin:0;color:#f5e7d2;background:radial-gradient(ellipse at 50% 30%,#362344,transparent 65%),#100e1b;font:16px/1.25 Georgia,serif;min-height:100vh}
+main{max-width:760px;margin:auto;padding:6px;text-align:center;display:grid;gap:6px}
+button{font:inherit;cursor:pointer;color:#f5e5ca;border:1px solid #95775c;border-radius:7px;background:#322641;padding:4px 10px;min-height:44px}
+button:hover:not(:disabled),button:focus-visible,.selected{outline:3px solid #efc785;outline-offset:-1px}
+.mock{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:4px 6px;background:#100e1b;border-bottom:1px dashed #cfbca7}
+.mock button{background:#100e1b;border-style:dashed;border-color:#cfbca7;font-family:system-ui,sans-serif;padding:4px}
+.mock button[aria-pressed=true]{background:#f5e7d2;color:#100e1b;border-style:solid}
+h1{font-size:22px;font-weight:400;font-variant:small-caps;letter-spacing:.04em;margin:0;color:#f8d591;line-height:1.1}
+.sub{color:#cfbca7}
+.panel{border:1px solid #96734d;border-radius:12px;background:#100c1cb0;padding:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.side{text-align:left;padding:2px 6px;min-width:0}
+.side+.side{border-left:1px solid #96734d;padding-left:10px}
+.side h2{font:inherit;color:#cfbca7;margin:0}
+.verdict{font-size:20px;color:#f5e7d2;white-space:nowrap}
+.verdict.up{color:#9ee3cd}
+.line{display:flex;justify-content:space-between;align-items:baseline;margin-top:3px}
+.line b{font-size:20px;font-weight:400;color:#f8d591}
+.track{height:14px;background:#1d1627;border:1px solid #96734d;border-radius:3px;display:flex;overflow:hidden}
+.pot{background:#edbc75}
+.solid{background:#f5e7d2}
+.stripe{background:repeating-linear-gradient(45deg,#b1a3bc 0 3px,#211a39 3px 7px)}
+.added{background:#f5e7d2}.solid+.added{border-left:3px solid #211a39}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.key{display:flex;align-items:center;gap:6px}
+.sw{flex:none;display:inline-block;width:14px;height:14px;border:1px solid #f5e7d2;border-radius:2px;vertical-align:-2px}
+.sw.none{border-style:dashed}
+.same{border-top:1px solid #776047;margin:6px 0 0;padding-top:5px}
+.board{display:grid;gap:4px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 2px;text-align:left}
+.head .sub{text-align:right}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.card{width:100%;padding:4px 1px;display:flex;align-items:center;justify-content:space-between;flex-direction:column;min-height:124px;line-height:1.1;background:radial-gradient(ellipse at center,var(--bg),#16121f 85%);border:1px solid var(--ink);border-radius:7px;box-shadow:inset 0 0 0 3px #16121f,inset 0 0 0 4px #ffffff28;color:var(--ink);overflow-wrap:anywhere}
+.card svg{width:40px;height:40px;flex:none}.card i{color:#ffdfb0;white-space:nowrap}
+.inv svg{transform:rotate(180deg)}.inv i{color:#ffa6ac;background:#100e1b;border-radius:4px;padding:0 3px}
+.spread .card{min-height:84px}.spread .card svg,.gal .card svg{display:none}
+.gal .card{min-height:44px;justify-content:center}
+.empty{border:1px dashed #a08fa9;color:#b1a3bc;background:#1d162780;box-shadow:none;justify-content:center}
+.ghost{border:2px dashed #efc785;box-shadow:none}
+.chip{white-space:nowrap;display:inline-flex;align-items:center;gap:5px;background:#100e1b;color:#f5e7d2;border-radius:4px;padding:1px 6px}
+.msg{padding:6px 8px;background:#382944;border-radius:8px;min-height:84px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.acts{display:grid;grid-template-columns:1fr auto;gap:8px}
+.bar{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px}
+.bar button{min-height:48px}
+.gold{background:linear-gradient(110deg,#edbc75,#ffe3ad);color:#2b1720;font-weight:bold}
+button:disabled{cursor:default;background:#1d1627;color:#b1a3bc;border-style:dashed;font-weight:400}
+@media(min-width:900px){
+main{max-width:1080px;padding:16px;gap:16px;grid-template-columns:430px 1fr;grid-template-areas:"h h" "p b" "m b" "c b" ". b";grid-template-rows:auto auto auto auto 1fr}
+.mock{max-width:1080px;margin:auto}
+header{grid-area:h}.panel.bal{grid-area:p;padding:12px}.board{grid-area:b;gap:10px;padding:14px}.msg{grid-area:m;padding:14px}.bar{grid-area:c}
+h1{font-size:34px}.card{font-size:18px;min-height:176px}.card svg{width:64px;height:64px}.spread .card{min-height:112px}.track{height:18px}.verdict,.line b{font-size:24px}.line{margin-top:8px}
+}
+</style>
+<nav class="mock" aria-label="Mock-up states"></nav><main id="app"></main>
+<script>
+// Every number below was produced by the game's own code in index.html v0.6.0, run in lab-kit's engine
+// (stake 10). See research/notes/2026-12-23-gap-designer.md for seeds. Nothing is calculated by hand here:
+// base = the table right after the spin, pull[i] = the same table after the game's own Pull on reel i.
+const DATA=[
+{"stake":10,"seed":51,"base":{"pot":32,"lot":22,"stays":0,"spin":1,"win":false,"boost":0,"draw":[{"name":"Ace Cups","s":2,"inv":false},{"name":"9 Pentacles","s":3,"inv":false},{"name":"Queen Swords","s":0,"inv":false},{"name":"4 Swords","s":0,"inv":true}],"hand":[null,null,null,null],"hang":[null,null,null,null],"drawT":[9,5,12,-4],"stayT":[0,0,0,0]},"pull":{"0":{"pot":32,"lot":13,"stays":0,"spin":1,"win":false,"boost":0,"slot":0,"draw":[null,{"name":"9 Pentacles","s":3,"inv":false},{"name":"Queen Swords","s":0,"inv":false},{"name":"4 Swords","s":0,"inv":true}],"hand":[{"name":"Ace Cups","s":2,"inv":false},null,null,null],"hang":[null,null,null,null],"drawT":[0,5,12,-4],"stayT":[0,0,0,0]},"1":{"pot":32,"lot":13,"stays":5,"spin":1,"win":false,"boost":0,"slot":0,"draw":[{"name":"Ace Cups","s":2,"inv":false},null,{"name":"Queen Swords","s":0,"inv":false},{"name":"4 Swords","s":0,"inv":true}],"hand":[{"name":"9 Pentacles","s":3,"inv":false},null,null,null],"hang":[null,null,null,null],"drawT":[0,0,12,-4],"stayT":[5,0,0,0]},"2":{"pot":32,"lot":22,"stays":11,"spin":1,"win":false,"boost":1,"slot":0,"draw":[{"name":"Ace Cups","s":2,"inv":false},{"name":"9 Pentacles","s":3,"inv":false},null,{"name":"4 Swords","s":0,"inv":true}],"hand":[{"name":"Queen Swords","s":0,"inv":false},null,null,null],"hang":[null,null,null,null],"drawT":[9,5,0,-4],"stayT":[11,0,0,0]},"3":{"pot":32,"lot":22,"stays":-4,"spin":1,"win":false,"boost":0,"slot":0,"draw":[{"name":"Ace Cups","s":2,"inv":false},{"name":"9 Pentacles","s":3,"inv":false},{"name":"Queen Swords","s":0,"inv":false},null],"hand":[{"name":"4 Swords","s":0,"inv":true},null,null,null],"hang":[null,null,null,null],"drawT":[9,5,12,0],"stayT":[-4,0,0,0]}}},
+{"stake":10,"seed":1135,"base":{"pot":29,"lot":38,"stays":16,"spin":5,"win":true,"boost":1,"draw":[{"name":"2 Pentacles","s":3,"inv":true},{"name":"Ace Pentacles","s":3,"inv":false},{"name":"Ace Swords","s":0,"inv":true},{"name":"Emperor","s":4,"inv":false}],"hand":[{"name":"Knight Pentacles","s":3,"inv":false},{"name":"7 Pentacles","s":3,"inv":false},{"name":"King Swords","s":0,"inv":false},null],"hang":[{"name":"3 Staves","s":1,"inv":true,"left":3},null,null,null],"drawT":[0,5,-1,17],"stayT":[5,10,1,0]},"pull":{"0":{"pot":29,"lot":38,"stays":16,"spin":5,"win":true,"boost":1,"slot":3,"draw":[null,{"name":"Ace Pentacles","s":3,"inv":false},{"name":"Ace Swords","s":0,"inv":true},{"name":"Emperor","s":4,"inv":false}],"hand":[{"name":"Knight Pentacles","s":3,"inv":false},{"name":"7 Pentacles","s":3,"inv":false},{"name":"King Swords","s":0,"inv":false},{"name":"2 Pentacles","s":3,"inv":true}],"hang":[{"name":"3 Staves","s":1,"inv":true,"left":3},null,null,null],"drawT":[0,5,-1,17],"stayT":[5,10,1,0]},"1":{"pot":29,"lot":38,"stays":21,"spin":5,"win":true,"boost":1,"slot":3,"draw":[{"name":"2 Pentacles","s":3,"inv":true},null,{"name":"Ace Swords","s":0,"inv":true},{"name":"Emperor","s":4,"inv":false}],"hand":[{"name":"Knight Pentacles","s":3,"inv":false},{"name":"7 Pentacles","s":3,"inv":false},{"name":"King Swords","s":0,"inv":false},{"name":"Ace Pentacles","s":3,"inv":false}],"hang":[{"name":"3 Staves","s":1,"inv":true,"left":3},null,null,null],"drawT":[0,0,-1,17],"stayT":[5,10,1,5]},"2":{"pot":29,"lot":38,"stays":16,"spin":5,"win":true,"boost":0,"slot":3,"draw":[{"name":"2 Pentacles","s":3,"inv":true},{"name":"Ace Pentacles","s":3,"inv":false},null,{"name":"Emperor","s":4,"inv":false}],"hand":[{"name":"Knight Pentacles","s":3,"inv":false},{"name":"7 Pentacles","s":3,"inv":false},{"name":"King Swords","s":0,"inv":false},{"name":"Ace Swords","s":0,"inv":true}],"hang":[{"name":"3 Staves","s":1,"inv":true,"left":3},null,null,null],"drawT":[0,5,0,17],"stayT":[5,10,2,-1]},"3":{"pot":29,"lot":38,"stays":33,"spin":5,"win":true,"boost":1,"slot":3,"draw":[{"name":"2 Pentacles","s":3,"inv":true},{"name":"Ace Pentacles","s":3,"inv":false},{"name":"Ace Swords","s":0,"inv":true},null],"hand":[{"name":"Knight Pentacles","s":3,"inv":false},{"name":"7 Pentacles","s":3,"inv":false},{"name":"King Swords","s":0,"inv":false},{"name":"Emperor","s":4,"inv":false}],"hang":[{"name":"3 Staves","s":1,"inv":true,"left":3},null,null,null],"drawT":[0,5,-1,0],"stayT":[5,10,1,17]}}},
+{"stake":10,"seed":100,"base":{"pot":41,"lot":28,"stays":20,"spin":5,"win":false,"boost":0,"draw":[{"name":"King Swords","s":0,"inv":false},{"name":"9 Staves","s":1,"inv":false},{"name":"Page Pentacles","s":3,"inv":true},{"name":"Ace Pentacles","s":3,"inv":false}],"hand":[{"name":"10 Pentacles","s":3,"inv":false},{"name":"Hierophant","s":4,"inv":false},{"name":"4 Pentacles","s":3,"inv":false},null],"hang":[null,null,null,null],"drawT":[1,2,0,5],"stayT":[5,10,5,0]},"pull":{"0":{"pot":41,"lot":28,"stays":21,"spin":5,"win":false,"boost":0,"slot":3,"draw":[null,{"name":"9 Staves","s":1,"inv":false},{"name":"Page Pentacles","s":3,"inv":true},{"name":"Ace Pentacles","s":3,"inv":false}],"hand":[{"name":"10 Pentacles","s":3,"inv":false},{"name":"Hierophant","s":4,"inv":false},{"name":"4 Pentacles","s":3,"inv":false},{"name":"King Swords","s":0,"inv":false}],"hang":[null,null,null,null],"drawT":[0,2,0,5],"stayT":[5,10,5,1]},"1":{"pot":41,"lot":28,"stays":22,"spin":5,"win":false,"boost":0,"slot":3,"draw":[{"name":"King Swords","s":0,"inv":false},null,{"name":"Page Pentacles","s":3,"inv":true},{"name":"Ace Pentacles","s":3,"inv":false}],"hand":[{"name":"10 Pentacles","s":3,"inv":false},{"name":"Hierophant","s":4,"inv":false},{"name":"4 Pentacles","s":3,"inv":false},{"name":"9 Staves","s":1,"inv":false}],"hang":[null,null,null,null],"drawT":[1,0,0,5],"stayT":[5,10,5,2]},"2":{"pot":41,"lot":28,"stays":20,"spin":5,"win":false,"boost":0,"slot":3,"draw":[{"name":"King Swords","s":0,"inv":false},{"name":"9 Staves","s":1,"inv":false},null,{"name":"Ace Pentacles","s":3,"inv":false}],"hand":[{"name":"10 Pentacles","s":3,"inv":false},{"name":"Hierophant","s":4,"inv":false},{"name":"4 Pentacles","s":3,"inv":false},{"name":"Page Pentacles","s":3,"inv":true}],"hang":[null,null,null,null],"drawT":[1,2,0,5],"stayT":[5,10,5,0]},"3":{"pot":41,"lot":33,"stays":30,"spin":5,"win":false,"boost":0,"slot":3,"draw":[{"name":"King Swords","s":0,"inv":false},{"name":"9 Staves","s":1,"inv":false},{"name":"Page Pentacles","s":3,"inv":true},null],"hand":[{"name":"10 Pentacles","s":3,"inv":false},{"name":"Hierophant","s":4,"inv":false},{"name":"4 Pentacles","s":3,"inv":false},{"name":"Ace Pentacles","s":3,"inv":false}],"hang":[null,null,null,null],"drawT":[1,2,0,0],"stayT":[5,10,5,10]}}}]
+const LABEL=['1 First spin','2 Ahead','3 Behind']
+const suits=['Swords','Staves','Cups','Pentacles','Major'],roman=['I','II','III','IV']
+function icon(s){return '<svg aria-hidden="true" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="40" cy="40" r="34" stroke-dasharray="1 4"/><circle cx="40" cy="40" r="28" opacity=".4"/>'+['<path d="M40 3L46 17L42 52H38L34 17ZM40 9V71M22 49Q40 57 58 49"/><circle cx="40" cy="70" r="4"/>','<path d="M38 70V23L29 14L40 3L51 14L42 23V70ZM40 36Q60 35 59 21Q47 22 40 36M38 49Q20 48 20 34Q32 34 38 49"/>','<path d="M19 22H61Q59 47 40 49Q21 47 19 22ZM40 49V62L26 67H54L40 62M19 27Q1 23 26 41M61 27Q79 23 54 41M40 5V18M34 12H46"/>','<circle cx="40" cy="40" r="25"/><path d="M40 15L55 60L16 32H64L25 60Z"/>','<path d="M9 40Q40 9 71 40Q40 71 9 40ZM40 4V20M40 60V76M16 15L25 24M64 15L55 24"/><circle cx="40" cy="40" r="11"/><circle cx="40" cy="40" r="4" fill="currentColor"/>'][s]+'</svg>'}
+const INK=['#c3def4','#dab7ff','#93e0cf','#ffdc83','#ffbfa2'],BG=['#354762','#543370','#175654','#6a502d','#713849']
+let st=0,sel=null,done=null,msg=''
+const app=document.getElementById('app'),nav=document.querySelector('.mock')
+const num=n=>n<0?'−'+-n:''+n,plus=n=>n<0?'−'+-n:'+'+n
+const sw=k=>'<span class="sw '+k+'" aria-hidden="true"></span>'
+const chip=(k,n,what)=>'<span class="chip">'+sw(k)+(n?plus(n):'0')+'<span class="vh"> '+what+'</span></span>'
+const style=c=>'style="--ink:'+INK[c.s]+';--bg:'+BG[c.s]+'"'
+const face=c=>'<span>'+c.name+'</span>'+icon(c.s)+'<i>'+(c.inv?'↓ Inverted':'↑ Upright')+'</i>'
+// teal only for a Lot that beats the Pot right now and pays more than the stake; the forecast stays plain
+const verdict=(lot,pot,real)=>{let d=lot-pot;return '<div class="verdict'+(d>0&&real?' up':'')+'">'+(d>0?'▲ '+d+' ahead':d<0?'▼ '+-d+' behind':'＝ Level')+'</div>'}
+function bars(pot,max,lot,segs){let w=n=>'width:'+Math.max(0,n)/max*100+'%'
+return '<div class="line"><span>Pot</span><b>'+pot+'</b></div><div class="track"><div class="pot" style="'+w(pot)+'"></div></div><div class="line"><span>Lot</span><b>'+lot+'</b></div><div class="track">'+segs.map(([k,n])=>n>0?'<div class="'+k+'" style="'+w(n)+'"></div>':'').join('')+'</div>'}
+function render(){
+let D=DATA[st],v=done==null?D.base:D.pull[done],p=sel==null?null:D.pull[sel],n=p||v
+let max=Math.max(...[D.base,...Object.values(D.pull)].flatMap(x=>[x.pot,x.lot,x.stays]))
+let now=p||v,arrow=(a,b)=>a===b?num(a):num(a)+' → '+num(b)
+nav.innerHTML=LABEL.map((l,i)=>'<button data-k="s'+i+'" aria-pressed="'+(i===st)+'" onclick="st='+i+';sel=done=null;msg=\'\';render()">'+l+'</button>').join('')
+let bal='<section class="panel bal" aria-label="Lot against Pot"><div class="two"><div class="side"><h2>'+(p?'Now, if pulled':'Now')+'</h2>'+verdict(now.lot,now.pot,now.pot>D.stake)+bars(now.pot,max,arrow(v.lot,now.lot),[['solid',now.stays],['stripe',now.lot-Math.max(0,now.stays)]])+'<div class="key">'+sw('solid')+num(now.stays)+' stays</div><div class="key">'+sw('stripe')+num(now.lot-now.stays)+' this spin only</div></div>'
++'<div class="side"><h2>'+(p?'Next spin, if pulled':'Next spin starts')+'</h2>'+verdict(n.stays,n.pot)+bars(n.pot,max,arrow(v.stays,n.stays),p&&p.stays>v.stays?[['solid',v.stays],['added',p.stays-Math.max(0,v.stays)]]:[['solid',n.stays]])+'<div class="key">'+sw('solid')+num(n.stays)+' stays</div><div class="key">'+sw('none')+'new draw: ?</div></div></div><p class="same">The new draw adds the same to Pot and Lot. Card powers can change this.</p></section>'
+let canPull=done==null
+let gal='<div class="gal"><div class="head"><span>Gallows</span></div><div class="grid">'+v.hang.map((c,i)=>c?'<div class="card'+(c.inv?' inv':'')+'" '+style(c)+'><span>'+c.name+'</span><i>'+(c.inv?'↓':'↑')+' '+c.left+' left</i></div>':'<div class="card empty" aria-label="Empty Gallows '+roman[i]+'">'+roman[i]+'</div>').join('')+'</div></div>'
+let draw='<div><div class="head"><span>'+sw('stripe')+' The draw</span><span class="sub">leaves the Lot, not the Pot</span></div><div class="grid">'+v.draw.map((c,i)=>c?'<button data-k="d'+i+'" class="card'+(c.inv?' inv':'')+(sel===i?' selected':'')+'" aria-pressed="'+(sel===i)+'" '+style(c)+' onclick="sel=sel==='+i+'?null:'+i+';msg=\'\';render()">'+face(c)+(c.s===3&&c.inv?'<span class="chip">0 Locked</span>':chip('stripe',v.drawT[i],'this spin only'))+'</button>':'<div class="card empty">Pulled</div>').join('')+'</div></div>'
+let spread='<div class="spread"><div class="head"><span>'+sw('solid')+' Your spread</span><span class="sub">'+(v.boost?'stays · draw lends '+plus(v.boost)+' now':'stays, counts every spin')+'</span></div><div class="grid">'+v.hand.map((c,i)=>{let g=p&&p.slot===i,x=g?p.hand[i]:c;return x?'<div class="card'+(x.inv?' inv':'')+(g?' ghost':'')+'" '+style(x)+'>'+face(x)+chip('solid',(g?p:v).stayT[i],'stays')+'</div>':'<div class="card empty" aria-label="Empty spread slot '+roman[i]+'">'+roman[i]+'</div>'}).join('')+'</div></div>'
+let m
+if(p&&canPull){let c=v.draw[sel];m='<div>'+c.name+' · Stays '+num(v.stays)+' → '+num(p.stays)+'</div><div class="acts"><button onclick="done=sel;sel=null;msg=\'\';render()">Pull to spread '+roman[p.slot]+'</button><button onclick="sel=null;render()">Close</button></div>'}
+else if(!canPull)m='<div>'+(msg||'Pulled. One pull each spin.')+'</div><div class="acts"><button onclick="done=sel=null;msg=\'\';render()">Undo (mock-up only)</button></div>'
+else m='<div>'+(msg||'Select a drawn card to see what pulling it changes. Nothing moves until you press Pull.')+'</div>'
+let ok=v.win,pay=v.pot
+let nw="msg='Fold, Spin and Cash out are not wired in this mock-up.';sel=null;render()"
+app.innerHTML='<header><h1>☽ Tempting Fortune ☾</h1><div class="sub">Spin '+v.spin+' of 20 · Stake '+D.stake+' · '+(canPull?'One pull':'Pull used')+'</div></header>'+bal+'<section class="panel board">'+gal+draw+spread+'</section><div class="msg" aria-live="polite">'+m+'</div><div class="bar"><button onclick="'+nw+'">Fold</button><button class="gold" onclick="'+nw+'">✦ Spin</button><button class="'+(ok?'gold':'')+'" '+(ok?'':'disabled')+' onclick="'+nw+'">Cash out '+pay+'</button></div>'
+}
+// keep keyboard focus on the same control after a redraw
+document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let k=b.dataset.k;let n=k&&document.querySelector('[data-k="'+k+'"]');n?.focus()})
+render()
+</script></html>
