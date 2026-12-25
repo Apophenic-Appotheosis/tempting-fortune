@@ -58,14 +58,23 @@ The planner's log shows what it does differently (150 other deals at each stake,
 A person can use that. The casual bot with one added rule (cash out only when the Pot ends in 0 to 5, otherwise spin on) gained 8.7 ±7.1 points. That is a first sign from 150 deals, not a confirmed result.
 
 ## Warning for the new rules
-We tried the strongest old bot on v0.7.3 with the Pot limit switched off (400 deals at each stake, seeds 500001 on). It got back 226 ±60%, or 153% capped, while losing everything in 57% of runs. At 1 coin a quarter of its runs paid 5 times the stake or more. v0.7.4 also deals inverted and hidden cards differently, so measure it there with `blind` before calling the new rules balanced.
+v0.7.4 has no Pot limit, deals exactly a third of the cards inverted and hides twice as many. Teaching the planner those rules took 4,000 runs of the strongest old bot at each stake (seeds 600001 on), and they show how much it gets back:
+
+| | 1 coin | 2 coins | 3 coins | 4 coins |
+| --- | --- | --- | --- | --- |
+| Return | 345 ±39 | 215 ±20 | 171 ±14 | 154 ±10 |
+| Return, capped | 171 | 161 | 144 | 141 |
+| Stake back or better | 34% | 40% | 43% | 49% |
+| Lost everything | 66% | 59% | 56% | 49% |
+
+It loses more often than before and still comes out far ahead, because the payout is the Pot and winning Pots are now much bigger. At 1 coin a quarter of the runs pay 5 times the stake or more. The planner has only played 20 deals a stake on v0.7.4, too few to quote. Run it there, with a full set of deals, before calling the new rules balanced.
 
 ## Checks
 - **No peeking.** With the reels and the luck reshuffled behind its back before every spin, `blind` returned 136, 137, 116 and 105% at 1 to 4 coins, against 136, 141, 117 and 105% normally (v0.7.2, 250 deals each).
 - **The memory works.** `roll` placed 83% of the cards and got under 1% of those wrong.
 - **A second agent reviewed the code** and found no use of future luck and only tiny leaks, such as knowing which way up a neighbouring card is, which the prototype shows anyway.
 - No run ended in an error. After the last edit, 120 of 120 replayed runs gave the same result as before.
-- Not tested: real people, memory without the Pot limit, and the peeking test on v0.7.3.
+- Not tested: real people, memory without the Pot limit, and the peeking test on v0.7.3 or later.
 
 ## Rerun
 The recipe is at the top of `research/sims/reel-memory.mjs`. Train it again after every rule change. The tables here come from:
