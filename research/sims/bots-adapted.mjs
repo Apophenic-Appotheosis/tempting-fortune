@@ -151,6 +151,8 @@ function planner({ name, h = 0, tags = [], stop, good }) {
   }
 }
 const num = x => x === 'x' ? null : Number(x.replace('m', '-'))
+// Points the Pot may gain in one spin. Builds without a growth limit (v0.7.4 on): a whole coin is always in reach.
+const REACH = '(typeof baseCap==="function"?baseCap(g.stake):TUNE.potCap??10)'
 function ablation(name) {
   const m = name.match(/^abl(\d+)-(x|m?\d+)(?::([\w+]+))?$/)
   if (!m) return null
@@ -181,7 +183,7 @@ function coinpro(name) {
       const lead = e.exec(KEPT) - st.pot, paid = e.exec(PAID)
       if (paid < stake) return false
       if (paid === stake) return be == null || lead <= be
-      return !(wide != null && lead > wide || near != null && lead > near && 10 - st.pot % 10 <= e.exec('TUNE.potCap ?? baseCap(g.stake)'))
+      return !(wide != null && lead > wide || near != null && lead > near && 10 - st.pot % 10 <= e.exec(REACH))
     },
     good: (paid, stake) => be == null ? paid >= stake : paid > stake })
 }
