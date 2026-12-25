@@ -9,7 +9,9 @@ round:4,rounds:5,stakes:[10,20,30,40],tokenCredits:10,
 // REELS (provisional): steps each reel rolls = [minimum, shortest slowdown, longest slowdown]. null = every card equally likely each spin.
 reelSteps:[[3,3,12],[3,4,13],[4,4,13],[5,4,14]],
 // POT, by coins staked (1 to 4): points behind at the start, and the most the Pot can grow in a spin.
-behinds:[25,26,22,18],potCaps:[3,4,4,4],
+behinds:[22,26,22,18],potCaps:[2,4,4,4],
+// potBehind: added to that limit, by coins staked, for a spin pulled while you are behind. Leading spins never get it.
+potBehind:[1,0,0,0],
 // RUNAWAY POT: added to the Pot limit in rounds 1 to 5 (999 = no limit). potWhen 'behind' = the added part is off for a spin pulled while you lead.
 potLoose:[0,999,999,999,999],potWhen:'behind',potShare:0,payTop:9999,
 // COINS: startCoins and dailyCoins are Tolcen. moonCoin = Moon tokens that make 1 Tolcen. coinChange stays 0 (leftover points are lost).
@@ -107,7 +109,8 @@ const constellation=row=>[17,18,19,21].every(r=>row.some(c=>ma(c,r)))
 // Points behind at the start: each token above the first starts the run closer.
 const startBehind=n=>TUNE.behinds[TUNE.stakes.indexOf(n)]??TUNE.behinds[0],baseCap=n=>TUNE.potCaps[TUNE.stakes.indexOf(n)]??TUNE.potCaps[0]
 // The Pot limit for a spin in round r. g.held: a cash-out was on offer when the lever was pulled. g.potWas: the Pot at that moment.
-function capAt(r,held,pot){let b=baseCap(g.stake);return TUNE.potWhen==='behind'&&held?b:Math.max(b+(TUNE.potLoose[Math.max(1,Math.min(ROUNDS,r))-1]||0),Math.floor(TUNE.potShare*(pot||0)))}
+const behindCap=n=>TUNE.potWhen==='behind'?TUNE.potBehind[TUNE.stakes.indexOf(n)]||0:0
+function capAt(r,held,pot){let b=baseCap(g.stake);return TUNE.potWhen==='behind'&&held?b:Math.max(b+behindCap(g.stake)+(TUNE.potLoose[Math.max(1,Math.min(ROUNDS,r))-1]||0),Math.floor(TUNE.potShare*(pot||0)))}
 const capFor=()=>capAt(round(),g.held,g.potWas),nextCap=()=>capAt(Math.ceil((g.spin+1)/ROUND),leading(),g.pot),capWord=n=>n>=900?'no limit':'+'+n+' at most'
 const fullJackpot=()=>constellation(g.hang)
 function lesser(){if(!TUNE.cel||g.practice)return false
@@ -645,6 +648,7 @@ if(moon?.phase===3)row+='<div class="msg">Moon paid in full'+(g.paidAt===g.spin&
 if(g.paidAt===g.spin&&g.lastPaid&&moon?.phase!==3)row+='<p class="win">Moon paid '+g.lastPaid+' tokens before management.</p>'
 return row}
 function bigRules(){let nc=n=>n+(n===1?' coin':' coins'),t='Each coin puts '+TUNE.tokenCredits+' points in the Pot. With '+TUNE.stakes.map((n,i)=>nc(i+1)+' you start '+startBehind(n)+' points behind').join(', ')+'. The Pot grows by at most '+TUNE.potCaps.map((n,i)=>n+' at '+nc(i+1)).join(', ')+' a spin.'
+TUNE.stakes.forEach((n,i)=>{if(behindCap(n))t+=' With '+nc(i+1)+' that is '+(baseCap(n)+behindCap(n))+' on a spin you pull while you are behind.'})
 if(TUNE.potLoose.some(Boolean))t+=' That limit loosens by round'+(TUNE.potWhen==='behind'?', but only on spins you pull while you are behind':'')+': '+TUNE.potLoose.map((n,i)=>'round '+(i+1)+(n>=900?' no limit':n?' +'+n:' as above')).join(', ')+'.'
 if(TUNE.potShare)t+=' The Pot can always grow by '+Math.round(100*TUNE.potShare)+'% of itself.'
 if(TUNE.payTop<9999)t+=' A Pot pays '+TUNE.payTop+' at most.'
@@ -814,7 +818,7 @@ let swaps=coinNames.flatMap((n,i)=>[i<4&&held(i)>=5?btn('5 '+n+' → 1 '+coinNam
 return '<p>Pick a coin, then stake 1 to 4 of it</p><div class="bar">'+coinNames.map((n,i)=>btn((i===k?'✦ ':'')+n+' · '+held(i),'pickKind('+i+');render()',i===k||held(i)>0)).join('')+'</div><div class="bar">'+TUNE.stakes.map((n,i)=>btn((i+1)+' '+coinNames[k]+' · Pot '+n,'start('+n+','+k+');render()',held(k)>i,'gold')).join('')+'</div>'+(swaps?'<p>Exchange</p><div class="bar">'+swaps+'</div>':'')+'<p>Practice run · full rules, no coins in or out</p><div class="bar">'+TUNE.stakes.map((n,i)=>btn((i+1)+' coin'+(i?'s':''),'start('+n+','+k+',true);render()')).join('')+'</div><small>'+TUNE.dailyCoins+' Tolcen a day, automatic · '+TUNE.moonCoin+' Moon tokens = 1 Tolcen · Runs last '+MAX_SPINS+' spins</small><details><summary>Pot, payout and Fortune rules</summary><p>'+bigRules()+'</p></details>'}
 function render(){normalizePair();capPot();
 let saved=true;try{let s=newerSave();if(s)adopt(s);if(!g.live)daily();g.rev=(g.rev||0)+1;localStorage.arcanaV5=JSON.stringify(g)}catch{saved=false}
-let top=(g.practice?btn('Exit practice',"finish('Exit');render()"):'')+'<small>v0.7.1 · '+(g.free&&g.live?'PRACTICE · ':'')+coinNames.map((n,k)=>[n,held(k)]).filter(([n,h],k)=>h||!k).map(([n,h])=>h+' '+n).join(' · ')+' · Moon '+(g.practice||g.free&&g.live?g.earned:g.tokens)+' · Best '+Math.floor(g.best/TUNE.tokenCredits)+' coins &nbsp; · &nbsp; Run '+g.runs+'</small><h1>☽ Tempting Fortune ☾</h1>',body
+let top=(g.practice?btn('Exit practice',"finish('Exit');render()"):'')+'<small>v0.7.2 · '+(g.free&&g.live?'PRACTICE · ':'')+coinNames.map((n,k)=>[n,held(k)]).filter(([n,h],k)=>h||!k).map(([n,h])=>h+' '+n).join(' · ')+' · Moon '+(g.practice||g.free&&g.live?g.earned:g.tokens)+' · Best '+Math.floor(g.best/TUNE.tokenCredits)+' coins &nbsp; · &nbsp; Run '+g.runs+'</small><h1>☽ Tempting Fortune ☾</h1>',body
 if(!g.live)body=(g.tokens>=TUNE.moonCoin?btn('Trade '+TUNE.moonCoin+' Moon tokens · +1 Tolcen','redeemMoon();render()'):'')+'<div class="frame">'+(note?'<p>'+note+'</p>':'')+'<div class="label">0 · The Fool &nbsp; ✦ &nbsp; XXI · The World</div><div class="grid" style="margin:22px 0">'+lanes.map(i=>'<div class="card" style="--ink:#f2cf93;--bg:#483156">'+roman[i]+icon(i)+suits[i]+'</div>').join('')+'</div>'+coinPanel()+'</div><div class="bar">'+btn("Practice · Drive All","jackpotTrial()")+btn("Jackpot · Final Moon phase","jackpotTrial(true)")+'</div><details><summary>Practice · Major Arcana 0–XXI</summary><p>Try a sample run. Wallet and records stay unchanged.</p>'+rules.map((_,r)=>'<div class="bar">'+maj[r]+btn('Upright','practice('+r+',false)')+btn('Inverted','practice('+r+',true)')+'</div>').join('')+'<div class="bar">XIII · Eight dead '+btn('Noble','practice(13,false,true)')+btn('Ignoble','practice(13,true,true)')+'</div>'+btn('Moon + Ragnarok · Final spin','moonTrial()')+'</details>'
 else{
 let l=lot(),win=checkWin()&&!g.choice
