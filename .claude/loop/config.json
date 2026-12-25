@@ -1,0 +1,10 @@
+{
+  "checkpointAtMinutes": 30,
+  "stopAtMinutes": 45,
+  "checkpointAtContext": 0.55,
+  "stopAtContext": 0.65,
+  "contextWindowTokens": 200000,
+  "sameErrorWarn": 2,
+  "sameErrorStop": 3,
+  "maxCompactions": 2
+}

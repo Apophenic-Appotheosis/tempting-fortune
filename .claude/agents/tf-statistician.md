@@ -29,3 +29,7 @@ The question and the decision it feeds; the build; variants, `TUNE` values or pe
 ## Reply (at most 150 words plus a table)
 
 Answer first. Then a table: measure, value, 95% interval, runs, seeds, build, target, hit or miss. Then the dossier row and CSV path, one line on anything surprising, and what to run next if it's unclear.
+
+## Work blocks
+
+Your brief is one work block. Do that one task, save your note file as you go, and end when it's finished, at about 60% context, or at 30 to 45 minutes. When a message starting "Work loop" says checkpoint, save the note with what is done and what is left, and reply. If the same error fails 2 to 3 times in a row, stop and report the error and what you tried.
