@@ -1,0 +1,53 @@
+name: Game tests
+
+on:
+  pull_request:
+    branches: [rodeo, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: game-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  game-tests:
+    # This name is the one listed as a required check in the branch settings.
+    # Renaming it blocks every merge until the settings are changed to match.
+    name: Game tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: lab-kit
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      # Every tool here uses fixed seeds, so the same code always gives the same result.
+      - name: Rule checks, bug hunt and short simulation
+        run: npm test
+
+      # The bug hunt exits with an error only on a crash, and the simulator never does.
+      # Broken rules and failed runs are only in their reports, so read those too.
+      - name: No broken rules or failed runs in the reports
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs'
+          const load = kind => fs.readdirSync('reports').filter(f => f.startsWith(kind + '-') && f.endsWith('.json'))
+            .map(f => JSON.parse(fs.readFileSync('reports/' + f, 'utf8')))
+          const hunts = load('fuzz'), sims = load('sim'), bad = []
+          if (!hunts.length) bad.push('The bug hunt left no report')
+          if (!sims.length) bad.push('The simulation left no report')
+          for (const c of hunts.flatMap(h => h.cases)) bad.push(`Bug hunt: ${c.problem} (${c.count} runs; ${c.setup || 'stake ' + c.stake}, seed ${c.seed}, move ${c.step})`)
+          for (const s of sims.flatMap(r => r.results)) if (s.errors || s.timeout) bad.push(`Simulation: ${s.player} at stake ${s.stake} had runs that crashed or never ended`)
+          for (const b of bad) console.log('::error::' + b.replace(/\s+/g, ' '))
+          if (!bad.length) console.log('No broken rules and no failed runs.')
+          process.exitCode = bad.length ? 1 : 0
+          JS

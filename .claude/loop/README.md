@@ -18,7 +18,7 @@ Aush's rule: work in short blocks, save, and start fresh. Stop on task boundarie
 
     node .claude/loop/run.mjs --handoff research/handoff/<slug>/HANDOFF.md --blocks 4
 
-**Pull and push:** before each block the runner pulls the latest shared branch into your work branch, and after it pushes that branch. It stops for you on a merge conflict or a failed push, and won't start on the shared branch or `main`. In a folder with no `origin`, such as the shared project folder, it skips both. `--sync no` turns it off. The shared branch is `sharedBranch` in `config.json`, now `Rodeo` with a capital R. Set it to `main` once Rodeo has been merged and is no longer used.
+**Pull and push:** before each block the runner pulls the latest shared branch into your work branch, and after it pushes that branch. It stops for you on a merge conflict or a failed push, and won't start on the shared branch or `main`. In a folder with no `origin`, such as the shared project folder, it skips both. `--sync no` turns it off. The shared branch is `sharedBranch` in `config.json`, now `rodeo` in lowercase. Set it to `main` once rodeo has been merged and is no longer used.
 
 Limits are in `config.json`. Context is measured against 200,000 tokens; change `contextWindowTokens` if the model has a bigger window.
 
