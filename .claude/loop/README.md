@@ -18,6 +18,8 @@ Aush's rule: work in short blocks, save, and start fresh. Stop on task boundarie
 
     node .claude/loop/run.mjs --handoff research/handoff/<slug>/HANDOFF.md --blocks 4
 
+**Pull and push:** before each block the runner pulls the latest `main` into your branch, and after it pushes that branch. It stops for you on a merge conflict or a failed push, and won't start on `main`. In a folder with no `origin`, such as the shared project folder, it skips both. `--sync no` turns it off.
+
 Limits are in `config.json`. Context is measured against 200,000 tokens; change `contextWindowTokens` if the model has a bigger window.
 
 ## What is only an instruction
@@ -25,14 +27,14 @@ Limits are in `config.json`. Context is measured against 200,000 tokens; change 
 - Picking a task that fits one block, and stopping at its milestone.
 - Running the checks, committing, and writing a good `HANDOFF.md`. The runner only sees whether its status or next step changed.
 - Reading only the spec and handoff at the start. The runner starts a clean session, but doesn't block other files.
-- Starting a fresh session when you work by hand or in a cloud thread, rather than through `run.mjs`.
+- Starting a fresh session, and pulling and pushing, when you work by hand or in a cloud thread rather than through `run.mjs`.
 
 ## Limits
 
 - The guard looks when a tool call ends, so it can't interrupt one long command. Only the runner can.
 - Errors are matched by their text with the numbers removed. One that is worded differently each time counts as new.
 - If the breaker stops a specialist, the runner sees the flag when the block ends, not straight away.
-- Blocks may run `node`, `python3` and git commits without asking, and can't push (`block-settings.json`). Anything else that needs permission is refused.
+- Blocks may run `node`, `python3` and git commits without asking, and can't push (`block-settings.json`); the runner pushes for them. Anything else that needs permission is refused.
 - `run.mjs` uses your Claude plan. `--budget` caps the dollar estimate for each block.
 - **Not proven live yet.** The tests below use sample input. The hook also loaded and ran once in a real Claude Code start-up, but no signed-in session has been stopped by it. The first run on Aush's PC is that test.
 - When you work by hand, the guard needs a session started in this folder after you accept Claude Code's trust question. `run.mjs` passes the hooks itself.

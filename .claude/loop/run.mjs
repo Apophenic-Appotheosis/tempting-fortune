@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Work loop runner: one fresh Claude session per block. Run it from the repo root, signed in to Claude Code.
-//   node .claude/loop/run.mjs --handoff research/handoff/<slug>/HANDOFF.md [--blocks 4] [--model NAME] [--budget USD per block]
+//   node .claude/loop/run.mjs --handoff research/handoff/<slug>/HANDOFF.md [--blocks 4] [--model NAME] [--budget USD per block] [--sync no]
 // Each block reads only the spec and HANDOFF.md, does the single next step, checks, commits, updates HANDOFF.md and ends.
+// Before a block it pulls the latest main into your branch; after it, it pushes that branch. It never works on or pushes to main.
+// It skips both when the folder has no "origin" (a local or shared folder), or with --sync no.
 // It goes on only while HANDOFF.md says "Status: ready". It stops and says why when:
 //   the status changes, the guard left a STOP flag for an error or compactions, a block crashes twice in a row,
 //   or two blocks in a row leave HANDOFF.md's next step the same. A block over the time limit is killed.
@@ -24,6 +26,22 @@ const read = () => {
 }
 const flags = () => { try { return fs.readFileSync(path.join(stateDir, 'STOP.jsonl'), 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)) } catch { return [] } }
 
+const git = (...x) => { const r = spawnSync('git', x, { encoding: 'utf8' }); return { ok: r.status === 0, out: ((r.stdout || '') + (r.stderr || '')).trim() } }
+const sync = a.sync !== 'no' && git('remote', 'get-url', 'origin').ok
+const branch = sync ? git('symbolic-ref', '--short', 'HEAD').out : ''
+if (sync && (!git('symbolic-ref', '-q', 'HEAD').ok || /^(main|master)$/.test(branch))) end(7, 'switch to a work branch first. Blocks never commit or push to main.')
+function pull() {
+  let r = git('fetch', 'origin', 'main'); if (!r.ok) end(7, 'could not pull main: ' + r.out)
+  if (git('merge-base', '--is-ancestor', 'FETCH_HEAD', 'HEAD').ok) return
+  r = git('merge', '--no-edit', 'FETCH_HEAD')
+  if (!r.ok) { git('merge', '--abort'); end(7, `the latest main does not merge cleanly into ${branch}: ` + r.out) }
+}
+function push() {
+  const r = git('push', '-u', 'origin', `HEAD:refs/heads/${branch}`)
+  if (!r.ok) end(7, `could not push ${branch}. The work is committed here only: ` + r.out)
+  if (git('status', '--porcelain').out) console.log('Note: this block left uncommitted changes, which were not pushed.')
+}
+
 function block(prompt) {
   const args = ['-p', '--agent', 'tf-orchestrator', '--permission-mode', 'acceptEdits', '--settings', '.claude/loop/block-settings.json']
   if (a.model) args.push('--model', a.model)
@@ -45,11 +63,16 @@ function block(prompt) {
 
 let same = 0, crashes = 0
 for (let n = 1; n <= max; n++) {
+  if (sync) pull()
   const before = read(), seen = flags().length
   if (!/^ready\b/i.test(before.status)) end(/^done\b/i.test(before.status) ? 0 : 3, 'HANDOFF.md says "Status: ' + before.status + '"')
   if (!before.next) end(2, 'HANDOFF.md has no "## Next step"')
   console.log(`\n=== Block ${n} of ${max} · ${new Date().toLocaleTimeString()} ===\n${before.next}\n`)
   const r = await block(`Work block ${n} in the work loop. Read ${handoff} and the spec it names, and nothing older. Do only its "Next step". Then checkpoint as your instructions say: run the checks, commit, and update ${handoff} with a Status line, what is done, exact paths, test results and one next step. Then end your turn. Don't start a second step.`)
+  if (sync) {
+    if (git('symbolic-ref', '--short', 'HEAD').out !== branch) end(7, 'the block switched away from ' + branch + ', so nothing was pushed')
+    push()
+  }
   const hard = flags().slice(seen).filter(f => f.why !== 'limit')
   if (hard.length) end(4, hard.at(-1).text)
   if (r.late) console.log('Block killed at the time limit.')
