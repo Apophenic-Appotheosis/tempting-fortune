@@ -162,3 +162,4 @@ Current numbers for the standard coin rules. Method, tables and levers: `../note
 - 2026-12-24: added "Coin ladder": 90-day wallets on `coins2` with and without trinkets, because the coin plan needs a check that nobody climbs too fast.
 - 2026-12-25: added "Two-week wallets on v0.7.2", because Aush is deciding whether the standard rules are settled. Fixed four mistakes in `wallets.py` (listed in the note).
 - 2026-12-24, late: reran the two-week wallets on v0.7.3 at 1, 2, 5, 10 and 20 runs a day, because Aush gave the expected pace.
+- 2026-12-24, late: trinket store design, prices and effect tests on v0.7.4 are in `research/notes/2026-12-25-trinket-store-economist.md`, because Aush asked for a store as a coin sink. Prices are provisional.

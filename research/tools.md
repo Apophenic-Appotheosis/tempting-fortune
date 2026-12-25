@@ -28,6 +28,7 @@ The first four specialists ran live from the orchestrating session on 2026-12-23
 | Theorist, Statistician | Adapted skilled bots | `node research/sims/bots-adapted.mjs --name x --players patient6-m15 ...` | Node | Works. `stats.py` can't read its CSV (no `maxPot` column) |
 | Statistician | Shuffle luck | `node research/sims/luck.mjs --pick 2 ...` | Node | Works |
 | Economist | Two-week wallets, current coin rules | `python3 research/sims/wallets.py --csv A.csv,B.csv --boot 30` (recipe in `coin-economy`) | Python 3, numpy | Works (2026-12-25). Its ledger balances, and the coin rules it uses were checked against v0.7.2 code |
+| Economist | Wallets with a trinket store | `python3 research/sims/store.py --base A.csv --lucky B.csv --players coinsimple --coins 1 --prices 0,1,2,4 --runs 2 --days 60` | Python 3, numpy | Works (2026-12-25), used for `notes/2026-12-25-trinket-store-economist.md` |
 | Economist | Coin ladder wallets, old rules with trinkets | `python3 research/sims/ladder.py --boot 30` | Python 3, numpy | Works; needs `lab-kit/reports/c2-*.csv` |
 | Theorist | Rule variants | `patch -p1` a copy of `index.html` with `research/sims/variants/*.patch` | patch | Rebuild exactly |
 | Theorist | Run tracer | `node research/sims/trace.mjs rider0 30 485` | Node | Works |
