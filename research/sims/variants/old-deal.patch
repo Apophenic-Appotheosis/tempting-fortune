@@ -1,0 +1,11 @@
+--- a/index.html
++++ b/index.html
+@@ -81,7 +81,7 @@
+ let majors=wash(Array.from({length:20},(_,i)=>i+1)),p=majors.indexOf(19)
+ if(!middle(p%4)){let q=4*rand(5)+1+rand(2);[majors[p],majors[q]]=[majors[q],majors[p]]}
+ majors.forEach((r,i)=>add(4,r,i%4));add(4,0,0);add(4,21,3)
+-for(let group of [c=>c.s<4&&c.r<11,c=>c.s<4&&c.r>10,c=>c.s===4]){let a=g.reels.flat().filter(group).sort((a,b)=>a.inv-b.inv),n=Math.round(TUNE.inverted*a.length);a.forEach((c,i)=>c.inv=i<n)}
++g.reels.flat().forEach(c=>c.inv=c.inv<TUNE.inverted)
+ g.reels.forEach(wash);let u=g.reels.flat().filter(c=>!c.inv).length;if(!best||u>best.u)best={u,reels:g.reels}}
+ g.reels=best.reels;Object.assign(g,{pos:TUNE.reelSteps?g.reels.map(r=>rand(r.length)):[0,0,0,0],half:[0,0,0,0],trip:[0,0,0,0],at:blank(),ring:blank()});sel=null;note=(free?'Practice run · no coins in or out · ':'')+'Spin to begin.'
+ if(TUNE.draw==='start'&&!free){let c=rand(TUNE.drawDeck)+1,hit=c<=luckyCards();g.fortune={n:c,hit,coins:hit?TUNE.drawPrize/TUNE.tokenCredits:0};if(hit)give(k,g.fortune.coins)

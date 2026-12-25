@@ -19,13 +19,14 @@ The first four specialists ran live from the orchestrating session on 2026-12-23
 ## Tools
 | Agent | Tool | How to run | Needs | Tested |
 | --- | --- | --- | --- | --- |
-| All | Rule checks | `node lab-kit/lab/checks.mjs` | Node 20+ | Pass, 8 of 8 |
+| All | Rule checks | `node lab-kit/lab/checks.mjs` | Node 20+ | Pass, 17 of 17 (v0.7.4) |
 | Theorist | Bug hunter | `node lab-kit/lab/fuzz.mjs --runs 400` | Node | Pass, 22,200 moves, 0 problems |
 | Statistician | Lab simulator | `node lab-kit/lab/sim.mjs --runs 300 ...` | Node | Works. Parallel runs in the same minute overwrite each other |
 | Statistician | Stake study | `node lab-kit/lab/stakes.mjs` | Node | Not rerun today. Its "skilled" bot is weak; prefer `batch.mjs --perk` |
 | Statistician, Theorist | Batch runner and fair bots | `node research/sims/batch.mjs --name x --runs 1000 --players simple,builder --stakes 10,20,30` | Node | Works, about 45,000 runs today |
 | Statistician | Statistics | `python3 research/sims/stats.py summary\|compare\|wallet\|feel FILE` | Python 3 only | Self-test passes |
 | Theorist, Statistician | Adapted skilled bots | `node research/sims/bots-adapted.mjs --name x --players patient6-m15 ...` | Node | Works. `stats.py` can't read its CSV (no `maxPot` column) |
+| Statistician | Smaller decks: Pot and Lot with only the 1 to 10s or all the minors | `node research/sims/minor-decks.mjs --mode pot --decks suit,minor --arms A,B,C,D --runs 4000 --name minors-pot`, then `python3 research/sims/minor_decks.py lab-kit/reports/minors-*.csv` | Node, Python 3, numpy | Works (2026-12-25, v0.7.4). Needs `even.html` (a copy of `index.html`) and `each.html` (the same with `variants/old-deal.patch`) in `lab-kit/reports/variants/` |
 | Statistician | Shuffle luck | `node research/sims/luck.mjs --pick 2 ...` | Node | Works |
 | Economist | Two-week wallets, current coin rules | `python3 research/sims/wallets.py --csv A.csv,B.csv --boot 30` (recipe in `coin-economy`) | Python 3, numpy | Works (2026-12-25). Its ledger balances, and the coin rules it uses were checked against v0.7.2 code |
 | Economist | Coin ladder wallets, old rules with trinkets | `python3 research/sims/ladder.py --boot 30` | Python 3, numpy | Works; needs `lab-kit/reports/c2-*.csv` |

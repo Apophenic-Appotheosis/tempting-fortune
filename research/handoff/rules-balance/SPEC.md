@@ -2,6 +2,14 @@
 
 What must hold for the rules of Tempting Fortune. Quotes are Aush's own words. Where the text and the code disagree, `index.html` wins. Change this file only when Aush decides something.
 
+## Standing rulings
+
+- **No limit on Pot growth** (Aush, 2026-12-24, 10:45 PM): not while the player leads, not while behind, not in any round. "no no not good undo the pot can score when it scores, if we need to work in run away pot control increase the liklyhood of inversion"
+  - Inverting more cards is the only approved control on runaway Pots. Explain any other idea to Aush in plain words before building it.
+- **A third of each group inverted** (Aush, 10:48 PM): "1 in 3 should be plenty... hmm is that for all cards? myabe try 1/3suit cards 1/3 upper hand and 1/3 majors too how many run it by the statistician have them run a projection for 1-10s and minor arcana its harder to guess what will happen with major thats why we need the pt"
+  - Built as an exact count every run: 13 of 40 suit cards (1 to 10), 5 of 16 courts (our reading of "upper hand"), 7 of 22 Majors. The Majors are to be judged by playtest ("pt"), not by bots.
+- **Hidden cards doubled** (Aush, 10:49 PM): "double it". Each card has its own 1 in 5 chance of being dealt face down, was 1 in 10.
+
 ## Targets, in Aush's words
 
 - "It's a slot machine we can't give up big wins we have to find a different way to balance it"
@@ -21,23 +29,24 @@ What must hold for the rules of Tempting Fortune. Quotes are Aush's own words. W
 - Skilled return is at most 1.4 times casual.
 - Big wins stay: a 25-coin luck win, and wins of 200 points or more.
 
-## Rules as built (v0.7.1)
+## Rules as built (v0.7.4)
 
 - A run is 5 rounds of 4 spins. After spin 20 the lever jams and Last call settles it.
 - Coins: Tolcen, Alum, Oric, Lün, Lat, each worth 5 of the one before. Stake 1 to 4 of one kind. Each coin puts 10 points in the Pot. A cash-out pays 1 coin of that kind per full 10 points; the rest is lost. Exchange 5 for 1 either way, between runs.
 - Begin with 3 Tolcen, 1 more each day. 5 Moon tokens = 1 Tolcen. No rescue coin. A full practice run is free.
 - Fortune draw when a run starts: a number from 1 to 240, one winning number per coin staked, 25 coins paid at once.
 - Devil and Emperor both upright in the spread: a cash-out pays 2 x Lot, up to 2,000 points. Jackpot pays 343 points (34 coins).
-- The Pot starts you behind, and grows by a few points a spin at most. From round 2 that limit is off for a spin pulled while you are behind. "Ahead" counts kept cards alone as well as a cash-out on offer.
-- Trinkets, reel breaks and roll over are not built.
+- The Pot starts the player 22 points behind (18 at 4 coins) and takes the whole score of every spin, up or down.
+- The deal inverts a third of each group and hides 1 card in 5. Effects that re-deal cards during a run (the Tower, Star, Magician and Wheel) still use 50/50.
+- Trinkets, reel breaks and roll over are not built. The tested luck trinket kept the shuffle with the most upright cards; every deal now has the same number, so it needs a new idea.
 
 The numbers, from the `TUNE` block at the top of `index.html`:
 
 ```
 round:4,rounds:5,stakes:[10,20,30,40],tokenCredits:10,
 reelSteps:[[3,3,12],[3,4,13],[4,4,13],[5,4,14]],
-behinds:[25,26,22,18],potCaps:[3,4,4,4],
-potLoose:[0,999,999,999,999],potWhen:'behind',potShare:0,payTop:9999,
+behinds:[22,22,22,18],payTop:9999,
+inverted:1/3,hidden:1/5,
 startCoins:3,dailyCoins:1,moonCoin:5,coinPay:true,coinChange:0,
 draw:'start',drawCards:[1,2,3,4],drawDeck:240,drawPrize:250,
 combo:'lot',comboPairs:[[15,4]],comboPrize:250,comboMul:2,comboMax:2000,
