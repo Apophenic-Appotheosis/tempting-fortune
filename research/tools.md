@@ -26,6 +26,7 @@ The first four specialists ran live from the orchestrating session on 2026-12-23
 | Statistician, Theorist | Batch runner and fair bots | `node research/sims/batch.mjs --name x --runs 1000 --players simple,builder --stakes 10,20,30` | Node | Works, about 45,000 runs today |
 | Statistician | Statistics | `python3 research/sims/stats.py summary\|compare\|wallet\|feel FILE` | Python 3 only | Self-test passes |
 | Theorist, Statistician | Adapted skilled bots | `node research/sims/bots-adapted.mjs --name x --players patient6-m15 ...` | Node | Works. `stats.py` can't read its CSV (no `maxPot` column) |
+| Theorist, Statistician | Planning bot `blind`, the toughest fair tester, and bots that remember the reels | Train, fit and play; the recipe is at the top of `research/sims/reel-memory.mjs`. Train again after every rule change | Node; Python 3 with numpy and scikit-learn | Works on v0.7.2 to v0.7.4 (2026-12-25) |
 | Statistician | Shuffle luck | `node research/sims/luck.mjs --pick 2 ...` | Node | Works |
 | Economist | Two-week wallets, current coin rules | `python3 research/sims/wallets.py --csv A.csv,B.csv --boot 30` (recipe in `coin-economy`) | Python 3, numpy | Works (2026-12-25). Its ledger balances, and the coin rules it uses were checked against v0.7.2 code |
 | Economist | Coin ladder wallets, old rules with trinkets | `python3 research/sims/ladder.py --boot 30` | Python 3, numpy | Works; needs `lab-kit/reports/c2-*.csv` |
