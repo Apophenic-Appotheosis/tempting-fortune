@@ -138,10 +138,10 @@ check('A face-down Major gives nothing away when tapped', () => {
   return true
 })
 
-check('One coin: the Pot grows 2 a spin while leading, 3 while behind, no limit behind from round 2', () => {
+check('The Pot grows 2 a spin while leading and 3 while behind at one coin, 3 and 4 at two, 4 above that; no limit behind from round 2', () => {
   const e = fresh(), caps = n => { e.newRun(n, 3); return e.exec('[capAt(1,true,10), capAt(1,false,10), capAt(2,true,10), capAt(2,false,10) >= 900].join()') }
-  const one = caps(10), rest = [20, 30, 40].map(caps)
-  return one === '2,3,2,true' && rest.every(c => c === '4,4,4,true') || `1 coin ${one}; more coins ${rest.join(' / ')}`
+  const one = caps(10), two = caps(20), rest = [30, 40].map(caps)
+  return one === '2,3,2,true' && two === '3,4,3,true' && rest.every(c => c === '4,4,4,true') || `1 coin ${one}; 2 coins ${two}; more coins ${rest.join(' / ')}`
 })
 
 check('Moon tokens are uncapped by default', () => {

@@ -1,50 +1,47 @@
 # Handoff: game rules and balance
 
-Status: ready
-Updated: 2026-12-24, 9:05 PM Chicago
+Status: waiting on Aush
+Updated: 2026-12-24, 9:20 PM Chicago
 Spec: `SPEC.md` beside this file. Read that and this, nothing older.
 
 ## Next step
 
-Check whether 2 coins has the edge too: the strongest bot, `coin0-m99-m15-x`, returned 112 ±9 at 2 coins on only 500 deals. Run 2,500 fresh deals of `coinsimple`, `coin0-m15-m5-x` and `coin0-m99-m15-x` at 2, 3 and 4 coins. If 2 coins is really above about 105%, try `potCaps` and `potBehind` for 2 coins with `--tune`, the way 1 coin was fixed.
+Aush plays v0.7.3 and says whether 1 and 2 coins feel right. No balance work is owed until then: no skilled bot is measurably above 100% at any number of coins.
 
 ## Done
 
-- **v0.7.2: the one-coin edge is trimmed.** At 1 coin the Pot grows by at most 2 a spin while you lead, 3 while behind, and you start 22 behind. Aush hasn't seen it yet. Report: `research/reports/2026-12-25-one-coin-edge.md`.
-- v0.7.1 is built: coins, exchange, Fortune draw, practice run, stepping reels, runaway Pots, and the face-down Major fix.
-- The trick of hiding a cash-out offer so the Pot keeps growing is closed.
-- The work loop is in the team's kit: `.claude/loop/README.md`. It pulls the latest `rodeo` before each block and pushes the work branch after it.
+- **v0.7.3: the two-coin edge was real and is trimmed.** At 2 coins the Pot grows by at most 3 a spin while you lead, 4 while behind, and you start 22 behind. Aush hasn't seen it yet. Report: `research/reports/2026-12-25-two-coin-edge.md`.
+- 3 and 4 coins have no edge (strongest bot 101 ±4 and 98 ±3), so they are unchanged.
+- v0.7.2: the same fix at 1 coin. Report: `research/reports/2026-12-25-one-coin-edge.md`.
+- v0.7.1: coins, exchange, Fortune draw, practice run, stepping reels, runaway Pots, and the face-down Major fix.
 
 ## Where things are
 
-- Repo: `apophenic-appotheosis/tempting-fortune`. PR 2 (casino-7) was merged into `main` on 2026-12-24, 8:28 PM Chicago, by Aush's account. `main` and `casino-7` then had identical files, v0.7.1 included (`8cf6e40`).
-- **Branch:** `claude/project-thread-gtd3ly` holds v0.7.2, in a pull request into `rodeo`, the shared branch for now. Once merged, start from `rodeo`; until then, start from this branch. Aush merges `rodeo` into `main` when it is stable. Don't use `casino-7`.
+- Repo: `apophenic-appotheosis/tempting-fortune`. Shared branch `rodeo`; Aush merges it into `main`.
+- **Branch:** `claude/project-thread-ia9n5s` holds v0.7.3, in a pull request into `rodeo`. It is built on PR 5 (v0.7.2). Once merged, start from `rodeo`.
 - Rules and tunable numbers: `index.html`, the `TUNE` block at the top.
-- Full results: `research/reports/2026-12-25-v0.7-standard.md`
-- Bots: `research/sims/bots-adapted.mjs`. Casual is `coinsimple`, skilled is `coin0-m15-m5-x`, the strongest is `coin0-m99-m15-x`, the trick is `coin0-m15-m5-x:dodge`.
-- Playable copy: `/mnt/project-files/tf-orchestra/game/tempting-fortune-v0.7.2.html`
-- **For the prototype:** replace `handoff/prototype/src/game.html` with the v0.7.2 playable copy above, then build and test. Its current `game.html` plus `one-coin-v0.7.2.patch` (beside this file) gives exactly that file. In `TUNE`: `behinds:[22,26,22,18]`, `potCaps:[2,4,4,4]`, new line `potBehind:[1,0,0,0]`; `capAt()` and the rules text also changed, so `TUNE` lines alone are not enough.
+- Bots: `research/sims/bots-adapted.mjs`. Casual is `coinsimple`, skilled is `coin0-m15-m5-x`, the strongest is `coin0-m99-m15-x`, the trick is any of them with `:dodge`.
+- Playable copy: `/mnt/project-files/tf-orchestra/game/tempting-fortune-v0.7.3.html`
+- **For the prototype:** replace `handoff/prototype/src/game.html` (v0.7.2 when last checked) with the v0.7.3 playable copy, then build and test. Only three `TUNE` values and the version label differ: `behinds:[22,22,22,18]`, `potCaps:[2,3,4,4]`, `potBehind:[1,1,0,0]`.
 - `SPEC.md` still lists the v0.7.1 numbers, because only Aush's decisions change it. `index.html` wins.
 
-## Test results (v0.7.2)
+## Test results (v0.7.3)
 
-- `checks.mjs`: 15 of 15 pass. `fuzz.mjs --runs 150`: no problems. Phone-size browser: opens and spins with no errors. 2 to 4 coins play exactly as before (600 of 600 runs).
-- 1 coin, 2,500 deals, seeds 270001 on, 95% intervals:
+- `checks.mjs`: 15 of 15 pass. `fuzz.mjs --runs 150`: no problems. Phone-size browser: opens and plays a 2-coin practice run with no errors. 1, 3 and 4 coins play exactly as in v0.7.2 (600 of 600 runs).
+- Return in %, 2,500 deals a cell, 95% intervals. 1 coin is from v0.7.2, whose 1-coin rules are the same.
 
-| Bot | v0.7.1 | v0.7.2 |
-| --- | --- | --- |
-| Casual | 83 ±5 | 80 ±5 |
-| Skilled | 103 ±5 | 94 ±5 |
-| Strongest | 114 ±6 | 104 ±7 |
+| Bot | 1 coin | 2 coins, before | 2 coins, now | 3 coins | 4 coins |
+| --- | --- | --- | --- | --- | --- |
+| Casual | 80 ±5 | 77 ±3 | 78 ±3 | 80 ±3 | 84 ±3 |
+| Skilled | 94 ±5 | 100 ±4 | 94 ±3 | 98 ±4 | 97 ±3 |
+| Strongest | 104 ±7 | 106 ±4 | 100 ±4 | 101 ±4 | 98 ±3 |
 
-- 2, 3, 4 coins, strongest bot, 500 deals: 112 ±9, 102 ±7, 99 ±6. Casual there was 78, 79, 81 in v0.7.1.
+- Seeds used so far: 210001 to 311500. Start at 320001.
 
-## Already tried at 1 coin
+## Already tried
 
-- Loosening the Pot limit from round 3, not round 2: skilled 108 ±9 and 101 ±9 on two seed sets. No clear gain, and most runaways went.
-- Starting 22 behind, not 25: skilled 101 ±8 but casual 101 ±9, so no drain. Those seeds ran lucky.
-- More settings are in the report. Starting further back mostly hurts casual players.
-- Seeds used so far: 210001 to 280100. Start at 290001.
+- 2 coins: see the settings table in the two-coin report. Allowing 5 a spin while behind brings the edge back.
+- 1 coin: see the one-coin report. Starting further back mostly hurts casual players.
 
 ## Waiting on Aush, not blocking
 
