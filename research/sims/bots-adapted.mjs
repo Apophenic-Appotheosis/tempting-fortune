@@ -208,7 +208,7 @@ if (!isMainThread) {
     const rows = []
     for (let s = j.from; s < j.to; s++) {
       const r = playRun(e, adapted(j.p), { stake: j.stake, seed: s })
-      rows.push([j.p, 1, j.stake, s, r.outcome, r.prize, r.spins, r.moves, r.moonTokens, 10 * e.exec('g.fortune?.coins || 0'), 0, 0, r.error ? 'error' : ''].join(','))
+      rows.push([j.p, 1, j.stake, s, r.outcome, r.prize, r.spins, r.moves, r.moonTokens, 10 * e.exec('g.fortune?.coins || 0'), e.exec('g.pot'), 0, r.error ? 'error' : ''].join(','))
     }
     parentPort.postMessage(rows)
   })
@@ -228,6 +228,6 @@ if (!isMainThread) {
   })))
   const cmp = (x, y) => { const p = x.split(','), q = y.split(','); return p[0].localeCompare(q[0]) || p[2] - q[2] || p[3] - q[3] }
   const f = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../lab-kit/reports', (a.name || 'adapted') + '.csv')
-  fs.writeFileSync(f, 'player,target,stake,seed,outcome,prize,spins,moves,moonTokens,drawPoints,winSpins,closeSpins,error\n' + out.sort(cmp).join('\n') + '\n')
+  fs.writeFileSync(f, 'player,target,stake,seed,outcome,prize,spins,moves,moonTokens,drawPoints,endPot,closeSpins,error\n' + out.sort(cmp).join('\n') + '\n')
   console.log(out.length + ' runs -> ' + f)
 }

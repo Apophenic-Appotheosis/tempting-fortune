@@ -2,6 +2,8 @@
 
 Dossier 3 of 6. Owner: `tf-statistician`. Build v0.6.0.
 
+**v0.7.1 (2026-12-25):** the standard coin rules are built. Current numbers are in `../reports/2026-12-25-v0.7-standard.md`; everything below is v0.6.0 or a test variant.
+
 ## Known inputs (code)
 Wallet starts at 30. Stakes 10, 20, 30. +10 once per new day (missed days don't add up). +10 rescue whenever a run ends with the wallet under 10, with no limit. 1 token = 10 credits. Runs last at most 20 spins. Aush's targets: `assumptions.md`.
 

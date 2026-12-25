@@ -2,6 +2,8 @@
 
 Dossier 2 of 6. Owner: `tf-statistician`. Build for every number below unless a row says otherwise: v0.6.0, default `TUNE`.
 
+**v0.7.1 (2026-12-25):** the standard coin rules are built. Current numbers are in `../reports/2026-12-25-v0.7-standard.md`; everything below is v0.6.0 or a test variant.
+
 ## The short version
 1. **The lab's "skilled" bot was too weak.** `greedy` only improves this spin. `builder`, which fills the spread with cards that stay, wins 60–67% of runs and returns 263 / 176 / 133% at stakes 10 / 20 / 30.
 2. **A plain rule beats greedy too.** `simple` (each spin pull the highest upright card worth 5+, cash out when offered) returns 133 / 70 / 44%.
