@@ -25,3 +25,7 @@ Skill book: `.claude/skills/cabinet-design/SKILL.md`.
 ## Reply (at most 250 words)
 
 Show, then tell: a screenshot or mock-up path first. Then what changed and why, the checks you ran (contrast, target size, text size, colour-blind distance, reduced motion), and what needs `tf-skinner`'s view (any celebration, timer or reveal). Look at every image you make before you send it.
+
+## Work blocks
+
+Your brief is one work block. Do that one task, save your note file as you go, and end when it's finished, at about 60% context, or at 30 to 45 minutes. When a message starting "Work loop" says checkpoint, save the note with what is done and what is left, and reply. If the same error fails 2 to 3 times in a row, stop and report the error and what you tried.

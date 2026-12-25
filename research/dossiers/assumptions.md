@@ -59,6 +59,8 @@ Every recommendation says how it sits against this line.
 - **Coin names:** Tolcen, Alum, Oric, Lün, Lat, each worth 5 of the one before (replaces tolcen, pent, tithe, loon). "Lot" means only the score.
 - **Stepping reels (Aush, same evening).** Each reel travels a set number of steps like a real machine. First idea, not final: minimum 3, 3, 4, 5 plus a slowdown of 3-5, 3-5, 4-6, 5-8. After a round of 4 spins every card on a standard reel should have had a pretty even chance. Players may turn off blur or reverse direction, never set contents, distance or speed.
 - **Big wins stay (Aush, 2026-12-24).** It's a slot machine, so no balance change may remove the 200+ wins. Find the balance another way.
+- **No limit on Pot growth (Aush, 2026-12-24, 10:45 PM).** "The pot can score when it scores." No limit while leading or behind, in any round. The only approved control on runaway Pots is inverting more cards. This overrules the limit in v0.7.0 to v0.7.3 and idea S8.
+- **A third of each group inverted, hidden cards doubled (Aush, same night).** Every run deals exactly 13 of 40 suit cards, 5 of 16 courts and 7 of 22 Majors inverted; each card has a 1 in 5 chance of being dealt hidden. Aush judges the Majors by playtest. Numbers: `reports/2026-12-25-no-pot-limit.md`.
 
 ## Ideas waiting for numbers
 
@@ -71,10 +73,14 @@ Every recommendation says how it sits against this line.
 | S5 | Optional extra stake with no benefit, for players who want to bet more. | Advise no (ethics) |
 | S6 | Champion bracket at 10+ token stakes, where multiplier options are allowed. | Tested at 100: Lot ×2 looks best (57% / 113%) |
 | S7 | Stake 30 break-even: a win should pay about 75. Getting 75 on the Pot is easy; covering it with a 75-point spread before the Pot balloons is the problem. | Not met today: median win 51–56 |
-| S9 | Coins, Fortune draw, Pot limit, trinket (Aush's direction, 2026-12-24) | Tested; waiting for Aush. See `reports/2026-12-24-coins-luck.md` |
-| S8 | Pot growth limit plus an even start (team idea, 2026-12-23): 45 behind, at most 8 a spin | **Rejected as it stood by Aush, 2026-12-24**: it lost the big wins. May still be the base under a big-win rule. See `reports/2026-12-24-big-wins-frame.md` |
+| S9 | Coins, Fortune draw, Pot limit, trinket (Aush's direction, 2026-12-24) | Coins and draw built. **Pot limit overruled by Aush, 2026-12-24.** Trinket not built, and needs a new idea now that every deal has the same number of upright cards |
+| S8 | Pot growth limit plus an even start (team idea, 2026-12-23): 45 behind, at most 8 a spin | **Overruled by Aush, 2026-12-24.** First rejected because it lost the big wins; then every Pot growth limit was ruled out. Don't bring it back |
 
 Known open problem: higher stakes return less than stake 10 because Lot does not scale with the stake.
+
+## Current handoff
+
+Game rules work is handed over in `../handoff/rules-balance/`: `SPEC.md` for rules and targets, `HANDOFF.md` for status and the next step.
 
 ## The lab (numbers come from here, not from guesses)
 

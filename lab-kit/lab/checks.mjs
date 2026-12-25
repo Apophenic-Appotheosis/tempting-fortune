@@ -138,6 +138,52 @@ check('A face-down Major gives nothing away when tapped', () => {
   return true
 })
 
+check('The Pot scores every point of every spin: no growth limit, leading or behind, in any round', () => {
+  // Real runs: after each spin the Pot has taken the whole spin score. Death is kept out so a late repel can't change the score afterwards.
+  const e = fresh(); e.exec('verifyDeath = () => {}'); let spins = 0, short = 0, top = 0
+  for (const stake of [10, 20, 30, 40]) for (let seed = 1; seed <= 50; seed++) {
+    e.newRun(stake, seed)
+    while (e.exec('g.live && !jammed()')) {
+      e.exec('g.choice = false; g.endAt = 0; go()')
+      if (!e.exec('g.live')) break
+      const [took, scored] = e.exec('[g.delta, spinScore()]'); spins++; short += took !== scored; top = Math.max(top, took)
+    }
+  }
+  // A big spin on a set board: 123 points in, 123 points up, whoever is ahead.
+  const bad = []
+  for (const stake of [10, 20, 30, 40]) for (const spin of [1, 4, 5, 20]) for (const lead of [500, 0]) {
+    const f = fresh(); f.newRun(stake, 3)
+    f.exec(`g.spin = ${spin}; g.delta = 0; g.pot = 50; lot = () => ${lead}; spinScore = () => 123; settle()`)
+    if (f.exec('g.pot') !== 173) bad.push(`${stake} points, spin ${spin}, ${lead ? 'leading' : 'behind'}: Pot ${f.exec('g.pot')}`)
+  }
+  return !short && top > 20 && !bad.length || `${short} of ${spins} spins cut short, biggest spin ${top}. ${bad.slice(0, 3).join('; ')}`
+})
+
+check('Every run deals 13 of 40 suit cards, 5 of 16 courts and 7 of 22 Majors inverted, any card equally likely', () => {
+  const e = fresh(), wrong = new Set(), seen = Array(78).fill(0), runs = 3000
+  for (let seed = 1; seed <= runs; seed++) {
+    e.newRun(10, seed)
+    const cards = e.exec('g.reels.flat().map(c => [c.s, c.r, c.inv])'), n = [0, 0, 0]
+    for (const [s, r, inv] of cards) { if (inv !== true && inv !== false) wrong.add('not a yes or no'); if (inv) { n[s === 4 ? 2 : r > 10 ? 1 : 0]++; seen[s * 14 + r - (s === 4 ? 0 : 1)]++ } }
+    if (n.join() !== '13,5,7') wrong.add(n.join())
+  }
+  // Each card should come up inverted in about a third of runs (32.5%, 31.3% or 31.8%): allow 5 standard errors.
+  const odd = seen.map((k, i) => [i, k / runs]).filter(([i, x]) => Math.abs(x - (i >= 56 ? 7 / 22 : i % 14 > 9 ? 5 / 16 : 13 / 40)) > 0.043)
+  return !wrong.size && !odd.length || `counts ${[...wrong].slice(0, 4).join(' / ')}; cards off ${JSON.stringify(odd.slice(0, 4))}`
+})
+
+check('Each card has its own 1 in 5 chance of being dealt face down', () => {
+  const e = fresh(), seen = Array(78).fill(0), counts = new Set(), runs = 3000
+  for (let seed = 1; seed <= runs; seed++) {
+    e.newRun(10, seed)
+    const cards = e.exec('g.reels.flat().map(c => [c.s, c.r, c.hidden])').filter(c => c[2])
+    counts.add(cards.length); for (const [s, r] of cards) seen[s * 14 + r - (s === 4 ? 0 : 1)]++
+  }
+  const mean = seen.reduce((a, b) => a + b) / runs, odd = seen.map((k, i) => [i, k / runs]).filter(([i, x]) => Math.abs(x - 0.2) > 0.037)
+  // Own chances, not a fixed count: the number per run must vary.
+  return Math.abs(mean - 15.6) < 0.35 && !odd.length && counts.size > 12 || `${mean.toFixed(2)} a run, ${counts.size} different counts, cards off ${JSON.stringify(odd.slice(0, 4))}`
+})
+
 check('Moon tokens are uncapped by default', () => {
   const e = fresh()
   e.newRun(10, 3)

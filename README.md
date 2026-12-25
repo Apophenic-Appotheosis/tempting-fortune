@@ -1,4 +1,4 @@
-# Tempting Fortune v0.7.1
+# Tempting Fortune v0.7.4
 
 A virtual slot-machine arcade cabinet built on tarot cards. Play-credit only: no real money.
 
@@ -25,7 +25,9 @@ The standard coin rules. Trinkets are not in yet.
 - **Fortune draw:** each run opens with a number from 1 to 240. Each coin staked is one winning number, and a hit pays 25 coins at once.
 - **Devil and Emperor** both upright in the spread: a cash-out pays twice the Lot, up to 2,000 points.
 - **Reels** travel a set number of steps from where they stopped, instead of drawing a card at random. Ranges are provisional.
-- **Pot:** it grows by 3 or 4 points a spin at most. From round 2 that limit is off for any spin you pull while you are behind, so Pots can run away.
+- **Pot:** every spin adds its whole score, up or down. There is no limit on how fast it grows, so Pots can run away.
+- **Inverted cards:** each run deals a third of every group upside down: 13 of the 40 suit cards (1 to 10), 5 of the 16 courts and 7 of the 22 Majors. Which ones is chance.
+- **Hidden cards:** each card has a 1 in 5 chance of being dealt face down (was 1 in 10), about 16 of 78. A hidden card scores nothing until you reveal it.
 - A face-down Major no longer shows its rule text when tapped.
 
 Everything tunable is in the `TUNE` block at the top of the script.

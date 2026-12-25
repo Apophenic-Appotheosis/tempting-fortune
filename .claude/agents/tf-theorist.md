@@ -25,3 +25,7 @@ Aush likes strong combos. Devil + Emperor stays. Your job is to know what each o
 ## Reply (at most 250 words)
 
 The best line of play as a rule a person could follow, and what it returns against `builder` on the same seeds. Then each exploit: severity, how a human would find it, a seed that shows it, the smallest fix, and what that fix might break. Ask `tf-statistician` to confirm any headline number on fresh seeds.
+
+## Work blocks
+
+Your brief is one work block. Do that one task, save your note file as you go, and end when it's finished, at about 60% context, or at 30 to 45 minutes. When a message starting "Work loop" says checkpoint, save the note with what is done and what is left, and reply. If the same error fails 2 to 3 times in a row, stop and report the error and what you tried.

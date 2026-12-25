@@ -1,6 +1,6 @@
 # Game economy · Tempting Fortune
 
-Dossier 3 of 6. Owner: `tf-statistician`. Build v0.6.0.
+Dossier 3 of 6. Owner: `tf-economist` (until 2026-12-25 `tf-statistician`). Build v0.6.0.
 
 **v0.7.1 (2026-12-25):** the standard coin rules are built. Current numbers are in `../reports/2026-12-25-v0.7-standard.md`; everything below is v0.6.0 or a test variant.
 
@@ -138,8 +138,25 @@ Wealth in tolcen, median (10-90%). 5 tolcen = pent, 25 = tithe, 125 = loon.
 
 **Trust least.** The 1-tolcen wealth: resampling the lab runs alone moves the casual day-90 median between 19 and 43 and the skilled one between 42 and 69, and it depends on 5 runs a day.
 
+## Two-week wallets on v0.7.2 (2026-12-25)
+Current numbers for the standard coin rules. Method, tables and levers: `../notes/2026-12-25-two-week-wallets-economist.md`. Bots, 5 runs wanted every day (an assumption), 14 days, start 3 Tolcen, 1 a day. Brackets: 10-90% of wallets.
+
+| Player | Stakes | Median wallet | Dry days | Runs a day |
+| --- | --- | --- | --- | --- |
+| Casual | 1 Tolcen | 0 (0-27) | 48% | 3.4 |
+| Casual | 4 Tolcen | 0 (0-13) | 81% | 2.2 |
+| Skilled | 1 Tolcen | 6 (0-37) | 27% | 4.2 |
+| Skilled | 2 Tolcen | 13 (0-51) | 34% | 3.9 |
+| Skilled | 4 Tolcen | 0 (0-39) | 59% | 3.1 |
+
+- **Measured:** at 2 runs a day the casual player ends with 8 and is dry on 5% of days. At 10 it is 0 and 73%.
+- **Measured:** staking 4, or the biggest coin owned, ends at a median of 0 for every bot. At 2 Tolcen the strongest bot gets back 108% (104-114) and climbs.
+- **Measured:** starting with 10 Tolcen cuts casual dry days to 18%. A second daily coin cuts them to 13%, but casual then holds 65 by day 60.
+- **Thought:** leave income alone until Aush has playtested. If week one is too harsh, change the start coins, not the daily coin. No wallet target here is Aush's.
+
 ## Log
 - 2026-12-23: filled from code and lab runs.
 - 2026-12-23: added "Stake ideas with fair bots": S1, S2, S4, S6, S7 with `simple` and `builder`, because the earlier stake study used a weak skilled bot.
 - 2026-12-23: corrected the "Pot also grows by a share of the spread" lever; the theorist's screen shows it widens the gap.
 - 2026-12-24: added "Coin ladder": 90-day wallets on `coins2` with and without trinkets, because the coin plan needs a check that nobody climbs too fast.
+- 2026-12-25: added "Two-week wallets on v0.7.2", because Aush is deciding whether the standard rules are settled. Fixed four mistakes in `wallets.py` (listed in the note).

@@ -1,6 +1,6 @@
 ---
 name: game-stats
-description: Skill book for tf-statistician - run Tempting Fortune simulations and turn them into trustworthy numbers (return, win rate, payout shape, intervals, paired variant comparisons, wallet models). Use for any economy, stake or tuning question.
+description: Skill book for tf-statistician - run Tempting Fortune simulations and turn them into trustworthy numbers (return, win rate, payout shape, intervals, paired variant comparisons). Use for any return, stake or tuning question. For wallets over days use coin-economy.
 ---
 
 # Game statistics
