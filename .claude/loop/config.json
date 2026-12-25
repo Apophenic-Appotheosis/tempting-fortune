@@ -1,5 +1,5 @@
 {
-  "sharedBranch": "Rodeo",
+  "sharedBranch": "rodeo",
   "checkpointAtMinutes": 30,
   "stopAtMinutes": 45,
   "checkpointAtContext": 0.55,
