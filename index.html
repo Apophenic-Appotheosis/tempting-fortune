@@ -695,7 +695,7 @@ if((c.s!==4||c.r>0&&c.r<=12&&c.r!==10||c.r>=14&&c.r!==16)&&!(z==='draw'&&locked(
 if(!(ma(c,9)&&g.hang[j])&&!(ma(c,8)&&(!active(g.draw[j])||g.draw[j]===c))&&canHang(c,j)&&(c.s!==0||(active(g.draw[j])&&(z!=='draw'||i!==j))))add((z==='draw'?'Drive ':'Push ')+roman[j],'Hang',j)
 if(c.s===3&&g.hang[j]?.s===3)add('Destroy pair '+roman[j],'Destroy',j)
 }}
-if(active(c)){extraUI(z,i,c,add);newActions(z,i,c,add)}return name(c)+(c.s===4?' · '+(rules[c.r]||'Scoring only'):'')+(locked(c)&&z==='draw'?' · Pull to unlock':'')+'<div class="bar">'+(a.join('')||'No available actions')+btn('Close','sel=null;render()')+'</div>'}
+if(active(c)){extraUI(z,i,c,add);newActions(z,i,c,add)}return name(c)+(c.s===4&&!c.hidden?' · '+(rules[c.r]||'Scoring only'):'')+(locked(c)&&z==='draw'?' · Pull to unlock':'')+'<div class="bar">'+(a.join('')||'No available actions')+btn('Close','sel=null;render()')+'</div>'}
 function pick(z,i){if(g.choice)return;sel=[z,i];render()}
 function go(){if(jammed()||!g.live||g.choice)return;spin();render();for(let el of document.querySelectorAll('.draw .card'))el.classList.add('deal')}
 function moonTrial(){

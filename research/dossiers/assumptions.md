@@ -55,6 +55,9 @@ Every recommendation says how it sits against this line.
 - Jackpot pays 343.
 - Hold game changes until the team has run the numbers and Aush has read them.
 - **Coins, trinkets, skill (Aush, 2026-12-24).** Direction for the economy: `reports/2026-12-24-coins-luck-frame.md`. Free download, no ads, no membership, no purchases; all coins are in-game only.
+- **Go for the standard coin rules (Aush, evening of 2026-12-24).** Build and nail them down first; luck and trinkets come after. "Runaway pots are important to the game mechanic, that's why there's a limited number of rounds, but as long as the players have a slow drain and windfall experience with a reasonable skill curve it's fine."
+- **Coin names:** Tolcen, Alum, Oric, Lün, Lat, each worth 5 of the one before (replaces tolcen, pent, tithe, loon). "Lot" means only the score.
+- **Stepping reels (Aush, same evening).** Each reel travels a set number of steps like a real machine. First idea, not final: minimum 3, 3, 4, 5 plus a slowdown of 3-5, 3-5, 4-6, 5-8. After a round of 4 spins every card on a standard reel should have had a pretty even chance. Players may turn off blur or reverse direction, never set contents, distance or speed.
 - **Big wins stay (Aush, 2026-12-24).** It's a slot machine, so no balance change may remove the 200+ wins. Find the balance another way.
 
 ## Ideas waiting for numbers

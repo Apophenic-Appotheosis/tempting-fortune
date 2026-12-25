@@ -82,6 +82,17 @@ check('A run ends at spin 20: lever jams, Last call settles it', () => {
   return (spin === 20 && after === 20 && !live && note.startsWith('Last call')) || `jam at ${spin}, after go ${after}, live ${live}, note ${note}`
 })
 
+check('A face-down Major gives nothing away when tapped', () => {
+  const e = new Engine({ game, fastRender: false })
+  e.newRun(10, 3); e.exec('spin()')
+  for (let r = 0; r < 22; r++) {
+    e.exec(`g.draw[0]={id:999,s:4,r:${r},base:1,v:1,inv:false,hidden:true,home:0};sel=['draw',0]`)
+    const html = e.exec('actions()')
+    if (e.exec(`[maj[${r}],rules[${r}]||'Scoring only']`).some(x => html.includes(x))) return 'Major ' + r + ' leaks'
+  }
+  return true
+})
+
 check('Moon tokens are uncapped by default', () => {
   const e = fresh()
   e.newRun(10, 3)
