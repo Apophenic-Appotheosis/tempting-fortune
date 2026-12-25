@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Rule checks for the phase 1 fixes. Each check sets up one situation in the
+// Rule checks for the phase 1 fixes and the v0.7.0 coin rules. Each check sets up one situation in the
 // real game code and confirms the rule holds. Exit code 1 if any fail.
 //   node lab/checks.mjs
 import { Engine, DEFAULT_GAME } from './engine.mjs'
@@ -21,7 +21,7 @@ check('Cash-out below the stake is not called a win', () => {
   e.newRun(30, 7)
   e.exec("g.pot = 12; lot = () => 99; finish('Cash out')")
   const note = e.exec('note')
-  return !/won/.test(note) && /12 credits back/.test(note) && /lost 18 of your 30 stake/.test(note) || note
+  return !/won/.test(note) && /1 Tolcen back/.test(note) && /lost 2 of your 3/.test(note) || note
 })
 
 check('Cash-out above the stake says won and shows the gain', () => {
@@ -29,16 +29,16 @@ check('Cash-out above the stake says won and shows the gain', () => {
   e.newRun(10, 7)
   e.exec("g.pot = 25; finish('Cash out')")
   const note = e.exec('note')
-  return /25 credits won · \+15 over your 10 stake/.test(note) || note
+  return /2 Tolcen won · \+1 over your 1/.test(note) || note
 })
 
-check('Jackpot cash-out pays the 343 shown, not the Pot', () => {
+check('Jackpot cash-out pays the 343 shown (34 coins), not the Pot', () => {
   const e = fresh()
-  e.exec('jackpotTrial(); driveAll(); g.practice = false; g.stake = 30; g.pot = 200; g.wallet = 0')
+  e.exec('jackpotTrial(); driveAll(); g.practice = false; g.free = false; g.stake = 30; g.pot = 200; g.wallet = 0')
   if (!e.exec('jackpot()')) return 'jackpot not active after Drive All'
   e.exec('cash()')
   const w = e.exec('g.wallet'), note = e.exec('note')
-  return w === 343 || `wallet ${w} · ${note}`
+  return w === 340 || `wallet ${w} · ${note}`
 })
 
 check('Daily credit: winding the clock back and forward pays once', () => {
@@ -80,6 +80,51 @@ check('A run ends at spin 20: lever jams, Last call settles it', () => {
   e.exec('cash()')
   const live = e.exec('g.live'), note = e.exec('note')
   return (spin === 20 && after === 20 && !live && note.startsWith('Last call')) || `jam at ${spin}, after go ${after}, live ${live}, note ${note}`
+})
+
+check('Coins: staked and paid in the same kind, whole coins only', () => {
+  const e = fresh({ bankroll: 0 })
+  e.exec('g.purse = [0, 0, 3, 0, 0]; TUNE.drawCards = [0, 0, 0, 0]; start(20, 2)')
+  const after = e.exec('g.purse[2]')
+  e.exec("g.pot = 57; finish('Cash out')")
+  const now = e.exec('g.purse[2]'), w = e.exec('g.wallet')
+  return after === 1 && now === 6 && w === 0 || `Oric ${after} then ${now}, wallet ${w}`
+})
+
+check('Coins: nothing can be staked or exchanged that is not held', () => {
+  const e = fresh({ bankroll: 40 })
+  const bad = e.exec('[exchange(0, true), exchange(1, false), exchange(0, false), exchange(4, true)].some(Boolean)')
+  e.exec('start(10, 1)'); const live = e.exec('!!g.live')
+  e.exec('g.wallet = 50'); const up = e.exec('exchange(0, true)'), mid = e.exec('[g.wallet, g.purse[1]].join()')
+  const down = e.exec('exchange(1, false)'), end = e.exec('[g.wallet, g.purse[1]].join()')
+  return !bad && !live && up && down && mid === '0,1' && end === '50,0' || JSON.stringify({ bad, live, up, mid, down, end })
+})
+
+check('Fortune: drawn once at the start, paid at once, at the stated odds', () => {
+  const e = fresh(); let hits = 0, wrong = 0
+  for (let s = 1; s <= 6000; s++) {
+    e.exec('g.live = false; g.wallet = 40'); e.rng.state = s; e.exec('start(40)')
+    const f = e.exec('g.fortune'), w = e.exec('g.wallet'); hits += f.hit
+    if (f.hit !== (f.n <= 4) || w !== (f.hit ? 250 : 0)) wrong++
+  }
+  return !wrong && hits > 60 && hits < 145 || `${hits} hits in 6000 (100 expected), ${wrong} paid wrong`
+})
+
+check('Practice run: a full run that never touches coins or records', () => {
+  const e = fresh({ bankroll: 0 }), keep = () => e.exec('JSON.stringify([g.wallet, g.purse, g.tokens, g.best, g.runs])')
+  const before = keep()
+  e.exec('start(40, 0, true)'); const live = e.exec('g.live && g.fortune === null')
+  e.exec("coins(3); g.pot = 200; finish('Cash out')")
+  return live && keep() === before && /^Practice run/.test(e.exec('note')) || `${before} -> ${keep()} · ${e.exec('note')}`
+})
+
+check('A v0.6.0 save opens, with its run still playable', () => {
+  const store = {}, e = tab(store, T0); e.exec('g.wallet = 30; start(20); spin(); __fullRender()')
+  const old = JSON.parse(store.arcanaV5)
+  for (const k of ['purse', 'kind', 'free', 'fortune', 'pos', 'half', 'trip', 'at', 'ring', 'raw']) delete old[k]
+  store.arcanaV5 = JSON.stringify(old)
+  const b = tab(store, T0); b.exec('g.choice = false; spin(); __fullRender()')
+  return b.exec('g.spin') === 2 && b.audit().length === 0 && b.exec('Number.isFinite(g.pot)') || `spin ${b.exec('g.spin')} ${b.audit()}`
 })
 
 check('A face-down Major gives nothing away when tapped', () => {

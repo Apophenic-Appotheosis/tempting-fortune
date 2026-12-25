@@ -33,7 +33,7 @@ const BUTTON = /<button([^>]*?)onclick="([^"]*)"([^>]*)>/g
 // Buttons that leave the run, open practice modes, or only close a menu.
 const SKIP = [
   /^saveGame/, /^practice\(/, /^jackpotTrial/, /^moonTrial/, /^worldPractice/,
-  /finish\('Exit'\)/, /^sel=null;render\(\)$/, /^g\.tokens--/, /^start\(/,
+  /finish\('Exit'\)/, /^sel=null;render\(\)$/, /^g\.tokens--/, /^start\(/, /^exchange\(/, /^pickKind\(/, /^redeemMoon\(/,
 ]
 const FOLD = [/^note='Fold/, /finish\('Fold'\)/, /^note='';render\(\)$/]
 
@@ -197,6 +197,7 @@ export function outcomeOf(note) {
 }
 export function prizeOf(note) {
   // v0.5.4 says "N credits won"; v0.6.0 says "won" only above the stake and "back" otherwise.
-  const m = note.match(/(\d+) credits (?:won|back)/)
-  return m ? Number(m[1]) : 0
+  // v0.7.0 pays coins of the kind staked: "3 Tolcen won". Counted here as 10 points each, like the stake.
+  const m = note.match(/(\d+) (credits|Tolcen|Alum|Oric|Lün|Lat) (?:won|back)/)
+  return m ? Number(m[1]) * (m[2] === 'credits' ? 1 : 10) : 0
 }

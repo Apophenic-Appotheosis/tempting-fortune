@@ -103,7 +103,8 @@ export function playRun(e, player, { stake, seed, target = 1, maxSpins = 30, giv
     rec.prize = 0
   } else {
     rec.outcome = outcomeOf(st.note)
-    rec.prize = prizeOf(st.note)
+    // The Fortune draw (v0.7.0) pays when the run starts, so it isn't in the end note.
+    rec.prize = prizeOf(st.note) + 10 * e.exec('g.fortune ? g.fortune.coins : 0')
   }
   rec.spins = e.exec('g.spin')
   rec.moonTokens = e.exec('g.earned||0')

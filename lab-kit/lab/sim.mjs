@@ -55,7 +55,7 @@ function summarize(recs) {
 }
 
 const e = new Engine({ game, tune })
-const TOKEN = (e.tune && e.tune.tokenCredits) || 10 // credits per Moon token
+const TOKEN = e.tune?.moonCoin ? e.tune.tokenCredits / e.tune.moonCoin : (e.tune && e.tune.tokenCredits) || 10 // credits per Moon token
 const results = [], all = []
 const t0 = Date.now()
 for (const p of players) {

@@ -117,7 +117,9 @@ const PAID = '(g.live?(typeof coinPaid==="function"?coinPaid():g.pot):0)'
 // Shared one-move planner. stop(e, st, stake) says whether to take the offer now. good(paid, stake) says which wins are worth a move.
 function planner({ name, h = 0, tags = [], stop, good }) {
   const moon = tags.includes('moon'), block = blocker(tags), now = tags.includes('now'), reveal = tags.includes('reveal')
+  const shield = tags.includes('shield'), dodge = tags.includes('dodge')
   const measure = (e, s) => !s.live ? (prizeOf(s.note) > 0 ? 1e6 : -1e6) : (moon ? 20 * s.earned + (e.exec(MOONLEFT) ? 200 : 0) : 0) + base(e, s)
+    + (shield && s.win ? 8 : 0) + (dodge && !s.win && !s.jammed && e.exec(KEPT) - s.pot > 3 ? 30 : 0)
   const base = (e, s) => now ? s.lot - s.pot : e.exec(later(h)) - s.pot + 0.01 * (s.lot - s.pot)
   return {
     name,
@@ -161,6 +163,8 @@ function ablation(name) {
 //   coinsimple : the casual rule; spins on at a break-even, cashes at the first real profit. coinfirst: same cards, takes the first offer of any size.
 //   coinH-B-N-W[:tags] : builder/patient. At a break-even it spins on while kept cards lead the Pot by more than B. In profit it spins on only
 //                when the next coin is one spin away and the lead is over N, or the lead is over W. "x" = never spin on there.
+//   For coins4 (the Pot limit holds only on spins pulled with a cash-out on offer): tag shield likes ending a spin with an offer lit, to keep the limit on;
+//                tag dodge does the opposite: when kept cards lead, it tries to hide the offer so the Pot grows freely and pays more.
 //   tag moon: hangs the Moon when it can and waits for it to finish paying tokens before cashing out. tag farmN: also turns wins down until spin N while the Moon has paid nothing.
 const MOONLEFT = '(()=>{let m=g.live&&suspended(18);return !!m&&!m.copy&&(m.phase||0)<3&&(g.earned||0)<MOON_RUN_CAP})()'
 export const coinsimple = { name: 'coinsimple', next: (e, st, stake, ...rest) => simple.next(e, st.win && !st.jammed && !st.jackpot && e.exec(PAID) <= stake ? { ...st, win: false } : st, stake, ...rest) }
@@ -177,7 +181,7 @@ function coinpro(name) {
       const lead = e.exec(KEPT) - st.pot, paid = e.exec(PAID)
       if (paid < stake) return false
       if (paid === stake) return be == null || lead <= be
-      return !(wide != null && lead > wide || near != null && lead > near && 10 - st.pot % 10 <= e.exec('TUNE.potCap'))
+      return !(wide != null && lead > wide || near != null && lead > near && 10 - st.pot % 10 <= e.exec('TUNE.potCap ?? baseCap(g.stake)'))
     },
     good: (paid, stake) => be == null ? paid >= stake : paid > stake })
 }
@@ -204,7 +208,7 @@ if (!isMainThread) {
     const rows = []
     for (let s = j.from; s < j.to; s++) {
       const r = playRun(e, adapted(j.p), { stake: j.stake, seed: s })
-      rows.push([j.p, 1, j.stake, s, r.outcome, r.prize, r.spins, r.moves, r.moonTokens, 0, 0, 0, r.error ? 'error' : ''].join(','))
+      rows.push([j.p, 1, j.stake, s, r.outcome, r.prize, r.spins, r.moves, r.moonTokens, 10 * e.exec('g.fortune?.coins || 0'), 0, 0, r.error ? 'error' : ''].join(','))
     }
     parentPort.postMessage(rows)
   })
@@ -224,6 +228,6 @@ if (!isMainThread) {
   })))
   const cmp = (x, y) => { const p = x.split(','), q = y.split(','); return p[0].localeCompare(q[0]) || p[2] - q[2] || p[3] - q[3] }
   const f = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../lab-kit/reports', (a.name || 'adapted') + '.csv')
-  fs.writeFileSync(f, 'player,target,stake,seed,outcome,prize,spins,moves,moonTokens,firstWinSpin,winSpins,closeSpins,error\n' + out.sort(cmp).join('\n') + '\n')
+  fs.writeFileSync(f, 'player,target,stake,seed,outcome,prize,spins,moves,moonTokens,drawPoints,winSpins,closeSpins,error\n' + out.sort(cmp).join('\n') + '\n')
   console.log(out.length + ' runs -> ' + f)
 }
