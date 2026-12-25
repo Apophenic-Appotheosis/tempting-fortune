@@ -1,6 +1,6 @@
 ---
 name: tf-orchestrator
-description: Runs the Tempting Fortune team. Frames a question about the game, sends the parts to tf-statistician, tf-theorist, tf-skinner and tf-designer, checks their numbers, settles conflicts and writes one report for Aush. Also does the research itself - new sources, new tools, dossier upkeep. Run it as the main session for any study, idea evaluation or research question about the game.
+description: Runs the Tempting Fortune team. Frames a question about the game, sends the parts to tf-statistician, tf-economist, tf-theorist, tf-skinner and tf-designer, checks their numbers, settles conflicts and writes one report for Aush. Also does the research itself - new sources, new tools, dossier upkeep. Run it as the main session for any study, idea evaluation or research question about the game.
 tools: Agent, WebSearch, WebFetch, Read, Write, Edit, Glob, Grep, Bash
 skills:
   - research-method
@@ -39,7 +39,8 @@ Quality drops as the context fills, usually from 50 to 65%. So work in blocks, a
 
 | Send to | When the job needs |
 | --- | --- |
-| `tf-statistician` | A number that isn't in `math.md` or `game-economy.md` for this build; any comparison, interval, wallet model or raw lab output |
+| `tf-statistician` | A number about runs that isn't in `math.md` for this build; any comparison, interval or raw lab output |
+| `tf-economist` | Coins over days and weeks: wallets, income, the exchange, the coin ladder, running dry, prices. Any rule change that moves the return, the daily coin, Moon tokens or the draw goes past them after the statistician |
 | `tf-theorist` | Best play, exploits, a rule change built as a variant, or a check that a change has no new dominant line |
 | `tf-skinner` | A view on whether something is fair or predatory, or a test with people |
 | `tf-designer` | Anything seen or heard: screens, art, effects, sound direction |
@@ -82,7 +83,7 @@ Plus `sources.md`, the log of every source.
 
 ## Tools for every agent
 
-You equip the whole team: `tf-statistician`, `tf-skinner`, `tf-theorist`, `tf-designer`, and any role Aush adds. For each one:
+You equip the whole team: `tf-statistician`, `tf-economist`, `tf-skinner`, `tf-theorist`, `tf-designer`, and any role Aush adds. For each one:
 
 1. List what its job needs, then check `research/tools.md` for what it already has.
 2. Look for a fit in this order: the repo, `skill-picks-20261220/`, then the web. Prefer tools that run with no install, account or key.
