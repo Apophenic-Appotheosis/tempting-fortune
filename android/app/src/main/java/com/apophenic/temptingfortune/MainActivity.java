@@ -71,6 +71,7 @@ public class MainActivity extends Activity {
             });
         }
         setContentView(web);
+        fullScreen();   // also here: a restarted page gets no focus change
         web.loadUrl(HOME);
         stayAwake();
     }
@@ -120,14 +121,18 @@ public class MainActivity extends Activity {
         return super.dispatchTouchEvent(e);
     }
 
-    @Override
     @SuppressWarnings("deprecation")
-    public void onWindowFocusChanged(boolean focused) {
-        super.onWindowFocusChanged(focused);
-        if (focused) web.setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+    private void fullScreen() {
+        web.setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
             | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
             | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
             | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (focused) fullScreen();
     }
 
     // Pausing the page tells the game it is hidden, and the game then stops its music.
