@@ -7,7 +7,9 @@ const adb = (...a) => execFileSync('adb', a, {encoding: 'utf8', timeout: 90000, 
 const sh = c => adb('shell', c), wait = ms => new Promise(r => setTimeout(r, ms))
 fs.mkdirSync(out, {recursive: true})
 let shots = 0, bad = 0
-const shot = n => fs.writeFileSync(`${out}/${++shots}-${n}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], {maxBuffer: 5e7}))
+const shot = n => {   // pictures are only for looking at: a slow emulator may miss one
+  try { fs.writeFileSync(`${out}/${++shots}-${n}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], {maxBuffer: 5e7, timeout: 25000})) } catch { console.log('no picture of', n) }
+}
 const check = (name, ok, got) => { if (!ok) bad++; console.log(ok ? 'ok   ' : 'WRONG', name, ok && got === undefined ? '' : JSON.stringify(got ?? null)) }
 
 async function js(expression) {
@@ -91,7 +93,7 @@ try {
   check('app is still in front', front())
   await tap('confirmExit.exit'); await back(); await wait(1500)
   check('back after Exit leaves the app', !front())
-} catch (e) { bad++; console.log('STOPPED', e.message); try { shot('stopped') } catch {} }
+} catch (e) { bad++; console.log('STOPPED', e.message); shot('stopped') }
 const log = adb('logcat', '-d').split('\n').filter(l => /FATAL EXCEPTION|crash detected|ANR in .*temptingfortune|chromium.*CONSOLE.*(Uncaught|Error)/.test(l))
 check('no crashes or page errors', !log.length, log.slice(0, 5))
 console.log(bad ? `${bad} wrong` : 'All good'); process.exit(bad ? 1 : 0)
