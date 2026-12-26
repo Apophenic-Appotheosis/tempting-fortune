@@ -951,7 +951,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = api; else 
 const coinNames = ['Tolcen', 'Alum', 'Oric', 'Lün', 'Lat'], POINTS = Abiit.RULES.pointsPerCoin, lanes = [0, 1, 2, 3], roman = ['I', 'II', 'III', 'IV'];
 let g = newGame();
 function newGame() {
-  return {wallet: 0, purse: [0, 0, 0, 0, 0], kind: 0, tokens: 0, runs: 0, live: false, free: false, stake: 0, paid: 0, how: '', spin: 0, delta: 0,
+  return {wallet: 0, purse: [0, 0, 0, 0, 0], kind: 0, tokens: 0, runs: 0, live: false, stake: 0, paid: 0, how: '', spin: 0, delta: 0,
     s: null, reels: [null, null, null, null], hooks: [null, null, null, null]};
 }
 // Coins. Each kind is worth 5 of the one before. Tolcen are kept in g.wallet, 10 points each; the other kinds in g.purse[1] to [4].
@@ -979,17 +979,16 @@ const moves = () => g.live && g.s ? Abiit.moves(g.s) : [];
 const slotRules = ['lowPage', 'orthodox', 'pagan', 'bleedingHands', 'crosswife', 'blindBitch', 'peasants', 'bedfellows', 'hangSort', 'ogre', 'paragon'];
 function coffinRules(c) { const r = {invertedShare: c.inversions ? Abiit.RULES.invertedShare : 0}; slotRules.forEach(k => { r[k] = c.slots.includes(k); }); return r; }
 
-// free = a practice run: same rules, no coins in or out
-function begin(coins, k, free, coffin) {
-  if (g.live || (!free && held(k) < coins)) return false;
-  if (!free) give(k, -coins);
-  Object.assign(g, newGame(), {wallet: g.wallet, purse: g.purse, tokens: g.tokens, runs: g.runs + 1, kind: k, free, stake: coins, live: true,
+function begin(coins, k, coffin) {
+  if (g.live || held(k) < coins) return false;
+  give(k, -coins);
+  Object.assign(g, newGame(), {wallet: g.wallet, purse: g.purse, tokens: g.tokens, runs: g.runs + 1, kind: k, stake: coins, live: true,
     s: Abiit.newRun({coins, rules: coffinRules(coffin)})});
   return true;
 }
 function finish(how, coins) {
   g.live = false; g.how = how; g.paid = coins;
-  if (coins && !g.free) give(g.kind, coins);
+  if (coins) give(g.kind, coins);
 }
 // hook: which Gallows the player chose, 0 to 3. The card later drops into the reel under it.
 function play(m, hook) {
@@ -1800,7 +1799,7 @@ function fold() { g.s.phase = 'over'; g.s.result = {how: 'fold', coins: 0}; fini
     stakes: [
       "Tap Coin on the console. Pick one kind of coin, then put in 1 to 4. You pay once, at the start of a run.",
       "There are five coins: " + coinNames.join(", ") + ". Each is worth 5 of the one before. Exchange them in your Wallet between runs.",
-      "Out of coins? A practice run has the full rules and costs nothing.",
+      "Out of coins? There is a free Tolcen every day.",
       "Coins have no real-world value."
     ]
   };
@@ -1836,7 +1835,7 @@ function fold() { g.s.phase = 'over'; g.s.result = {how: 'fold', coins: 0}; fini
     { id: "reels", name: "Reels", text: "Each reel stops on one card. Only the middle row counts. A card you leave stays on its reel, a card you claim leaves a gap. Touch a card to see where it fits." },
     { id: "spread", name: "Your Lot", text: "Your four card spaces. Touch a card here to hang it." },
     { id: "coffin", name: "Magic Button", text: "A hole with loose wires, until you win the button back at the Prize Booth. Then it opens the Coffin card, where the rules in play are written." },
-    { id: "stake", name: "Coin Panel", text: "Before a run, tap it to pick a coin and drop 1 to 4 of it in the slot, or to switch to a practice run. It is locked once the run starts." },
+    { id: "stake", name: "Coin Panel", text: "Before a run, tap it to pick a coin and drop 1 to 4 of it in the slot. It is locked once the run starts." },
     { id: "fold", name: "Fold Button", text: "Gives up the run and the Pot. It asks first." },
     { id: "spin", name: "Spin Lever", text: "Counts the cards you left into the Pot and turns the reels. How long you hold it nudges them a step or two. After round five it jams, and you cash out." },
     { id: "cash", name: "Cash Out Button", text: "Lights up when your Lot beats the Pot." }
@@ -1879,7 +1878,7 @@ function fold() { g.s.phase = 'over'; g.s.result = {how: 'fold', coins: 0}; fini
   function nowCalled(list) { return list.map(function (k) { return RENAMED[k] || k; }).map(function (k, i, a) { return k && a.indexOf(k) < i ? null : k; }); }
   function owns(id) { return id === "wallet" ? save.booth.wallet : save.booth.have.indexOf(id) >= 0; }
   function defaultSave() {
-    return { version: 1, firstRunDone: false, starterClaimed: false, themeOn: true, stake: 2, kind: 0, free: false, game: null, lastDailyClaim: null, history: [],
+    return { version: 1, firstRunDone: false, starterClaimed: false, themeOn: true, stake: 2, kind: 0, game: null, lastDailyClaim: null, history: [],
       coffin: { inversions: !NEW_PLAYER, slots: noSlots() },
       booth: NEW_PLAYER ? { wallet: false, have: [] } : oldHand(),
       settings: { master: 80, sfx: 80, music: 60, mute: false, reducedMotion: false, highContrast: false, haptics: true, reelBlur: true, reverseReels: false, lofi: true, machineTalk: true, tableView: false } };
@@ -1916,13 +1915,15 @@ function fold() { g.s.phase = 'over'; g.s.result = {how: 'fold', coins: 0}; fini
   /* ---------- the game's state (g) lives inside this save ---------- */
   function adoptGame() {
     g = Object.assign(newGame(), save.game || {});
+    if (g.free) Object.assign(g, newGame(), { wallet: g.wallet, purse: g.purse, tokens: g.tokens, runs: g.runs, kind: g.kind });   // a practice run from an older build: it cost nothing, so it just ends
+    delete g.free; delete save.free; if (!g.live && have(save.kind)) fitStake();
     if (g.s && !g.s.reels && !g.live) { g.s = null; g.reels = newGame().reels; }                    // the last board of an older build
     if (g.live && g.s && g.s.rules && !("hangSort" in g.s.rules)) {     // a run from before the ten rules: it goes on, unless it uses a rule that has changed
       if (Object.keys(RENAMED).some(function (k) { return g.s.rules[k]; })) g.s.reels = null;
       else { g.s.rules = Object.assign({}, Abiit.RULES, g.s.rules); g.s.discard = []; g.s.flips = 0; }
     }
-    if (g.live) try { if (!g.s.reels || !g.s.rules.reelSizes || JSON.stringify(g.s).indexOf('"name":"Lass","size":10') >= 0) throw 0; if (!Abiit.moves(g.s).length) throw 0; } catch (e) { if (!g.free) give(g.kind, g.stake); g.live = false; g.s = null; g.reels = newGame().reels; g.hooks = newGame().hooks; }   // a run this build can't read: coins back
-    sel = null; armed = "";
+    if (g.live) try { if (!g.s.reels || !g.s.rules.reelSizes || JSON.stringify(g.s).indexOf('"name":"Lass","size":10') >= 0) throw 0; if (!Abiit.moves(g.s).length) throw 0; } catch (e) { give(g.kind, g.stake); g.live = false; g.s = null; g.reels = newGame().reels; g.hooks = newGame().hooks; }   // a run this build can't read: coins back
+    sel = null;
   }
   function points() { return g.wallet; }
   function tocens() { return held(0); }
@@ -1952,7 +1953,7 @@ function fold() { g.s.phase = 'over'; g.s.result = {how: 'fold', coins: 0}; fini
   }
   function openEnd() {
     clearTimeout(holdTimer); holdTimer = 0; if (g.live) return;
-    panel = "result"; if (!current() || current().id !== "cabinet") return;
+    panel = "result"; letRest(); if (!current() || current().id !== "cabinet") return;
     var m = document.querySelector(".tf-msg"), text = m && m.textContent, kind = m && m.className.replace("tf-msg", "").trim(), rest = bar.queue;
     render(); if (text) { clearTimeout(bar.timer); paintBar(text, kind); bar.queue = rest; bar.timer = setTimeout(nextBar, 1300); }   // the redraw must not wipe the reason off the bar
   }
@@ -2575,12 +2576,12 @@ function paintDrum(cv, tiles, position) {
       ev = endRun();
       var say1 = document.querySelector(".sheet h2 + p"); if (lossLine && say1 && !document.querySelector(".loss-line")) say1.insertAdjacentHTML("afterend", '<p class="loss-line">' + esc(lossLine) + "</p>");
     }
-    if (!was || !now.live || ev.length || was.pot !== now.pot || was.lot !== now.lot || bar.said !== bar.base) { bar.queue = sel || armed ? [] : ev.slice(0, 4); }
+    if (!was || !now.live || ev.length || was.pot !== now.pot || was.lot !== now.lot || bar.said !== bar.base) { bar.queue = sel ? [] : ev.slice(0, 4); }
     else bar.queue = [];
     bar.said = bar.base; nextBar();
     clearTimeout(bar.idle);
     if (now.live && !ahead) bar.idle = setTimeout(function () {
-      if (!current() || current().id !== "cabinet" || overlays.length || rolling || !g.live || document.hidden || sel || armed) return;
+      if (!current() || current().id !== "cabinet" || overlays.length || rolling || !g.live || document.hidden || sel) return;
       var t = talk(TALK.slow); if (t) { bar.queue = [t]; nextBar(); }
     }, 22000);
     if (was && !preview()) { tick("pot", was.pot, now.pot); tick("lot", was.lot, now.lot); }
@@ -2599,7 +2600,7 @@ function paintDrum(cv, tiles, position) {
     var gain = g.paid - g.stake;
     if (gain > 0) { save.lossRun = 0; celebrate(g.paid / g.stake); var counted = !still(); if (counted) requestAnimationFrame(function () { payOut(g.paid); });
       return [["Paid " + coinWord(g.paid), "event", counted ? payTime(g.paid) + 1200 : 0]].concat(wantsTalk() && g.paid >= g.stake * 5 && Math.random() < .3 ? [[pickOne(TALK.bigCash), "talk"]] : []); }
-    if (gain < 0 && !g.free) save.lossRun = (save.lossRun || 0) + 1;
+    if (gain < 0) save.lossRun = (save.lossRun || 0) + 1;
     lossLine = g.paid ? "" : lossTalk(g.how); writeSave();
     return [[g.paid ? coinWord(g.paid) + " back of " + g.stake : g.how === "settled" ? "The Pot was too small to pay" : ENDING[g.how][0] + (g.how === "fold" ? "" : ". " + ENDING[g.how][1]), "urgent"]].concat(lossLine ? [[lossLine, "talk"]] : []);
   }
@@ -2625,7 +2626,7 @@ function paintDrum(cv, tiles, position) {
   function lights(cs, now) {
     var el = document.querySelector(".tfc"); if (!el) return;
     var party = performance.now() < partyUntil;
-    el.dataset.lights = party ? "win" : !now.live ? (lostRun() && (panel === "result" || holdTimer) ? "dead" : "idle") : cs.jam || armed ? "urgent" : cs.ahead ? "ahead" : "play";
+    el.dataset.lights = party ? "win" : !now.live ? (lostRun() && (panel === "result" || holdTimer) ? "dead" : "idle") : cs.jam || (g.s.phase === "roundEnd" && g.s.gallows.length && Abiit.afterGallows(g.s).bankrupt) ? "urgent" : cs.ahead ? "ahead" : "play";
     el.toggleAttribute("data-big", party && partyBig && !now.live);
     el.style.setProperty("--clock", -(performance.now() / 1000 % 60) + "s");
     if (el.dataset.lights !== "dead") deadAt = 0; else { deadAt = deadAt || performance.now(); el.style.setProperty("--gone", deadAt - performance.now() + "ms"); }   // a redraw must not light them again
@@ -2696,7 +2697,7 @@ function paintDrum(cv, tiles, position) {
     var turn = document.querySelector(".tfc .turn"); if (turn) turn.textContent = g.spin + "/" + MAX;
     if (g.spin > 1) { clearTimeout(bar.timer); bar.queue = []; paintBar(roundLine() || fell, roundLine() ? "" : "score"); }   // "Pull again" is wrong while the reels turn
     cvs.forEach(function (cv, i) { cv.parentElement.classList.toggle("held", !plans[i]); });
-    function end() { if (rolling !== me) return; rolling = null; done(); }
+    function end() { if (rolling !== me) return; rolling = null; letRest(); done(); }
     function drawLane(cv, p, i, sec) {
       var cruise = p.run / p.v, u = Math.min(1, Math.max(0, (sec - cruise) / (p.end - cruise)));
       var gone = sec < cruise ? sec * p.v : p.run + p.slow * (1 - Math.pow(1 - u, p.ease)), now = p.v * Math.pow(1 - u, p.ease - 1);
@@ -2719,10 +2720,8 @@ function paintDrum(cv, tiles, position) {
   }
   /* ---------- moves ---------- */
   var sel = null;        // the touched card: ["reel", 0 to 3] or ["lot", 0 to 3]
-  var armed = "";        // a pull that needs a second one: it would end the run, or leave all four cards
   var ate = "";          // what the Ogre hung on the last pull
   var fell = "";         // what the last pull sent to the Pot, for the message bar
-  function key(m) { return JSON.stringify([m.type, m.card, m.space]); }
   /* What a move would do, if you were done after it: the cards still on the reels go to the Pot.
      It is the moves themselves, played on a copy, so it can't disagree with the game. */
   function look(m) {
@@ -2742,7 +2741,6 @@ function paintDrum(cv, tiles, position) {
   /* The move the Pot and Lot are previewing: where the touched card would go first, or being done now */
   function preview() {
     if (!g.live) return null;
-    if (armed && can("next")) return look(can("next"));
     var stop = can("pass") ? look(can("pass")) : null;
     if (!sel) return stop;
     if (sel[0] === "lot") return hangFrom(sel[1]) ? look(hangFrom(sel[1])) : stop;
@@ -2751,11 +2749,11 @@ function paintDrum(cv, tiles, position) {
   }
   function doMove(m, hook) {
     if (!m || rolling) return;
-    play(m, hook); sel = null; armed = ""; panel = null; settled();
+    play(m, hook); sel = null; panel = null; settled();
   }
   /* after any move: save, and open the end-of-run sheet when the run is over */
   function settled() {
-    if (!g.live) { if (!g.free) logEvent("run", g.paid - g.stake, coinNames[g.kind] + ", run with " + g.stake + " staked"); if (!save.free && have(save.kind)) fitStake(); endPanel(); }
+    if (!g.live) { logEvent("run", g.paid - g.stake, coinNames[g.kind] + ", run with " + g.stake + " staked"); if (have(save.kind)) fitStake(); letRest(); endPanel(); }
     writeSave(); render();
   }
   /* How long the lever was held, in thousandths of a second: far too fine to aim. abiit.js turns it into 0, 1 or 2 steps.
@@ -2763,12 +2761,12 @@ function paintDrum(cv, tiles, position) {
   var downAt = 0, heldFor = null;
   document.addEventListener("pointerdown", function (e) { downAt = e.timeStamp; heldFor = null; }, true);
   document.addEventListener("pointerup", function (e) { heldFor = e.timeStamp - downAt; }, true);
-  document.addEventListener("keydown", function () { heldFor = null; }, true);
+  document.addEventListener("keydown", function (e) { heldFor = null; skipPress = false; if (e.repeat && (e.key === "Enter" || e.key === " ") && e.target.closest && e.target.closest('[data-action="spin"]')) e.preventDefault(); }, true);   // a held key is one pull
   function leverNudge() { var ms = heldFor === null || heldFor < 10 ? performance.now() : heldFor; heldFor = null; return Math.max(0, Math.floor(ms)); }
   /* The coins you put in fall through the slot, one by one. They fall when you pick how many, or at the pull if you didn't pick again. */
   var inSlot = false;
   function dropCoins() {
-    var el = document.querySelector(".tf-slot"), n = save.stake; if (save.free) return;
+    var el = document.querySelector(".tf-slot"), n = save.stake;
     inSlot = true; snd("play", "coin"); if (!el || still()) return;
     var b = el.getBoundingClientRect(), size = Math.min(24, b.width * .5), box = document.createElement("div");
     document.querySelectorAll(".tf-falling").forEach(function (x) { x.remove(); });
@@ -2777,46 +2775,48 @@ function paintDrum(cv, tiles, position) {
     for (var i = 0; i < n; i++) box.insertAdjacentHTML("beforeend", '<img alt="" src="' + ART["icon-token"] + '" style="animation-delay:' + i * 170 + 'ms">');
     document.getElementById("app").appendChild(box); setTimeout(function () { box.remove(); }, n * 170 + 500);
   }
+  /* One pull is final, so a double tap or an impatient tap must not become a second one. For a moment after the reels stop, or a run or round ends, the lever does nothing. */
+  var REST = 600, restedAt = -REST, skipPress = false;      // skipPress: this press began while the reels turned, so it only stopped them
+  function letRest() { restedAt = performance.now(); }
+  function steady() { return !rolling && performance.now() - restedAt >= REST; }
   function pullLever() {
-    if (rolling) return;
+    if (!steady()) return;
     var nudge = leverNudge();
     if (holdTimer) return openEnd();             // a pull during the wait only opens the sheet
     snd("play", "lever");
     if (!g.live) {
-      if (!save.free && have(save.kind) < save.stake) { openOverlay("outOfTocens"); return; }
-      if (!begin(save.stake, save.kind, !!save.free, save.coffin)) return;
-      sel = null; armed = ""; panel = null; reached = false; drained = -1; lossLine = ""; prev = null;
+      if (have(save.kind) < save.stake) { openOverlay("outOfTocens"); return; }
+      if (!begin(save.stake, save.kind, save.coffin)) return;
+      sel = null; panel = null; reached = false; drained = -1; lossLine = ""; prev = null;
       opening = true; try { render(); } finally { opening = false; }
-      if (!g.free && !inSlot) dropCoins(); inSlot = false;
-      paintBar(g.free ? "Practice run" : coinWord(g.stake) + " in", "event");
+      if (!inSlot) dropCoins(); inSlot = false;
+      paintBar(coinWord(g.stake) + " in", "event");
     }
     if (!controlState().canSpin) return;
     var next = can("next"), done = can("pass"); fell = "";
     if (done) {                                  // you are done: the rest goes to the Pot, then the reels turn
-      if ((look(done).dead || noneClaimed()) && armed !== key(done)) { armed = key(done); sel = null; panel = null; render(); return; }
-      play(done); sel = null; armed = ""; panel = null;
-      if (!can("draw")) return settled();        // the round or the run is over
+      play(done); sel = null; panel = null;
+      if (!can("draw")) { letRest(); return settled(); }      // the round or the run is over
       if (g.reels.some(function (r) { return r && r.went === "pot"; })) fell = (g.delta < 0 ? "" : "+") + g.delta + " to the Pot";
       render();
     }
     if (next) {
-      var bust = Abiit.afterGallows(g.s).bankrupt, hung = g.hooks.slice();
-      if (bust && armed !== key(next)) { armed = key(next); sel = null; render(); return; }
+      var hung = g.hooks.slice();
       if (hung.some(Boolean)) {                  // the cards fall first, so you see the new Pot before you pull again
-        play(next); sel = null; armed = ""; panel = null; writeSave();
-        if (still()) { settled(); return; }
+        play(next); sel = null; panel = null; writeSave();
+        if (still()) { letRest(); settled(); return; }
         dropHung(); var me = rolling = { skip: false };
-        setTimeout(function () { if (rolling === me) rolling = null; settled(); }, 380);
+        setTimeout(function () { if (rolling === me) rolling = null; letRest(); settled(); }, 380);
         return;
       }
       play(next);
     }
     var fresh = !g.reels.some(Boolean), trips = lanes.map(function (i) { return Abiit.travel(g.s, i, nudge); });
-    sel = null; armed = ""; panel = null;
+    sel = null; panel = null;
     var hungBefore = g.s.gallows.length;
     play({ type: "draw", nudge: nudge }); writeSave();
     ate = g.s.gallows.slice(hungBefore).map(function (c) { return "The Ogre hangs the " + cardName(c); }).join(". ");
-    if (still()) { render(); return; }
+    if (still()) { letRest(); render(); return; }
     roll(trips, fresh, render);
   }
 
@@ -2870,9 +2870,8 @@ function paintDrum(cv, tiles, position) {
   function gap(p, l) { return l === p ? "Hitched" : (l > p ? "Made by " : "Soft by ") + Math.abs(l - p); }
   /* the message bar's resting line, and whether it is a warning */
   function headline(cs) {
-    if (!g.live) return [save.free ? "Practice. Pull the lever" : have(save.kind) < save.stake ? "Put in a coin" : "Pull for " + save.stake + " " + coinNames[save.kind], ""];
+    if (!g.live) return [have(save.kind) < save.stake ? "Put in a coin" : "Pull for " + save.stake + " " + coinNames[save.kind], ""];
     var v = preview(), c = touched(), s = g.s, fall = s.gallows.length ? Abiit.afterGallows(s) : null;
-    if (armed) return [v && v.dead === "soft" ? "Soft: you lose. Pull again?" : v && v.dead ? "Bankrupt! Pull again?" : "Leave all four? Pull again", " urgent"];
     if (sel && sel[0] === "reel" && c) {
       if (claims(sel[1]).length) return ["Tap a lit space", ""];
       return ["Needs " + needs(c), ""];
@@ -2883,7 +2882,8 @@ function paintDrum(cv, tiles, position) {
       var hangIt = ["Tap a Gallows to hang " + (canTakeHim() ? sel[2] ? "him" : "her" : s.rules.hangSort ? "the sort" : "it"), ""];
       return s.round < ROUNDS && f.bankrupt ? ["Next round this would Bankrupt you", " urgent"] : hangIt;
     }
-    if (cs.stuck) return ["Nothing fits. Hang one, or pull", ""];
+    if (cs.stuck) return v.dead ? ["Nothing fits. Pull and " + (v.dead === "soft" ? "you lose" : "go Bankrupt"), " urgent"] : ["Nothing fits. Hang one, or pull", ""];
+    if (s.phase === "claim" && noneClaimed() && v.dead && can("claim")) return [v.dead === "soft" ? "Claim, or you lose" : "Claim, or go Bankrupt", " urgent"];
     if (s.phase === "claim" && noneClaimed()) return [can("claim") ? "Claim any that fit" : "Tap a card to turn it over", ""];
     var pay = cs.ahead ? "Pays " + coinWord(cs.pay) : cs.pay === g.stake ? "Pays your " + g.stake + " back" : "Pays " + cs.pay + " of your " + g.stake;
     if (s.phase === "claim") return v.dead ? [v.dead === "soft" ? "Stop now and you lose" : "Stop now: Bankrupt", " urgent"] : [cs.canCash ? "Made! " + pay : can("claim") || canFlip() ? "Claim more, or pull" : "Pull when you are done", ""];
@@ -2911,16 +2911,16 @@ function paintDrum(cv, tiles, position) {
   }
   function coinSheet() {
     var k = save.kind || 0, h = '<div class="coin-head"><h2>Your coins</h2>' + btnLink("Done", "panel", "cabinet.sheetClose", true) + '</div><div class="bar kinds">';
-    coinNames.forEach(function (n, i) { if (i && !have(i) && i !== k) return; h += btnLink("<span>" + n + "</span><span>x" + have(i) + "</span>", "setKind", "cabinet.kind." + i, true, i === k && !save.free ? "main" : "", i); });
-    h += "</div><p>" + (save.free ? "Practice: full rules, no coins in or out." : have(k) ? "How many? Each puts " + POINTS_PER_TOCEN + " in the Pot." : "You have no " + coinNames[k] + ".") + "</p><div class=\"bar stakes\">";
-    [1, 2, 3, 4].forEach(function (n) { h += btnLink(String(n), "setStake", "cabinet.stake." + n, save.free || have(k) >= n, n === save.stake ? "main" : "", n); });
-    h += "</div><div class=\"bar pair\">" + btnLink(save.free ? "Use coins" : "Practice", "toggleFree", "cabinet.free", true) + btnLink(owns("wallet") ? "Exchange" : "Prize Booth", "openWallet", "cabinet.exchange", true) + btnLink("Main Menu", "toMainMenu", "cabinet.coinMenu", true) + "</div>";
+    coinNames.forEach(function (n, i) { if (i && !have(i) && i !== k) return; h += btnLink("<span>" + n + "</span><span>x" + have(i) + "</span>", "setKind", "cabinet.kind." + i, true, i === k ? "main" : "", i); });
+    h += "</div><p>" + (have(k) ? "How many? Each puts " + POINTS_PER_TOCEN + " in the Pot." : "You have no " + coinNames[k] + ".") + "</p><div class=\"bar stakes\">";
+    [1, 2, 3, 4].forEach(function (n) { h += btnLink(String(n), "setStake", "cabinet.stake." + n, have(k) >= n, n === save.stake ? "main" : "", n); });
+    h += "</div><div class=\"bar pair\">" + btnLink(owns("wallet") ? "Exchange" : "Prize Booth", "openWallet", "cabinet.exchange", true) + btnLink("Main Menu", "toMainMenu", "cabinet.coinMenu", true) + "</div>";
     return h;
   }
   function lostRun() { return !g.live && !!g.s && g.paid < g.stake; }
   function resultHTML() {
     var s = g.s, won = wonCoins(), title = won ? "+" + coinWord(won - g.stake) : g.how === "settled" ? "Cashed out" : ENDING[g.how][0], leg = g.how === "settled" && s.round === 1 && s.pot <= g.stake * POINTS;
-    return "<h2>" + title + "</h2><p>" + (g.how === "settled" ? "Paid " + coinWord(g.paid) + (g.free ? ", for practice." : ".") + (leg ? " An early win on a small Pot: a Wooden Leg." : "") : ENDING[g.how][1]) +
+    return "<h2>" + title + "</h2><p>" + (g.how === "settled" ? "Paid " + coinWord(g.paid) + "." + (leg ? " An early win on a small Pot: a Wooden Leg." : "") : ENDING[g.how][1]) +
       " Pot " + s.pot + ", Lot " + Abiit.lot(s) + ".</p>" + (lossLine ? '<p class="loss-line">' + esc(lossLine) + "</p>" : "") +
       '<div class="bar">' + btnLink("Close", "panel", "cabinet.sheetClose", true) + btnLink("Play again", "spin", "cabinet.again", true, "main") + btnLink("Main Menu", "toMainMenu", "cabinet.resultMenu", true) + "</div>";
   }
@@ -2932,7 +2932,7 @@ function paintDrum(cv, tiles, position) {
       (left.length ? "<p>That Pot is " + s.pot + " now, plus the cards you left: " + left.join(", ") + ".</p>" : "") +
       "<p>Your spaces: " + (parts.join(", ") || "empty") + (hung.length ? ". Hanging: " + hung.join(", ") : "") + ".</p>" +
       (fall ? "<p>Next round starts at Pot <b>" + fall.pot + "</b>, Lot <b>" + fall.lot + "</b>" + (fall.bankrupt ? ": Bankrupt" : "") + ".</p>" : "") +
-      (cs.canCash ? "<p>Cashing out pays " + coinWord(cs.pay) + " for your " + g.stake + ".</p>" : "") + (g.free ? "<p>Practice run, no coins in or out.</p>" : "") +
+      (cs.canCash ? "<p>Cashing out pays " + coinWord(cs.pay) + " for your " + g.stake + ".</p>" : "") +
       '<div class="bar">' + btnLink("Close", "panel", "cabinet.sheetClose", true) + "</div>";
   }
   function sheetHTML(cs) {
@@ -2999,7 +2999,7 @@ function paintDrum(cv, tiles, position) {
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   }
   function flatScreen(v) {
-    var cs = v.cs, live = v.live, kind = (live ? g.kind : save.kind) || 0, free = live ? g.free : save.free, stake = live ? g.stake : save.stake;
+    var cs = v.cs, live = v.live, kind = (live ? g.kind : save.kind) || 0, stake = live ? g.stake : save.stake;
     var can = live && cs.canCash, pay = can ? cs.pay + " " + coinNames[kind] : "", v0 = v.look, t = tally();
     function key(id, slot, action, arg, ok, body, label) {
       return '<button type="button" class="tb-key ' + id + '" data-action="' + action + '"' + (arg ? ' data-arg="' + arg + '"' : "") + ' data-slot="' + slot + '" aria-label="' + esc(label) + '"' + (ok ? "" : " disabled") + ">" + body + "</button>";
@@ -3021,7 +3021,7 @@ function paintDrum(cv, tiles, position) {
     var bar = '<button type="button" class="tf-bar" data-board-part="turn" data-action="panel" data-arg="log" data-slot="cabinet.readout" aria-label="Messages. ' + esc(v.head[0]) + '"><span class="turn">' + (live ? g.spin + "/" + MAX : "") + '</span><span class="tf-msg' + v.head[1] + '"><span>' + esc(v.head[0]) + "</span></span></button>";
     if (owns("wallet")) bar = '<div class="tb-line">' + bar + walletBtn() + "</div>";
     var spread = '<div class="tf-table' + '" data-board-part="spread" data-slot="cabinet.spread">' + table() + "</div>";
-    var coinKey = key("coin", "cabinet.stake", "panel", "coin", true, '<span class="tf-slot">' + "</span>Coin", "Coin. Stake " + stake + " " + (free ? "practice coins" : coinNames[kind]) + ". Tap to change.");
+    var coinKey = key("coin", "cabinet.stake", "panel", "coin", true, '<span class="tf-slot">' + "</span>Coin", "Coin. Stake " + stake + " " + coinNames[kind] + ". Tap to change.");
     if (live) coinKey = coinKey.replace("<button", '<button aria-disabled="true"');
     var magicKey = !owns("magic") ? key("magic gone", "cabinet.magic", "hole", "", true, '<img class="wires" alt="" src="' + ART["console-hole-key"] + '">Magic', "A hole with loose wires. The Magic Button is at the Prize Booth") : key("magic", "cabinet.magic", "push", "coffin", true, '<img class="star" alt="" src="' + ART["icon-star"] + '">Coffin', "Coffin card, the rules in play");
     var foldKey = key("fold", "cabinet.fold", "askFold", "", live && !cs.jam, "Fold", "Fold");
@@ -3059,7 +3059,7 @@ function paintDrum(cv, tiles, position) {
       '<div class="four tf-hooks" data-board-part="gallows" data-slot="cabinet.gallows">' + lanes.map(hook).join("") + "</div>" +
       '<div class="four tf-glass" data-board-part="reels" data-slot="cabinet.reels">' + lanes.map(lane).join("") + "</div>" + tallyHTML() +
       '<div class="tf-console" data-slot="cabinet.controls"><button type="button" class="tf-bar" data-board-part="turn" data-action="panel" data-arg="log" data-slot="cabinet.readout" aria-label="Messages. ' + esc(head[0]) + '"><span class="turn">' + (live ? g.spin + "/" + MAX : "") + '</span><span class="tf-msg' + head[1] + '"><span>' + esc(head[0]) + "</span></span></button>" +
-      '<button type="button" style="' + CONSOLE.coin + '" data-board-part="stake" data-action="panel" data-arg="coin" data-slot="cabinet.stake" aria-label="Coin. ' + save.stake + " " + (save.free ? "practice coins" : coinNames[save.kind]) + '. Tap to change."' + (live ? ' aria-disabled="true"' : "") + '><span class="tf-slot">' + "</span></button>" +
+      '<button type="button" style="' + CONSOLE.coin + '" data-board-part="stake" data-action="panel" data-arg="coin" data-slot="cabinet.stake" aria-label="Coin. ' + save.stake + " " + coinNames[save.kind] + '. Tap to change."' + (live ? ' aria-disabled="true"' : "") + '><span class="tf-slot">' + "</span></button>" +
 (owns("magic") ? capHTML("magic", "cabinet.magic", "push", true, "Magic Button. Opens the Coffin card, the rules in play", "").replace("data-slot", 'data-arg="coffin" data-slot')
         : capHTML("hole", "cabinet.magic", "hole", true, "A hole with loose wires. The Magic Button is at the Prize Booth", "")) +
       capHTML("cash", "cabinet.cashOut", "cashOut", live && cs.canCash, "Cash Out", live && cs.canCash && (cs.ahead || cs.jam) ? " ready" : "") +
@@ -3188,7 +3188,7 @@ function paintDrum(cv, tiles, position) {
     if (e.pointerType === "mouse" && e.buttons !== 1) { dragOff(); return; }
     if (!drag.ghost) {
       if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 12) return;
-      sel = [drag.z, drag.i]; armed = ""; panel = null; var c = touched();
+      sel = [drag.z, drag.i]; panel = null; var c = touched();
       if (!c) { drag = null; sel = null; return; }
       // Light the places it fits without redrawing the board: a redraw would drop the touch.
       document.querySelectorAll(".tf-hook").forEach(function (h, i) { h.classList.toggle("target", drag.z === "lot" && !!hangFrom(drag.i) && !g.hooks[i]); });
@@ -3228,6 +3228,7 @@ function paintDrum(cv, tiles, position) {
   }
   var pullStart = null, justPulled = 0, endedAt = 0;   // endedAt: a double tap on Cash Out must not start a new run
   document.addEventListener("pointerdown", function (e) {
+    skipPress = !!rolling;
     if (rolling) { rolling.skip = true; justPulled = Date.now(); return; }
     var k = e.target.closest(".tf-lever"); if (!k || k.disabled || !e.isPrimary) return;
     pullStart = { y: e.clientY, len: document.querySelector(".tf-console").clientHeight * .47, t: 0 };
@@ -3287,11 +3288,10 @@ function paintDrum(cv, tiles, position) {
   };
   O.outOfTocens = function () {
     var can = dailyReady();
-    return overlayBox("outOfTocens", "Not Enough Coins", "<p>You have " + purseText() + ". Stake less, pick another coin, or play a practice run for nothing. " + (can ? "Your daily free Tolcen is ready.</p>"
+    return overlayBox("outOfTocens", "Not Enough Coins", "<p>You have " + purseText() + ". Stake less, or pick another coin. " + (can ? "Your daily free Tolcen is ready.</p>"
       : '</p><p class="muted">Next free Tolcen in <span class="countdown" data-countdown>' + fmt(dailyRemaining()) + "</span></p>"),
       (can ? [item(link("Claim Free Tolcen", "claimDailyCabinet", "outOfTocens.claim"))] : []).concat([
         item(link("Change Coins", "changeCoins", "outOfTocens.change")),
-        item(link("Practice Run", "goFree", "outOfTocens.practice")),
         item(link("Close", "closeOverlay", "outOfTocens.close")), item(link("Main Menu", "toMainMenu", "outOfTocens.mainMenu"))]));
   };
   O.inspectPart = function (p) {
@@ -3337,6 +3337,7 @@ function paintDrum(cv, tiles, position) {
   setInterval(function () {
     document.querySelectorAll("[data-countdown]").forEach(function (el) { el.textContent = fmt(dailyRemaining()); });
     if (dailyReady() && current() && (current().id === "wallet" || current().id === "trinkets") && document.querySelector("[data-countdown]") && !overlays.length) render();
+    if (dailyReady() && overlays.length && overlays[overlays.length - 1].kind === "outOfTocens" && overlayRoot.querySelector("[data-countdown]")) renderOverlays();
   }, 1000);
 
   /* ======================================================================
@@ -3445,24 +3446,22 @@ function paintDrum(cv, tiles, position) {
     setStake: function (n) { save.stake = Number(n); g.s = null; panel = null; writeSave(); render(); dropCoins(); },
     changeCoins: function () { closeOverlayWithHistory(); panel = "coin"; render(); },
     hole: function () { toast("Just wires. The button is at the Prize Booth"); },
-    setKind: function (k) { inSlot = false; save.kind = Number(k); save.free = false; fitStake(); g.s = null; writeSave(); render(); },
-    toggleFree: function () { inSlot = false; save.free = !save.free; g.s = null; if (!save.free) fitStake(); writeSave(); render(); },
-    goFree: function () { closeOverlayWithHistory(); save.free = true; g.s = null; panel = null; writeSave(); render(); toast("Practice run. No coins in or out."); },
+    setKind: function (k) { inSlot = false; save.kind = Number(k); fitStake(); g.s = null; writeSave(); render(); },
     openWallet: function () { if (rolling) return; panel = null; push(purse()[1]); },
     exchange: function (arg) { var p = arg.split(","); if (exchange(Number(p[0]), p[1] === "up")) { fitStake(); writeSave(); render(); toast("You have " + purseText()); } },
-    spin: function (arg, el) { if (Date.now() - justPulled < 350 || (el && el.getAttribute("data-slot") === "cabinet.again" && Date.now() - endedAt < 600)) return; swingLever(pullLever); },
+    spin: function (arg, el) { if (skipPress || !steady() || Date.now() - justPulled < 350 || (el && el.getAttribute("data-slot") === "cabinet.again" && Date.now() - endedAt < 600)) return; swingLever(pullLever); },
     cashOut: function () {
       if (rolling || !g.live || !controlState().canCash) return;
       if (can("pass")) play(can("pass"));         // the cards you left go to the Pot first
       doMove(can("settle"));
     },
     askFold: function () { openOverlay("confirmFold"); },
-    fold: function () { closeOverlayWithHistory(); if (!g.live) return; fold(); sel = null; armed = ""; panel = null; settled(); },
+    fold: function () { closeOverlayWithHistory(); if (!g.live) return; fold(); sel = null; panel = null; settled(); },
     panel: function (arg) {
-      if (arg === "coin" && g.live) { toast((g.free ? "Practice run" : coinWord(g.stake) + " in") + ". The slot opens when this run ends"); return; }
+      if (arg === "coin" && g.live) { toast(coinWord(g.stake) + " in" + ". The slot opens when this run ends"); return; }
       if (arg === "coin" && holdTimer) { clearTimeout(holdTimer); holdTimer = 0; }     // asked for before the end sheet came up: the coins win
       if (arg === "log" && !g.live) { if (g.s) panel = "result"; render(); return; }
-      sel = null; armed = ""; panel = arg && arg !== panel ? arg : null; render();
+      sel = null; panel = arg && arg !== panel ? arg : null; render();
     },
     pickCard: function (arg) {
       if (!g.live || slid) return;
@@ -3472,7 +3471,7 @@ function paintDrum(cv, tiles, position) {
         return;
       }
       if (sel && sel[0] === p[0] && sel[1] === i) { openExam(); return; }
-      sel = [p[0], i]; armed = ""; panel = null; render();
+      sel = [p[0], i]; panel = null; render();
     },
     claimHere: function (arg) { if (!slid && sel) doMove(claimTo(sel[1], Number(arg))); },
     hangHere: function (arg) { if (!slid && sel) doMove(hangFrom(sel[1]), Number(arg)); },
@@ -3502,7 +3501,7 @@ function paintDrum(cv, tiles, position) {
     get overlays() { return overlays.map(function (o) { return o.kind; }); },
     get save() { return save; },
     setTocens: function (n) { g.wallet = n * POINTS_PER_TOCEN; writeSave(); render(); },
-    render: render, preview: preview, get sel() { return sel; },
+    render: render, preview: preview, get sel() { return sel; }, get steady() { return steady(); }, noRest: function () { restedAt = -REST; skipPress = false; justPulled = 0; },
     artKeys: artKeys, prizes: PRIZES, brandNew: function () { save.coffin = { inversions: false, slots: noSlots() }; save.booth = { wallet: false, have: [] }; }
   };
 

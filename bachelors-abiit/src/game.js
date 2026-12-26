@@ -4,7 +4,7 @@
 const coinNames = ['Tolcen', 'Alum', 'Oric', 'Lün', 'Lat'], POINTS = Abiit.RULES.pointsPerCoin, lanes = [0, 1, 2, 3], roman = ['I', 'II', 'III', 'IV'];
 let g = newGame();
 function newGame() {
-  return {wallet: 0, purse: [0, 0, 0, 0, 0], kind: 0, tokens: 0, runs: 0, live: false, free: false, stake: 0, paid: 0, how: '', spin: 0, delta: 0,
+  return {wallet: 0, purse: [0, 0, 0, 0, 0], kind: 0, tokens: 0, runs: 0, live: false, stake: 0, paid: 0, how: '', spin: 0, delta: 0,
     s: null, reels: [null, null, null, null], hooks: [null, null, null, null]};
 }
 // Coins. Each kind is worth 5 of the one before. Tolcen are kept in g.wallet, 10 points each; the other kinds in g.purse[1] to [4].
@@ -32,17 +32,16 @@ const moves = () => g.live && g.s ? Abiit.moves(g.s) : [];
 const slotRules = ['lowPage', 'orthodox', 'pagan', 'bleedingHands', 'crosswife', 'blindBitch', 'peasants', 'bedfellows', 'hangSort', 'ogre', 'paragon'];
 function coffinRules(c) { const r = {invertedShare: c.inversions ? Abiit.RULES.invertedShare : 0}; slotRules.forEach(k => { r[k] = c.slots.includes(k); }); return r; }
 
-// free = a practice run: same rules, no coins in or out
-function begin(coins, k, free, coffin) {
-  if (g.live || (!free && held(k) < coins)) return false;
-  if (!free) give(k, -coins);
-  Object.assign(g, newGame(), {wallet: g.wallet, purse: g.purse, tokens: g.tokens, runs: g.runs + 1, kind: k, free, stake: coins, live: true,
+function begin(coins, k, coffin) {
+  if (g.live || held(k) < coins) return false;
+  give(k, -coins);
+  Object.assign(g, newGame(), {wallet: g.wallet, purse: g.purse, tokens: g.tokens, runs: g.runs + 1, kind: k, stake: coins, live: true,
     s: Abiit.newRun({coins, rules: coffinRules(coffin)})});
   return true;
 }
 function finish(how, coins) {
   g.live = false; g.how = how; g.paid = coins;
-  if (coins && !g.free) give(g.kind, coins);
+  if (coins) give(g.kind, coins);
 }
 // hook: which Gallows the player chose, 0 to 3. The card later drops into the reel under it.
 function play(m, hook) {

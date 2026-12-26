@@ -19,14 +19,14 @@ const see=()=>E(()=>{const q=s=>document.querySelector(s),n=s=>+q(s+' b').textCo
   tags:[...document.querySelectorAll('.tf-seat')].map(x=>x.querySelector('.to')?x.querySelector('.to').textContent:null),bar:q('.tf-msg').textContent,coins:held(0),off,cash:!q('[data-slot="cabinet.cashOut"]')?.disabled}});
 const centre=async s=>{const r=await p.locator(s).first().boundingBox();return[r.x+r.width/2,r.y+r.height/2]};
 const drag=async(s1,s2)=>{const[x,y]=await centre(s1),[u,v]=await centre(s2);const t=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type=='touchEnd'?[]:[{x,y}]});await t('touchStart',x,y);for(let i=1;i<=5;i++){await t('touchMove',x+(u-x)*i/5,y+(v-y)*i/5);await p.waitForTimeout(25)}await p.waitForTimeout(80);await t('touchEnd');await p.waitForTimeout(60)};
-const n={runs:0,claims:0,most:0,all4:0,drags:0,hangs:0,done:0,cash:0,cashMid:0,warned:0,refused:0,ends:{},far:0};const wrong=(why,x)=>bad.push(why+' '+JSON.stringify(x).slice(0,400));const T0=Date.now();
+const n={runs:0,claims:0,most:0,all4:0,drags:0,hangs:0,done:0,cash:0,cashMid:0,refused:0,ends:{},far:0};const wrong=(why,x)=>bad.push(why+' '+JSON.stringify(x).slice(0,400));const T0=Date.now();
 const reels=i=>`[data-slot="cabinet.card.reel-2-${i+1}"]`,seat=i=>`[data-card-slot="spread-${i+1}"]`;
 while(Date.now()-T0<secs*1000&&bad.length<6&&!errs.length){
  let s=await see();if(s.off.length)wrong('off screen',s.off);
  if(s.rp!==null&&!s.pre&&(s.live&&(s.pot!==s.rp||s.lot!==s.rl)))wrong('meters',s);if(s.pre&&(s.pot!==s.pre.pot||s.lot!==s.pre.lot))wrong('preview meters',s);if(s.live&&s.hooks!==s.gal)wrong('gallows',s);
  // still claiming: the numbers shown are the Pot with everything left in it, added up here
  if(s.live&&s.phase=='claim'&&!s.sel&&(s.pot!==s.rp+s.left.reduce((a,b)=>a+b,0)||s.lot!==s.rl))wrong('stop-now numbers',s);
- if(!s.live){if(s.how)n.ends[s.how]=(n.ends[s.how]||0)+1;n.far=Math.max(n.far,s.round||0);await E(()=>{NAKED.setTocens(20);NAKED.save.lossRun=0});await p.waitForTimeout(620);const again=await p.$('[data-slot="cabinet.again"]');await T(again?'cabinet.again':'cabinet.spin');n.runs++;const t=await see();if(!t.live||t.coins!==20-t.stake)wrong('start',t);continue}
+ if(!s.live){if(s.how)n.ends[s.how]=(n.ends[s.how]||0)+1;n.far=Math.max(n.far,s.round||0);await E(()=>{NAKED.setTocens(20);NAKED.save.lossRun=0});await p.waitForFunction(()=>NAKED.steady);const again=await p.$('[data-slot="cabinet.again"]');await T(again?'cabinet.again':'cabinet.spin');n.runs++;const t=await see();if(!t.live||t.coins!==20-t.stake)wrong('start',t);continue}
  const fl=s.moves.filter(m=>m.type=='flip');if(fl.length&&rnd()<.75){const m=pick(fl);await T(reels(m.card));const t=await see();n.flips=(n.flips||0)+1;if(t.down[m.card]||t.down.filter(Boolean).length!==s.down.filter(Boolean).length-1||t.rp!==s.rp)wrong('flip',{s,t});continue}
  const cl=s.moves.filter(m=>m.type=='claim'),hg=s.moves.filter(m=>m.type=='hang'),can=t=>s.moves.some(m=>m.type==t);
  const after=async(want,what)=>{const t=await see();if(t.live&&(t.rp!==want[0]||t.rl!==want[1])||(!t.live&&t.rp!==want[0]))wrong(what,{want,s,t});return t};
@@ -46,13 +46,12 @@ while(Date.now()-T0<secs*1000&&bad.length<6&&!errs.length){
   if(s.cash!==u.cash)wrong('cash button while claiming',{s,u});
   if(u.cash&&rnd()<.2){const pay=Math.floor(u.pot/10);await T('cabinet.cashOut');const t=await see();n.cash++;n.cashMid++;if(t.live||t.rp!==u.pot||t.paid!==pay||t.coins!==20-s.stake+pay)wrong('cash out while claiming',{s,u,t});continue}
   const i=Math.floor(rnd()*4);if(s.none&&!s.down[i]&&rnd()<.3){await T(reels(i));const t=await see();if(!cl.length&&t.tags.some(Boolean))wrong('should not fit',t);n.refused++}
-  await p.waitForTimeout(360);await T('cabinet.spin');n.done++;let t=await see();
-  if(u.dead||s.none){n.warned++;if(!t.live||t.rp!==s.rp||!/again/i.test(t.bar)||u.dead!==/lose|bankrupt/i.test(t.bar))wrong('no warning',t);await p.waitForTimeout(360);await T('cabinet.spin');t=await see()}
+  await p.waitForTimeout(360);await p.waitForFunction(()=>NAKED.steady);await T('cabinet.spin');n.done++;if(u.dead||s.none)n.risky=(n.risky||0)+1;let t=await see();
   if(t.rp!==u.pot2||t.rl!==u.lot2||t.live===u.over)wrong('done',{s,u,t});if(!u.over&&(t.spin!==s.spin+(u.end?0:1)||t.phase!==(u.end?'roundEnd':'claim')))wrong('after done',{s,u,t});continue}
  if(s.cash!==can('settle'))wrong('cash button',s);
  if(can('settle')&&(rnd()<.25||!can('draw')&&!can('next'))){const pay=Math.floor(s.rp/10);await T('cabinet.cashOut');const t=await see();n.cash++;if(t.live||t.paid!==pay||t.coins!==20-s.stake+pay)wrong('cash out',{s,t});continue}
- const fall=can('next')?await E(()=>{let a=Abiit.apply(g.s,{type:'next'});const f=Abiit.afterGallows(g.s);if(!g.s.gallows.length)a=Abiit.apply(a,{type:'draw'});return{pot:a.pot,lot:Abiit.lot(a),bankrupt:f.bankrupt}}):null;await p.waitForTimeout(360);await T('cabinet.spin');
- if(fall&&fall.bankrupt){n.warned++;const t=await see();if(!t.live||!/again/i.test(t.bar))wrong('no gallows warning',t);await p.waitForTimeout(360);await T('cabinet.spin')}
+ const fall=can('next')?await E(()=>{let a=Abiit.apply(g.s,{type:'next'});const f=Abiit.afterGallows(g.s);if(!g.s.gallows.length)a=Abiit.apply(a,{type:'draw'});return{pot:a.pot,lot:Abiit.lot(a),bankrupt:f.bankrupt}}):null;await p.waitForTimeout(360);await p.waitForFunction(()=>NAKED.steady);await T('cabinet.spin');
+ if(fall&&fall.bankrupt)n.risky=(n.risky||0)+1;
  const t=await see();if(fall&&(t.rp!==fall.pot||t.rl!==fall.lot))wrong('next round',{fall,t});if(!fall&&t.spin!==s.spin+1)wrong('spin',{s,t});
 }
 console.log(w,h,flat?'table':'cabinet',(vars||[mode]).join('+')+(/off$/.test(mode)?' no inversions':''),JSON.stringify(n),bad.length?'WRONG '+bad.join('\n'):'all matched','| errors',errs.length,errs.slice(0,2));await p.screenshot({path:`play-${w}x${h}${flat?'t':''}.png`});await b.close();process.exit(bad.length||errs.length?1:0)})().catch(e=>{console.log('STOPPED',w,h,flat,e.message.slice(0,500));process.exit(1)});

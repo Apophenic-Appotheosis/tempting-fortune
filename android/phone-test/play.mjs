@@ -59,10 +59,11 @@ try {
   await place('[data-slot="cabinet.spin"]'); await wait(1000); shot('machine')
 
   const lever = await place('[data-slot="cabinet.spin"]')
+  await until('NAKED.steady')
   sh(`input swipe ${lever.x} ${lever.y} ${lever.x} ${lever.y + Math.round(size[1] * .08)} 500`)
   if (!await js('g.live')) await until('g.live', 5000)
   check('pulling the lever starts a run', true)
-  await wait(9000); shot('run')
+  await until('NAKED.steady'); await wait(1500); shot('run')
   const before = await js(run)
 
   sh('input keyevent 3'); await wait(2500)
