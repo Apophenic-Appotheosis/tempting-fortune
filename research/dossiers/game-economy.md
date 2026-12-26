@@ -146,11 +146,12 @@ Current numbers for the standard coin rules. Method, tables and levers: `../note
 | Casual | 1 Tolcen | 0 (0-27) | 48% | 3.4 |
 | Casual | 4 Tolcen | 0 (0-13) | 81% | 2.2 |
 | Skilled | 1 Tolcen | 6 (0-37) | 27% | 4.2 |
-| Skilled | 2 Tolcen | 13 (0-51) | 34% | 3.9 |
+| Skilled | 2 Tolcen (v0.7.3) | 4 (0-45) | 44% | 3.6 |
 | Skilled | 4 Tolcen | 0 (0-39) | 59% | 3.1 |
 
 - **Measured:** at 2 runs a day the casual player ends with 8 and is dry on 5% of days. At 10 it is 0 and 73%.
-- **Measured:** staking 4, or the biggest coin owned, ends at a median of 0 for every bot. At 2 Tolcen the strongest bot gets back 108% (104-114) and climbs.
+- **Measured:** staking 4, or the biggest coin owned, ends at a median of 0 for every bot. On v0.7.2 the strongest bot got back 108% at 2 Tolcen; v0.7.3 trimmed that.
+- **Measured, v0.7.3, at Aush's expected 1 to 2 runs a day:** no drain at 1 Tolcen. Casual goes from 3 to 12 (one run) or 8 (two runs) in 14 days, and to 48 or 38 in 60.
 - **Measured:** starting with 10 Tolcen cuts casual dry days to 18%. A second daily coin cuts them to 13%, but casual then holds 65 by day 60.
 - **Thought:** leave income alone until Aush has playtested. If week one is too harsh, change the start coins, not the daily coin. No wallet target here is Aush's.
 
@@ -160,3 +161,5 @@ Current numbers for the standard coin rules. Method, tables and levers: `../note
 - 2026-12-23: corrected the "Pot also grows by a share of the spread" lever; the theorist's screen shows it widens the gap.
 - 2026-12-24: added "Coin ladder": 90-day wallets on `coins2` with and without trinkets, because the coin plan needs a check that nobody climbs too fast.
 - 2026-12-25: added "Two-week wallets on v0.7.2", because Aush is deciding whether the standard rules are settled. Fixed four mistakes in `wallets.py` (listed in the note).
+- 2026-12-24, late: reran the two-week wallets on v0.7.3 at 1, 2, 5, 10 and 20 runs a day, because Aush gave the expected pace.
+- 2026-12-24, late: trinket store design, prices and effect tests on v0.7.4 are in `research/notes/2026-12-25-trinket-store-economist.md`, because Aush asked for a store as a coin sink. Prices are provisional.

@@ -109,3 +109,26 @@ Wallet targets are **our proposals, not Aush's**.
 - The biggest cash-out in the 1-coin lab runs is 41 coins. Rarer smash wins are missing, so the top end is understated.
 - Moving up costs coins and gives nothing extra but bigger numbers. Whether that is enough is Aush's call.
 - **For others.** Statistician: 2 coins returns over 100 for the strongest bot. Skinner: is 11 dry days in a row fair, with free practice always open?
+
+## Rerun on v0.7.3, at the paces Aush expects (2026-12-24, 11 PM Chicago)
+Aush's guess at how many runs a day people play: one or two, "up to 5 if they like it and if they love it who knows". We used 10 and 20 for "love it". v0.7.3 only changes 2 coins, so everything above about 2 Tolcen is out of date and the rest stands (900 of 900 replayed runs at 1, 3 and 4 coins identical). New 2-coin runs: 2,500 a bot, seeds 310001 to 312500, partly the seeds the two-coin report used.
+
+Median wallet on day 14 (10-90% of wallets) / dry days. Everyone starts with 3.
+| Runs wanted a day | Casual, 1 Tolcen | Casual, 2 Tolcen | Skilled, 1 Tolcen | Skilled, 2 Tolcen |
+| --- | --- | --- | --- | --- |
+| 1 | 12 (7-23) / 0% | 9 (2-30) / 0% | 14 (10-24) / 0% | 13 (6-35) / 0% |
+| 2 | 8 (1-29) / 5% | 3 (0-28) / 26% | 12 (5-34) / 1% | 11 (0-38) / 9% |
+| 5 | 0 (0-27) / 48% | 0 (0-23) / 69% | 6 (0-37) / 27% | 4 (0-45) / 44% |
+| 10 | 0 (0-22) / 73% | 0 (0-11) / 85% | 0 (0-41) / 55% | 0 (0-48) / 65% |
+| 20 | 0 (0-11) / 86% | 0 (0-0) / 93% | 0 (0-41) / 72% | 0 (0-51) / 77% |
+
+After 60 days on 1 Tolcen, casual holds 48, 38, 13 and 0 at 1, 2, 5 and 10 runs a day; skilled 54, 53, 43 and 28.
+
+**Measured**
+- At 1 or 2 runs a day on 1 Tolcen there is no drain: the daily coin is worth more than the runs lose, so wallets grow.
+- At 2 runs a day on 2 Tolcen the casual median holds at 3.
+- A casual player wanting 10 gets 4.4 runs a day, and one wanting 20 gets 5.2. The median first dry day is day 1.
+
+**Thought**
+- The same coin a day suits a 5-run player and is generous to a 1-run player. Staking more is the natural way for a light player to feel a loss, and nothing in the game suggests it yet. Not a reason to change the rules before a playtest.
+- For fans, the free practice run is what is left after the coins. No refill offers.
