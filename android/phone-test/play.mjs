@@ -94,6 +94,8 @@ try {
   await tap('confirmExit.exit'); await back(); await wait(1500)
   check('back after Exit leaves the app', !front())
 } catch (e) { bad++; console.log('STOPPED', e.message); shot('stopped') }
-const log = adb('logcat', '-d').split('\n').filter(l => /FATAL EXCEPTION|crash detected|ANR in .*temptingfortune|chromium.*CONSOLE.*(Uncaught|Error)/.test(l))
+const all = adb('logcat', '-d').split('\n')
+const log = all.filter(l => /FATAL EXCEPTION|crash detected|ANR in .*temptingfortune|chromium.*CONSOLE.*(Uncaught|Error)/.test(l))
+if (bad) console.log(all.filter(l => /temptingfortune|chromium|lowmemorykiller|DEBUG  |AndroidRuntime|ANR in|Fatal signal|has died/.test(l)).slice(-60).map(l => 'LOG ' + l.slice(0, 220)).join('\n'))
 check('no crashes or page errors', !log.length, log.slice(0, 5))
 console.log(bad ? `${bad} wrong` : 'All good'); process.exit(bad ? 1 : 0)
