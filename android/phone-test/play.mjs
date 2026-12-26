@@ -3,7 +3,7 @@
 import {execFileSync} from 'node:child_process'
 import fs from 'node:fs'
 const [apk, out = 'phone-pictures'] = process.argv.slice(2), APP = 'com.apophenic.temptingfortune'
-const adb = (...a) => execFileSync('adb', a, {encoding: 'utf8', timeout: 90000, stdio: ['ignore', 'pipe', 'pipe']})
+const adb = (...a) => execFileSync('adb', a, {encoding: 'utf8', timeout: 90000, maxBuffer: 5e7, stdio: ['ignore', 'pipe', 'pipe']})
 const sh = c => adb('shell', c), wait = ms => new Promise(r => setTimeout(r, ms))
 fs.mkdirSync(out, {recursive: true})
 let shots = 0, bad = 0
@@ -13,10 +13,10 @@ const shot = n => {   // pictures are only for looking at: a slow emulator may m
 const check = (name, ok, got) => { if (!ok) bad++; console.log(ok ? 'ok   ' : 'WRONG', name, ok && got === undefined ? '' : JSON.stringify(got ?? null)) }
 
 async function js(expression) {
-  const names = sh('cat /proc/net/unix').match(/webview_devtools_remote_\d+/g)
-  if (!names) throw Error('the app shows no web page')
-  adb('forward', 'tcp:9333', 'localabstract:' + names.at(-1))
-  const page = (await (await fetch('http://127.0.0.1:9333/json')).json()).find(p => p.type === 'page')
+  const pid = sh(`pidof ${APP} || true`).trim()
+  if (!pid) throw Error('the app is not running')
+  adb('forward', 'tcp:9333', 'localabstract:webview_devtools_remote_' + pid)   // by number, so a closed app is never asked
+  const page = (await (await fetch('http://127.0.0.1:9333/json', {signal: AbortSignal.timeout(8000), headers: {connection: 'close'}})).json()).find(p => p.type === 'page')
   const ws = new WebSocket(page.webSocketDebuggerUrl)
   try {
     return await new Promise((yes, no) => {

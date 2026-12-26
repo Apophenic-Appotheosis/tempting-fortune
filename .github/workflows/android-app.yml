@@ -15,11 +15,7 @@ concurrency:
 
 jobs:
   android-app:
-    name: Android app ${{ matrix.gpu }}
-    strategy:
-      fail-fast: false
-      matrix:
-        gpu: [guest, swiftshader_indirect]
+    name: Android app
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -44,16 +40,15 @@ jobs:
           $S/sdkmanager emulator platform-tools "$IMAGE" > /dev/null
           echo no | $S/avdmanager create avd -n phone -k "$IMAGE" -d pixel_5; sed -i -E '/^(skin|hw.lcd.(width|height|density))/d' $ANDROID_AVD_HOME/phone.avd/config.ini; printf 'hw.lcd.width=540\nhw.lcd.height=1170\nhw.lcd.density=220\n' >> $ANDROID_AVD_HOME/phone.avd/config.ini
           echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
-          nohup $ANDROID_HOME/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu ${{ matrix.gpu }} -skin 540x1170 -cores 4 -memory 4096 > emulator.log 2>&1 &
+          nohup $ANDROID_HOME/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu guest -skin 540x1170 -cores 4 -memory 4096 > emulator.log 2>&1 &
+          # -gpu guest and a small screen: with the emulator's own graphics it freezes on the machine screen.
           sleep 5; pgrep -f 'avd phone' > /dev/null || { cat emulator.log; exit 1; }
           timeout 300 $ANDROID_HOME/platform-tools/adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done; sleep 15' || { tail emulator.log; exit 1; }
       - name: Play the app
         run: node android/phone-test/play.mjs android/app/build/outputs/apk/debug/app-debug.apk pictures
-      - if: always()
-        run: pgrep -af 'avd phone' | cut -c1-80; uptime; free -m; tail -25 emulator.log | cut -c1-250
       - uses: actions/upload-artifact@v5
         if: always()
         with:
-          name: phone-pictures-${{ matrix.gpu }}
+          name: phone-pictures
           path: pictures/
           if-no-files-found: ignore
