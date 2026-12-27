@@ -1,0 +1,28 @@
+plugins { id 'com.android.application' }
+
+// The game is one finished page. Another build of it can be packed with -PgamePage=/path/to/game.html
+def gamePage = file(findProperty('gamePage') ?: "$rootDir/../bachelors-abiit/tempting-fortune-alpha.html")
+def gameAssets = layout.buildDirectory.dir('game-assets')
+
+def copyGame = tasks.register('copyGame', Copy) {
+    from(gamePage) { rename { 'index.html' } }
+    into gameAssets
+    doFirst { if (!gamePage.file) throw new GradleException("Game page not found: $gamePage") }
+}
+
+android {
+    namespace 'com.apophenic.temptingfortune'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+    defaultConfig {
+        applicationId 'com.apophenic.temptingfortune'
+        minSdk 26
+        targetSdk 35
+        versionCode 3
+        versionName '0.1.2-alpha'
+    }
+    sourceSets { main { assets.srcDir gameAssets } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+tasks.named('preBuild') { dependsOn copyGame }
