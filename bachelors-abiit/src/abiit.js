@@ -15,12 +15,12 @@ const RULES = {
   potPerCoin: 10, minCoins: 1, maxCoins: 4, pointsPerCoin: 10,
   invertedShare: 0.5,            // set once, at the start of the run
   evenFlips: true,               // true: exactly that share of the deck (33 of 66), spread over the reels. false: every card flips its own coin
-  suitSizes: [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], // 11 is the Page
+  suitSizes: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], // 1 is the Page (Aush, 2026-12-27: "the pages have value 1 in this version")
   // Variants Aush named, off unless a Coffin turns them on. How they work in detail is our reading.
-  lowPage: false,                // the Page is 1 or 11: 11 where it fits, else 1. Inverted it is always -1. Unclaimed it is 11
+  lowPage: false,                // the Page is 1 or 11: a claimed Page is 11 where that fits, else 1. Inverted it is always -1. Left on the reels, or dealt by Pagan, it is 1
   // THE COFFIN RULES, Aush 2026-12-25 23:03 (words: end of abiit-rules/RULES-from-aush.md). Picks and clashes: handoff/coffin-rules/HANDOFF.md.
   orthodox: false,               // a sort with an Arcana in it can go on, as long as the next card is lower than the one on top
-  pagan: false,                  // each space starts with a Page, upright, that never hangs. Only its suit builds on it, and Arcana
+  pagan: false,                  // each space starts with a Page, upright, that never hangs. Any card of its suit goes on the bare Page, and only its suit builds on it, and Arcana
   bleedingHands: false,          // cards that drop from the Gallows are out of the run (s.discard)
   crosswife: false,              // the Cross Wife and the Bard joining turns her upright, and hanging the Groom inverts her
   blindBitch: false,             // cards are dealt face down, count as downWorth, and can't be claimed until turned over
@@ -29,8 +29,8 @@ const RULES = {
   hangSort: false,               // hanging takes the whole sort. Each round its bottom card drops, so the hook stays busy
   ogre: false,                   // the Ogre is worth the highest value in his sort. Every spin he hangs the card under him
   paragon: false,                // the four in PARAGON can be played in an empty space
+  ogreName: '',                  // which Arcana is the Ogre. Empty until Aush says: he is NOT the Beast (2026-12-27). While it is empty the rule does nothing, and the booth doesn't sell it
   // Guesses waiting for Aush's answer. Each one is only this line.
-  ogreName: 'Beast',             // who the Ogre is
   flipsPerDraw: 4, downWorth: 7, // blindBitch: how many cards a pull may be turned over. 1 is the meaner version
   peasantsReturn: 1,             // peasants: what drops back is the value times this. 2 = what was taken out, and the usual drop on top
   // The mechanical reels, Aush 2026-12-25. Places on each reel, steps on top of one full turn, and what flip one adds.
@@ -53,7 +53,7 @@ function deck() {
   const cards = [];
   for (const suit of ['daggers', 'rods', 'cups', 'coins'])
     for (const size of RULES.suitSizes)
-      cards.push({id: suit + '-' + size, suit, name: size === 11 ? 'Page' : String(size), size, inv: false});
+      cards.push({id: suit + '-' + size, suit, name: size === 1 ? 'Page' : String(size), size, inv: false});
   for (const [name, size] of ARCANA)
     cards.push({id: 'arcana-' + name.toLowerCase(), suit: 'arcana', name, size, inv: false});
   return cards;
@@ -179,6 +179,7 @@ function sideOf(space) {
 function sits(size, card, space, rules) {
   if (!space.length) return true;
   if (rules.pagan && space[0].suit !== card.suit) return false;
+  if (rules.pagan && space.length === 1) return true;      // "any card of their suit can be played on that spot to seed the sort"
   if (sideOf(space) && sideOf(space) !== SIDE[card.suit]) return false;
   if (!hasArcana(space)) return size <= top(space).size;
   return rules.orthodox && size < top(space).size && !isBard(top(space)) && !isPair(space);
@@ -325,7 +326,7 @@ function apply(before, move) {
     for (const card of falls) {
       const hook = card.hook;
       delete card.hook;
-      if (isPage(card)) card.size = 11;
+      if (isPage(card)) card.size = 1;
       if (s.rules.bleedingHands) s.discard.push(card);
       else if (s.rules.dropUnderHook) dropOn(s, hook, card); else s.reels[card.reel].places[card.place] = card;
     }

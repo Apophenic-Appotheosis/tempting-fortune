@@ -12,9 +12,10 @@ const take=(s,card,space)=>A.apply(s,{type:'claim',card,space}),done=s=>A.apply(
 const claim=(s,card,space)=>done(take(s,card,space)); // one card, then done
 const legal=(s,card)=>A.moves(s).filter(m=>m.type==='claim'&&m.card===card).map(m=>m.space);
 
-test('deck: 66 cards, 4 suits of 11 (0, 2 to 10, 11), 22 Arcana',()=>{
+test('deck: 66 cards, 4 suits of 11 (0, the Page at 1, 2 to 10), 22 Arcana',()=>{
   const d=A.deck();eq(d.length,66);eq(new Set(d.map(x=>x.id)).size,66);
-  for(const s of ['daggers','rods','cups','coins'])eq(d.filter(x=>x.suit===s).map(x=>x.size).sort((a,b)=>a-b),[0,2,3,4,5,6,7,8,9,10,11]);
+  for(const s of ['daggers','rods','cups','coins'])eq(d.filter(x=>x.suit===s).map(x=>x.size).sort((a,b)=>a-b),[0,1,2,3,4,5,6,7,8,9,10]);
+  eq(d.filter(x=>x.name==='Page').map(x=>[x.id,x.size]),[['daggers-1',1],['rods-1',1],['cups-1',1],['coins-1',1]]);
   eq(d.filter(x=>x.suit==='arcana').length,22);
 });
 test('coins fill the Pot 10 each, Lot starts empty, 1 to 4 coins',()=>{
@@ -149,8 +150,8 @@ test('inversions off: every card upright, same 66 cards',()=>{
   const s=A.newRun({coins:2,seed:4,rules:{invertedShare:0}});eq(A.onReels(s).length,66);ok(A.onReels(s).every(c=>!c.inv));
 });
 
-test('variant: the Page is 1 or 11, and is 11 again back in the deck', () => {
-  const page = (inv) => ({id: 'cups-11', suit: 'cups', name: 'Page', size: 11, inv, reel: 0, place: 0});
+test('variant: the Page is 1 or 11, and is 1 again back on the reels', () => {
+  const page = (inv) => ({id: 'cups-1', suit: 'cups', name: 'Page', size: 1, inv, reel: 0, place: 0});
   const five = {id: 'coins-5', suit: 'coins', name: '5', size: 5, inv: false, reel: 0, place: 1};
   const put = (card, space, rules) => {
     const s = A.newRun({coins: 4, seed: 1, rules});
@@ -158,15 +159,17 @@ test('variant: the Page is 1 or 11, and is 11 again back in the deck', () => {
     s.table.slice(1).forEach(c => { c.inv = false; });
     return A.moves(s).some(m => m.type === 'claim' && m.card === 0 && m.space === 0) && A.apply(s, {type: 'claim', card: 0, space: 0});
   };
-  assert.equal(put(page(false), [five], {}), false);
+  assert.equal(A.lot(put(page(false), [five], {})), 1);
+  assert.equal(A.lot(put(page(false), [], {})), 1);
   assert.equal(A.lot(put(page(false), [five], {lowPage: true})), 1);
   assert.equal(A.lot(put(page(false), [], {lowPage: true})), 11);
   assert.equal(A.lot(put(page(true), [], {lowPage: true})), -1);
-  let s = put(page(false), [five], {lowPage: true});
+  let s = put(page(false), [], {lowPage: true});
+  assert.equal(A.apply(A.newRun({coins: 1, seed: 1, rules: {lowPage: true, pagan: true}}), {type: 'draw'}).lot[0][0].size, 1);
   s = A.apply(s, {type: 'hang', space: 0});
   s.phase = 'roundEnd';
   s = A.apply(s, {type: 'next'});
-  assert.equal(A.onReels(s).find(c => c.id === 'cups-11').size, 11);
+  assert.equal(A.onReels(s).find(c => c.id === 'cups-1').size, 1);
 });
 
 // ---- the mechanical reels, Aush 2026-12-25. Expected steps are worked out by hand from Aush's words ----
