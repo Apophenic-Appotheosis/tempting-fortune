@@ -5,7 +5,7 @@ for(const s of ['splash.skip','welcome.continue','starter.claim','howto.skip','m
 await E(()=>{NAKED.save.settings.machineTalk=false;NAKED.save.booth.have=['blindBitch','ogre','hangSort'];NAKED.save.coffin.slots=['blindBitch','ogre','hangSort',null,null];NAKED.render()});
 await p.waitForFunction(()=>NAKED.steady).then(()=>T('cabinet.spin'));await p.waitForTimeout(4800);await p.screenshot({path:'spin-blind-slow.png'});await rest();await p.waitForTimeout(100);await p.screenshot({path:'spin-blind-stop.png'});
 ok('stops face down',await E(()=>g.s.table.every(c=>c.down)&&!document.querySelector('.tf-lane.mj')));
-await E(()=>{const D=Abiit.deck(),C=id=>({...D.find(x=>x.id==id),reel:0,place:0,inv:false}),s=g.s;s.lot=[['daggers-10','rods-8','arcana-beast'].map(C),[C('cups-10'),C('coins-6')],[C('rods-10')],[C('cups-9')]];s.pot=20;s.rules.ogreName='Beast';NAKED.render()});
+await E(()=>{const D=Abiit.deck(),C=id=>({...D.find(x=>x.id==id),reel:0,place:0,inv:false}),s=g.s;s.lot=[['daggers-10','rods-8','arcana-beast'].map(C),[C('cups-10'),C('coins-6')],[C('rods-11')],[C('cups-11')]];s.pot=20;NAKED.render()});
 await p.waitForFunction(()=>NAKED.steady).then(()=>T('cabinet.spin'));await p.waitForTimeout(400);if(await E(()=>g.spin==1))await p.waitForFunction(()=>NAKED.steady).then(()=>T('cabinet.spin'));await p.waitForTimeout(300);await rest();
 const seen=new Set();for(let i=0;i<40;i++){seen.add(await p.textContent('.tf-msg'));await p.waitForTimeout(100)}
 ok('the Ogre is announced',[...seen].some(x=>/Ogre/i.test(x)),[...seen]);ok('and hung the 8',await E(()=>g.s.gallows.map(c=>c.id).join()=='rods-8'));

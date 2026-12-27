@@ -5,7 +5,7 @@ const K=['lowPage','orthodox','pagan','bleedingHands','crosswife','blindBitch','
 let q=+process.argv[2]||1;const N=+process.argv[3]||3000,rnd=n=>{q=(q+0x6D2B79F5)|0;let t=Math.imul(q^(q>>>15),1|q);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)%n};
 const v=x=>x.down?7:x.inv?-x.size:x.size,sum=x=>x.reduce((t,k)=>t+v(k),0),ends={},used={},ate={n:0,busy:0,flips:0,discard:0};
 for(let i=0;i<N;i++){
-  const rules={invertedShare:rnd(2)?.5:0,flipsPerDraw:rnd(2)?4:1,peasantsReturn:1+rnd(2),ogreName:rnd(4)?'Beast':''};for(let k=0;k<5;k++)rules[K[rnd(K.length)]]=true;
+  const rules={invertedShare:rnd(2)?.5:0,flipsPerDraw:rnd(2)?4:1,peasantsReturn:1+rnd(2)};for(let k=0;k<5;k++)rules[K[rnd(K.length)]]=true;
   for(const k of K)if(rules[k])used[k]=(used[k]||0)+1;
   let s=A.newRun({coins:1+rnd(4),seed:q,rules}),steps=0,log=[];const greedy=rnd(3),lucky=rnd(3);   // lucky: the Pot is set back before a round's end, so late rounds get played too
   try{while(s.phase!=='over'){
