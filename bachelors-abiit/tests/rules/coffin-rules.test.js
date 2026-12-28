@@ -2,6 +2,7 @@
 const test=require('node:test'),eq=require('node:assert/strict').deepEqual,ok=require('node:assert/strict').ok,no=require('node:assert/strict').throws;
 const A=require('../../src/abiit.js');
 const c=(suit,size,inv=0)=>({id:suit+'-'+size,suit,name:size===11?'Page':String(size),size,inv:!!inv,reel:0,place:0});
+const G=suit=>({...c(suit,11),worth:1});   // a Page as Pagan deals it: placed on as an 11, worth 1
 const D=(n,i)=>c('daggers',n,i),R=(n,i)=>c('rods',n,i),C=(n,i)=>c('cups',n,i),P=(n,i)=>c('coins',n,i);
 const N=(name,inv=0)=>({...A.deck().find(x=>x.name===name),inv:!!inv,reel:0,place:0});
 const L=(...a)=>[...a,[],[],[],[]].slice(0,4);
@@ -31,20 +32,26 @@ test('Orthodox: a Spinster or a Cross Wife on Cups can be covered; the Bard and 
   eq([0,1,2,3].map(k=>legal(s,k)),[[0],[3],[0,3],[3]]);eq(A.lot(s),-22+0+22+5);eq(A.lot(take(s,0,0)),10+0+22+5);
 });
 
-test('Pagan: four upright Pages, off the reels, Lot 44, half of the other 62 inverted',()=>{
-  for(let i=0;i<200;i++){const s=A.newRun({coins:2,seed:i,rules:{pagan:true}});eq(pl(s),[20,44]);eq(s.lot.map(x=>x[0].id),['daggers-11','rods-11','cups-11','coins-11']);
+test('Pagan: four upright Pages, off the reels, Lot 4, half of the other 62 inverted',()=>{
+  for(let i=0;i<200;i++){const s=A.newRun({coins:2,seed:i,rules:{pagan:true}});eq(pl(s),[20,4]);eq(s.lot.map(x=>[x[0].size,x[0].worth]),[[11,1],[11,1],[11,1],[11,1]]);eq(s.lot.map(x=>x[0].id),['daggers-11','rods-11','cups-11','coins-11']);
     const r=A.onReels(s);eq([r.length,r.filter(x=>x.inv).length,r.some(x=>x.name==='Page')],[62,31,false])}
 });
 test('Pagan: only the suit of the Page, plus Arcana, the Bard and the Lass as always; the Page never hangs',()=>{
-  const s=hand({pagan:true},{lot:[[D(11)],[R(11)],[C(11)],[P(11),P(11)]],table:[R(9),C(3,1),N('Bard'),N('Lass')]});
+  const s=hand({pagan:true},{lot:[[G('daggers')],[G('rods')],[G('cups')],[G('coins'),P(11)]],table:[R(9),C(3,1),N('Bard'),N('Lass')]});
   eq([0,1,2,3].map(k=>legal(s,k)),[[1],[2],[0,1],[3]]);
   eq(legal({...s,table:[N('Seer'),N('Muse'),null,null]},0),[0,1,2,3]);
   eq(A.moves(s).filter(m=>m.type==='hang').map(m=>m.space),[3]);
-  let t=take(s,0,1);eq(A.lot(t),42);t=hang(t,1);eq([names(t.lot[1]),A.lot(t)],[['Page'],53]);
+  let t=take(s,0,1);eq(A.lot(t),22);t=hang(t,1);eq([names(t.lot[1]),A.lot(t)],[['Page'],23]);
+});
+test('Pagan: a 10 or an inverted card seeds the bare Page, which then goes down as always; without Pagan a Page is worth 11',()=>{
+  const lot=[[G('daggers')],[G('rods')],[G('cups')],[G('coins')]],s=hand({pagan:true},{lot,table:[D(10),D(9),D(10,1),D(0)]});
+  eq([0,1,2,3].map(k=>legal(s,k)),[[0],[0],[0],[0]]);
+  const t=take(s,1,0);eq([legal(t,0),legal(t,2),legal(t,3)],[[],[],[0]]);eq(A.lot(t),12);eq(A.lot(take(s,2,0)),-7);
+  eq(A.lot(take(hand({},{table:[D(11),null,null,null]}),0,0)),11);ok(A.deck().every(x=>!('worth' in x)));
 });
 test('Pagan with Hanging the Sort: everything above the Page hangs',()=>{
-  const s=hang(hand({pagan:true,hangSort:true},{lot:[[D(11),D(9),D(4)],[R(11)],[C(11)],[P(11)]]}),0);
-  eq([names(s.lot[0]),names(A.onHook(s.gallows[0])),A.lot(s)],[['Page'],['9','4'],48]);
+  const s=hang(hand({pagan:true,hangSort:true},{lot:[[G('daggers'),D(9),D(4)],[G('rods')],[G('cups')],[G('coins')]]}),0);
+  eq([names(s.lot[0]),names(A.onHook(s.gallows[0])),A.lot(s)],[['Page'],['9','4'],8]);
 });
 
 test('Bleeding Hands: a dropped card counts in the Pot and is out of the run',()=>{
@@ -138,9 +145,13 @@ test('Ogre: the highest value in his sort, and each spin the card under him hang
 test('Ogre: a full Gallows, a Pagan Page, or an empty Pot under Peasants stop him; covered, he sleeps',()=>{
   const go=(rules,o)=>{const s=A.apply(hand({ogre:true,...rules},{phase:'draw',...o}),{type:'draw'});return[names(s.lot[0]),s.gallows.length]};
   eq(go({},{lot:L([D(10),N('Beast')]),gallows:[0,1,2,3].map(hook=>({...C(2),hook}))}),[['10','Beast'],4]);
-  eq(go({pagan:true},{lot:L([D(11),N('Beast')])}),[['Page','Beast'],0]);
+  eq(go({pagan:true},{lot:L([G('daggers'),N('Beast')])}),[['Page','Beast'],0]);
   eq(go({peasants:true},{pot:10,lot:L([D(10),N('Beast')])}),[['10','Beast'],0]);
   eq(go({orthodox:true},{lot:L([D(10),N('Beast'),D(4)])}),[['10','Beast','4'],0]);
+});
+test('Without the Ogre rule the Beast is a plain 6 and hangs nothing',()=>{
+  const s=hand({},{pot:40,lot:L([D(10),R(8)]),table:[N('Beast'),N('Beast',1),null,null]});eq(A.lot(take(s,1,0)),-6);
+  let t=take(s,0,0);eq(A.lot(t),6);t=A.apply({...t,phase:'draw',table:[]},{type:'draw'});eq([names(t.lot[0]),t.gallows.length],[['10','8','Beast'],0]);
 });
 
 test('Paragon: the four go in an empty space; other Arcana do not',()=>{
@@ -151,5 +162,5 @@ test('Paragon: the four go in an empty space; other Arcana do not',()=>{
 });
 test('Paragon with Orthodox: she starts a sort of her side; with Pagan: her own bare Page will do',()=>{
   const s=hand({paragon:true,orthodox:true},{table:[C(9),P(9),D(9),null],lot:[[N('Muse')],[N('Judge')],[D(2)],[D(2)]]});eq([0,1,2].map(k=>legal(s,k)),[[0],[0],[1]]);
-  const p=hand({paragon:true,pagan:true},{lot:[[D(11)],[R(11)],[C(11)],[P(11)]],table:['Muse','Witch','Warlock','Judge'].map(n=>N(n))});eq([0,1,2,3].map(k=>legal(p,k)),[[2],[3],[0],[1]]);
+  const p=hand({paragon:true,pagan:true},{lot:[[G('daggers')],[G('rods')],[G('cups')],[G('coins')]],table:['Muse','Witch','Warlock','Judge'].map(n=>N(n))});eq([0,1,2,3].map(k=>legal(p,k)),[[2],[3],[0],[1]]);
 });

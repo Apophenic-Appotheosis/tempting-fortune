@@ -120,7 +120,7 @@ __ART__
     { id: "secondCoffin", name: "Second Coffin", price: 2, kind: 2, hint: "One was never going to be enough.", art: "prize-second-coffin", text: "Another card, with five more spots for rules." },
     { id: "lowPage", name: "1 Up", price: 3, kind: 0, hint: "A cat's collar tag.", art: "trinket-1-up", rule: "Page is 1 or 11", text: "A Page counts as 11 where that fits, and as 1 where it doesn't. An inverted Page is always -1." },
     { id: "orthodox", name: "Tinfoil Halo", price: 4, kind: 0, hint: "From a school play.", art: "trinket-tinfoil-halo", rule: "Orthodox", text: "You can keep adding to a sort with an Arcana in it, as long as the next card is lower than the one on top." },
-    { id: "pagan", name: "Bottled Tuesday", price: 8, kind: 0, hint: "Keep the cork in.", art: "trinket-bottled-tuesday", rule: "Pagan", text: "Each space starts with a Page, one of every suit, worth 11. A Page never hangs. Only cards of its suit go on it, and Arcana." },
+    { id: "pagan", name: "Bottled Tuesday", price: 8, kind: 0, hint: "Keep the cork in.", art: "trinket-bottled-tuesday", rule: "Pagan", text: "Each space starts with a Page, one of every suit. It is worth only 1, but cards go on it as if it were an 11. A Page never hangs. Only cards of its suit go on it, and Arcana." },
     { id: "bleedingHands", name: "1 Sciss", price: 3, kind: 0, hint: "Just the one.", art: "trinket-1-sciss", rule: "Bleeding Hands", text: "Cards that drop from the Gallows count in the Pot, then leave the game. They don't go back to the reels." },
     { id: "crosswife", name: "Family Jewels", price: 6, kind: 0, hint: "Gold dice on a string.", art: "trinket-family-jewels", rule: "Crosswife", text: "The Cross Wife turns upright when she and the Bard join, whichever comes first. You can hang the Bard from under her, and then she turns inverted." },
     { id: "blindBitch", name: "Good Glass Eye", price: 4, kind: 0, hint: "It's seen things.", art: "trinket-good-glass-eye", rule: "Blind Bitch", text: "Cards are dealt face down and count as " + Abiit.RULES.downWorth + ". Tap one to turn it over, " + (Abiit.RULES.flipsPerDraw < 4 ? Abiit.RULES.flipsPerDraw + " a pull" : "as many as you like") + ". You can't claim a card that is face down." },
@@ -229,7 +229,7 @@ __ART__
       if (Object.keys(RENAMED).some(function (k) { return g.s.rules[k]; })) g.s.reels = null;
       else { g.s.rules = Object.assign({}, Abiit.RULES, g.s.rules); g.s.discard = []; g.s.flips = 0; }
     }
-    if (g.live) try { if (!g.s.reels || !g.s.rules.reelSizes || JSON.stringify(g.s).indexOf('"name":"Lass","size":10') >= 0) throw 0; if (!Abiit.moves(g.s).length) throw 0; } catch (e) { give(g.kind, g.stake); g.live = false; g.s = null; g.reels = newGame().reels; g.hooks = newGame().hooks; }   // a run this build can't read: coins back
+    if (g.live) try { if (!g.s.reels || !g.s.rules.reelSizes || /-1","suit":"\w+","name":"Page"/.test(JSON.stringify(g.s)) || g.s.rules.pagan && g.s.lot.some(function (sp) { return !sp[0].worth; }) || JSON.stringify(g.s).indexOf('"name":"Lass","size":10') >= 0) throw 0; if (!Abiit.moves(g.s).length) throw 0; } catch (e) { give(g.kind, g.stake); g.live = false; g.s = null; g.reels = newGame().reels; g.hooks = newGame().hooks; }   // a run this build can't read: coins back
     sel = null;
   }
   function points() { return g.wallet; }
@@ -1209,7 +1209,7 @@ function paintDrum(cv, tiles, position) {
     if (Abiit.isBard(c)) return o.pagan ? "Daggers or Rods" : "an empty space, or a Dagger or Rod";
     if (Abiit.isLass(c)) return "the Bard, or Cups and Coins adding up to 22";
     if (c.suit === "arcana") return (o.paragon && suit ? o.pagan ? "a bare Page of " + BY_ID["suit-" + suit].name + ", or " : "an empty space, or " : "") + "cards adding up to " + c.size + (o.orthodox ? ", or a higher Arcana" : "");
-    if (o.pagan) return BY_ID["suit-" + c.suit].name + " with " + n + " or more on top";
+    if (o.pagan) return BY_ID["suit-" + c.suit].name + ", on a bare Page or on " + n + " or more";
     return "an empty space, or a " + (male ? "Dagger or Rod" : "Cup or Coin") + " of " + n + "+";
   }
   function sizeNeeded(c) { return g.s.rules.lowPage && isPage(c) ? 1 : c.size; }
@@ -1404,7 +1404,7 @@ function paintDrum(cv, tiles, position) {
       p((friend || ogre ? "" : "The space is then worth " + signed(c) + ". ") + over);
     } else {
       p(Abiit.SIDE[c.suit] === "groom" ? "The Groom's side: Daggers and Rods." : "The Bride's side: Cups and Coins.");
-      if (o.pagan) p(isPage(c) ? "Pagan: this Page never hangs. Only " + BY_ID["suit-" + c.suit].name + " go on it, and Arcana." : "Pagan: goes on " + BY_ID["suit-" + c.suit].name + ", if the top card is " + sizeNeeded(c) + " or more.");
+      if (o.pagan) p(isPage(c) ? "Pagan: this Page never hangs. Only " + BY_ID["suit-" + c.suit].name + " go on it, and Arcana. For that it counts as 11." : "Pagan: goes on " + BY_ID["suit-" + c.suit].name + ", if the top card is " + sizeNeeded(c) + " or more.");
       else p("Goes in an empty space, or on a " + sideCards(c) + " of " + sizeNeeded(c) + " or more.");
       if (o.orthodox) p("Orthodox: with an Arcana in the sort, the top card must be higher than " + sizeNeeded(c) + ".");
       if (page && !c.inv) p("11 where that fits, 1 where it doesn't.");

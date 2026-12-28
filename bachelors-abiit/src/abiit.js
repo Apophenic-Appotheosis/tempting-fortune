@@ -20,7 +20,7 @@ const RULES = {
   lowPage: false,                // the Page is 1 or 11: 11 where it fits, else 1. Inverted it is always -1. Unclaimed it is 11
   // THE COFFIN RULES, Aush 2026-12-25 23:03 (words: end of abiit-rules/RULES-from-aush.md). Picks and clashes: handoff/coffin-rules/HANDOFF.md.
   orthodox: false,               // a sort with an Arcana in it can go on, as long as the next card is lower than the one on top
-  pagan: false,                  // each space starts with a Page, upright, that never hangs. Only its suit builds on it, and Arcana
+  pagan: false,                  // each space starts with a Page, upright, that never hangs. It is worth 1 but is placed on as an 11 (Aush, 2026-12-27). Only its suit builds on it, and Arcana
   bleedingHands: false,          // cards that drop from the Gallows are out of the run (s.discard)
   crosswife: false,              // the Cross Wife and the Bard joining turns her upright, and hanging the Groom inverts her
   blindBitch: false,             // cards are dealt face down, count as downWorth, and can't be claimed until turned over
@@ -29,8 +29,8 @@ const RULES = {
   hangSort: false,               // hanging takes the whole sort. Each round its bottom card drops, so the hook stays busy
   ogre: false,                   // the Ogre is worth the highest value in his sort. Every spin he hangs the card under him
   paragon: false,                // the four in PARAGON can be played in an empty space
+  ogreName: 'Beast',             // the card the Ogre rule is about (Aush, 2026-12-27). Without the rule he is a plain 6
   // Guesses waiting for Aush's answer. Each one is only this line.
-  ogreName: 'Beast',             // who the Ogre is
   flipsPerDraw: 4, downWorth: 7, // blindBitch: how many cards a pull may be turned over. 1 is the meaner version
   peasantsReturn: 1,             // peasants: what drops back is the value times this. 2 = what was taken out, and the usual drop on top
   // The mechanical reels, Aush 2026-12-25. Places on each reel, steps on top of one full turn, and what flip one adds.
@@ -60,7 +60,8 @@ function deck() {
 }
 
 const clone = s => JSON.parse(JSON.stringify(s));
-const value = card => card.down ? RULES.downWorth : card.inv ? 0 - card.size : card.size;
+// size: what a card is placed by. worth: what it counts for, when that is not its size. Only Pagan's Pages have one: size 11, worth 1.
+const value = card => card.down ? RULES.downWorth : card.inv ? 0 - card.size : card.worth ?? card.size;
 const sum = cards => cards.reduce((t, c) => t + value(c), 0);
 const top = space => space[space.length - 1];
 // What a stack of cards counts for, in a space or on a hook. Always its top card; two rules let that card look at the ones below.
@@ -110,7 +111,7 @@ function fillReels(s) {
   });
   if (s.rules.pagan) ['daggers', 'rods', 'cups', 'coins'].forEach((suit, space) => {   // the four Pages leave a gap each, and are always upright
     const page = cards.find(c => c.suit === suit && isPage(c));
-    page.inv = false; s.reels[page.reel].places[page.place] = null; s.lot[space] = [page];
+    page.inv = false; page.worth = 1; s.reels[page.reel].places[page.place] = null; s.lot[space] = [page];
   });
   if (s.rules.evenFlips) invertEvenly(s, Math.round(onReels(s).length * s.rules.invertedShare));
 }
