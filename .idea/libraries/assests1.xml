@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="assests1">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/releaseassets/assests1.zip!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

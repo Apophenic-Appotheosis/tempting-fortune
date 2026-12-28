@@ -1,0 +1,12 @@
+<component name="libraryTable">
+  <library name="work">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/releaseassets/work/Gallows-assets.zip!/" />
+      <root url="jar://$PROJECT_DIR$/releaseassets/work/World-Table.zip!/" />
+      <root url="jar://$PROJECT_DIR$/releaseassets/work/Console-C-assets.zip!/" />
+      <root url="jar://$PROJECT_DIR$/releaseassets/work/Reels-assets.zip!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

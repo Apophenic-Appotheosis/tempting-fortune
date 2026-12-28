@@ -1,0 +1,21 @@
+<component name="libraryTable">
+  <library name="visuals">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/visuals/Tempting-Fortune-queens-pixel.zip!/" />
+      <root url="jar://$PROJECT_DIR$/visuals/Knight-of-Cups-grin.zip!/" />
+      <root url="jar://$PROJECT_DIR$/visuals/Tempting-Fortune-pages-pixel.zip!/" />
+      <root url="jar://$PROJECT_DIR$/visuals/Tempting-Fortune-numbers.zip!/" />
+      <root url="jar://$PROJECT_DIR$/visuals/Tempting-Fortune-kings-clean.zip!/" />
+      <root url="jar://$PROJECT_DIR$/visuals/Tempting-Fortune-suits.zip!/" />
+      <root url="jar://$PROJECT_DIR$/visuals/Tempting-Fortune-kings-pixel.zip!/" />
+      <root url="jar://$PROJECT_DIR$/visuals/Tempting-Fortune-knights-pixel.zip!/" />
+      <root url="jar://$PROJECT_DIR$/visuals/Tempting-Fortune-moon-assets-v2.zip!/" />
+      <root url="jar://$PROJECT_DIR$/visuals/Tempting-Fortune-pages.zip!/" />
+      <root url="jar://$PROJECT_DIR$/visuals/Tempting-Fortune-menu-assets.zip!/" />
+      <root url="jar://$PROJECT_DIR$/visuals/Tempting-Fortune-knights-v2.zip!/" />
+      <root url="jar://$PROJECT_DIR$/visuals/Tempting-Fortune-card-surfaces.zip!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>
