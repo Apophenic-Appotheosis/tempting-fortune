@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tempting Fortune</title>
+<!--
+  TEMPTING FORTUNE - PROTOTYPE (rules: Bachelors Abiit)
+  Everything is in this one file, art included. The cabinet plays by the real rules.
+
+  ADDING THE REST OF THE ART
+  Search for "var ART". Each entry is name: image (a path or a data: URL).
+  Each Arcana picks its picture in ARCANA_ART, just below "var ART".
+  To replace any other piece, change its entry. NAKED.artKeys() lists them all, for reference.
+
+  POSITION HOOKS
+    data-screen="..."      which screen the element belongs to
+    data-slot="..."        a named control / content slot on that screen
+    data-board-part="..."  a cabinet region (pot, lot, tally, gallows, reels, payline, spread, ...)
+    data-card-slot="..."   a card position:
+                           reel-ROW-REEL   rows 1-3, reels 1-4. Row 2 is the row that scores.
+                           gallows-1..4    above each reel
+                           spread-1..4     your Lot, the four spaces
+-->
+<style>__CSS__</style>
+</head>
+<body>
+<div id="app" data-screen-root>
+  <div id="path" data-slot="path" aria-live="polite"></div>
+  <div id="stage"></div>
+  <div id="overlay-root"></div>
+  <div id="toast" role="status" hidden></div>
+</div>
+<div class="look curve" aria-hidden="true"></div><div class="look dust" aria-hidden="true"></div>
+<noscript>This game needs JavaScript turned on.</noscript>
+
+<script>__ENGINE__</script>
+
+<script>__SOUND__</script>
+<script>__UI__</script>
+</body>
+</html>

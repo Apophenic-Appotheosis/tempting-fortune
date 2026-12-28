@@ -1,0 +1,57 @@
+  /* ======================================================================
+     BACHELORS ABIIT: the round strip, the Pot/Lot preview, the Coffin card
+     ====================================================================== */
+  .tf-tally { position: relative; z-index: 2; margin: 0 3.4cqw; box-shadow: inset 0 0 0 3px #884428; background: #160d1c; display: flex; align-items: center; justify-content: space-evenly; gap: 6px; padding: 0 8px; font: 3.3cqw/1 Arcade, monospace; text-transform: uppercase; color: #ffc861; white-space: nowrap; }
+  .tf-tally .pips { display: flex; gap: 4px; } .tf-tally .pips i { width: 8px; height: 8px; rotate: 45deg; box-sizing: border-box; border: 1px solid #a9733a; } .tf-tally .pips .on { background: #ffc861; border-color: #fff0b5; }
+  .tf-tally b { font-weight: 400; color: #ff9f88; } .tf-tally .made { color: #94ffe0; } .tf-tally .fall { color: #dba2ff; } .tf-tally .dead { color: #ff6a58; }
+  .tb-chip.made span { color: #94ffe0; } .tb-chip.soft span { color: #ff9f88; } .tb-chip.dead span { color: #ff6a58; } .flat .tb-chip.long { font-size: 11px; } .flat .tb-chip { color: #ffe9b8; }
+  /* preview: the old total small, the new one in gold */
+  .tf-meter .old { position: absolute; left: 6%; top: 4%; font: min(3cqw, 13px)/1 Arcade, monospace; color: #d9c4e6; text-shadow: none; }
+  .tf-meter .new { color: #ffef8d; text-shadow: 0 0 7px #ffb943; } .tf-meter .new.dead { color: #ff6a58; text-shadow: 0 0 7px #e0362c; }
+  .flat .tb-num { position: relative; } .flat .tf-meter .old { left: 4px; top: 50%; font-size: 12px; } .flat .tf-meter .new { padding-left: 14px; }
+  /* tags on the cards */
+  .plate.two { white-space: normal; width: max-content; max-width: 100%; box-sizing: border-box; text-align: center; line-height: 1.1; }   /* Bride and Groom 22: two lines */
+  .plate.minus { color: #ff9f88; border-color: #ff7a5c; } .tf-lane .plate { max-width: 104%; font-size: 12px; } .tf-lane .gone { position: absolute; left: 0; right: 0; top: var(--rt); height: var(--rh); z-index: 2; pointer-events: none; }
+  .flat .tf-lane .gone { left: 0; right: 0; top: var(--rt); height: var(--rh); }
+  .to { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 4; background: #0d2b29f0; border: 2px solid #75f8d9; border-radius: 4px; color: #ffef8d; font: 13px/1.2 Arcade, monospace; padding: 3px 5px 2px; white-space: nowrap; pointer-events: none; }
+  .to.made { background: #0f6636f0; color: #d8ffe9; } .to.dead { background: #6e1018f0; border-color: #ff7a5c; color: #ffd9cf; font-size: 11px; }
+  .holds { position: absolute; left: 50%; top: -2px; transform: translateX(-50%); z-index: 3; white-space: nowrap; background: #160a22ee; border-radius: 3px; color: #d9c4e6; font: 700 11px/1.35 system-ui, sans-serif; padding: 0 4px; }
+  .tf-seat .face { position: relative; } .tf-seat.stack .face img { box-shadow: 0 -4px 0 -1px #2b1540, 0 -5px 0 -1px #c7a0e0; }
+  .tfc button.tf-seat.target { box-shadow: inset 0 0 0 2px #75f8d9; }
+  .tf-hook .holds { top: -7px; padding: 0 2px; } .tf-hook.stack .face img { box-shadow: 0 -4px 0 -1px #2b1540, 0 -5px 0 -1px #c7a0e0; }   /* a whole sort on one Gallows */
+  /* the Coffin card */
+  .coffin { max-width: 340px; margin: 12px auto; padding: 18px 16px 12px; box-sizing: border-box; background: #f8dea4; color: #241822; border: 5px double #8a4b22; border-radius: 8px; box-shadow: 0 0 0 3px #381f4d, 3px 6px 0 3px #100717; text-align: center; }
+  .coffin h2 { font: 20px/1.2 Arcade, monospace; text-transform: uppercase; color: #5b1f3a; margin: 0 0 6px; } .coffin .motto { margin: 0 0 12px; font: italic 16px/1.35 Georgia, serif; color: #3c2433; } .coffin .motto small { font-size: 13px; }
+  .coffin .rule { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; width: 100%; box-sizing: border-box; min-height: 48px; margin: 6px 0; padding: 8px 10px; text-align: left; background: #fff1cc; color: #241822; border: 1px solid #a9733a; border-radius: 5px; font: 15px/1.35 system-ui, sans-serif; cursor: pointer; }
+  .coffin .rule i { font: 14px/1.5 Arcade, monospace; text-transform: uppercase; color: #7a5a4a; } .coffin .rule[aria-checked="true"] i { color: #0b5c36; } .coffin .rule small { grid-column: 1 / 3; font-size: 13px; color: #4a3340; }
+  .coffin.locked .rule { background: #ecd29c; border-style: dashed; cursor: default; } .coffin .foot { margin: 8px 0 0; font-size: 13px; color: #4a3340; }
+  .flat .tb-num { top: auto; left: auto; }
+  .tf-tally .rd.short { display: none; }
+  .tf-seat.target:not(.empty)::before { background: #12685740 !important; }
+  .tfc.flat:not(.wide) .tb-key.magic { font-size: 10px; }
+  .flat .tb-top { grid-template-columns: 44px minmax(0,1fr) 44px 62px minmax(0,1fr) 44px; } .wide .tb-top { grid-template-columns: 44px 92px 92px minmax(0,1fr) 46px 62px 44px; } .flat .tb-chip.long { font-size: 10px; }
+  .tfc:not(.flat) .tf-lane .plate { font-size: 11px; padding: 0 3px; }
+
+  /* the five spots on the Coffin card */
+  .coffin .spot:not(.full) { background: none; border-style: dashed; color: #6b4a4a; min-height: 44px; align-items: center; } .coffin .spot.full i { color: #7a2f2a; font-size: 12px; } .coffin.locked .spot:not(.full) { background: none; }
+  .coffin .spot.full { grid-template-columns: 48px minmax(0,1fr) auto; } .coffin .spot .trinket { grid-row: 1 / 3; width: 48px; height: 48px; image-rendering: pixelated; } .coffin .spot.full small { grid-column: 2 / 4; }
+  .overlay .pick { width: 48px; height: 48px; margin: -6px 10px -6px 0; vertical-align: middle; image-rendering: pixelated; }
+  /* the Prize Booth */
+  .booth { background: #2a1338f2; border: 3px solid #884428; border-top: 0; border-radius: 0 0 6px 6px; margin: 0 0 12px; padding: 0 10px 10px; }
+  .booth .awning { height: 34px; margin: 0 -18px 10px; background: repeating-linear-gradient(90deg, #a3243b 0 24px, #f3dba8 24px 48px); box-shadow: inset 0 5px 0 #0003, inset 0 -5px 0 #0002; -webkit-mask: radial-gradient(circle at 12px 20px, #000 12px, #0000 12.5px) 0 0 / 24px 100% repeat-x, linear-gradient(#000 0 0) 0 0 / 100% 20px no-repeat; mask: radial-gradient(circle at 12px 20px, #000 12px, #0000 12.5px) 0 0 / 24px 100% repeat-x, linear-gradient(#000 0 0) 0 0 / 100% 20px no-repeat; }
+  .booth .purse { text-align: center; margin: 0 0 8px; } .booth .purse b { color: #ffd66a; } .booth .note { text-align: center; color: #d9c4e6; margin: 10px 4px 2px; }
+  .shelf { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .prize { display: grid; grid-template-columns: 72px minmax(0,1fr); gap: 4px 12px; align-items: center; padding: 10px; background: #160a22; border: 1px solid #a9733a; border-bottom: 7px solid #884428; border-radius: 4px; }
+  .prize p { margin: 4px 0 0; font-size: 15px; line-height: 1.35; } .prize b { font: 15px/1.25 Arcade, monospace; text-transform: uppercase; color: #ffd66a; } .prize strong { color: #fff0c8; }
+  .prize .pic { width: 72px; height: 72px; display: grid; place-items: center; align-self: start; } .prize .pic img { width: 72px; height: 72px; image-rendering: pixelated; }
+  .prize .buy { grid-column: 1 / 3; min-height: 44px; margin-top: 6px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700; text-decoration: none; border: 1px solid #a9733a; border-radius: 6px; background: #3b1c55; color: #fff3cc; }
+  .prize .buy.yes { background: #ffc861; color: #2b1210; border-color: #fff0b5; } .prize .buy.no { background: none; border-style: dashed; color: #d9c4e6; font-weight: 500; }
+  .overlay .won { display: block; width: 96px; height: 96px; margin: 4px auto; image-rendering: pixelated; }
+  /* the wallet on the board */
+  .tf-wallet { position: absolute !important; z-index: 6; right: 0; top: 42px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; } .tf-wallet img { width: 30px; height: 30px; image-rendering: pixelated; filter: drop-shadow(0 2px 2px #000a); }
+  .tb-line { display: grid; grid-template-columns: minmax(0,1fr) 44px; min-width: 0; height: 100%; background: #0b0515; } .wide .tb-line { background: none; }
+  .flat .tf-wallet { position: relative !important; top: auto; height: 100%; } .flat .tf-wallet::after { content: ""; position: absolute; inset: -8px 0; }
+  /* Take him / Take her, on the space of the Bride and Groom */
+  .tf-table { position: relative; } .tf-him { position: absolute !important; z-index: 5; bottom: 0; left: 0; width: 25%; height: 44px; padding: 0; background: #0d2b29f5 !important; border: 2px solid #75f8d9 !important; border-radius: 4px; color: #ffef8d; font: 700 13px/1.1 system-ui, sans-serif; }
+  .tf-him.at1 { left: 25%; } .tf-him.at2 { left: 50%; } .tf-him.at3 { left: 75%; }
+  .wide .tf-him { width: 50%; bottom: auto; top: calc(50% - 24px); } .wide .tf-him.at1, .wide .tf-him.at3 { left: 50%; } .wide .tf-him.at2 { left: 0; } .wide .tf-him.at2, .wide .tf-him.at3 { top: auto; bottom: 0; }
