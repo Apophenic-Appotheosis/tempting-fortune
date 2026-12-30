@@ -5,9 +5,6 @@
 desktop.ini
 Thumbs.db
 
-# Lab run output (regenerate with the tools in lab-kit)
-lab-kit/reports/
+# Node packages
 node_modules/
 
-# Work loop state (what the guard has seen)
-.claude/loop/state/

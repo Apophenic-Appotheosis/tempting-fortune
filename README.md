@@ -43,6 +43,6 @@ Phase 1 fairness and free-credit fixes:
 - A second tab can no longer overwrite a newer save. Each save carries a revision number; a stale tab takes the newer game instead of overwriting it, and tabs refresh on focus or when another tab saves.
 - Payout numbers live in one `TUNE` settings block at the top of the script (stakes, token value, daily credit, Moon payouts, Death timers, jackpot, spin limit, optional Moon token caps). Token caps are off by default: the plan is to make tokens worth spending rather than to limit them.
 
-## Test lab
+## Tests
 
-`lab-kit/` plays the game without a screen: a bug hunter and an economy simulator. It needs Node 20 or newer. From `lab-kit/`, run `npm test`. See [lab-kit/README.md](lab-kit/README.md).
+`bachelors-abiit/tests/` checks the rules of the new game. See [bachelors-abiit/README.md](bachelors-abiit/README.md).
