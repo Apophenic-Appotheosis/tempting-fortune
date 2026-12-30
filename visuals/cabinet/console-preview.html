@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tempting Fortune · Console C</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:15px/1.45 system-ui,sans-serif;color:#fae8c2;background:#0f0a17}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,#38213f 0,#1c1227 51%,#0e0915 92%)}
+main{width:min(96vw,1100px);padding:clamp(12px,4vh,40px) 0}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-inline:2%}
+h1{margin:0;color:#ffe4aa;font:normal clamp(20px,3.2vw,34px)/1.15 Georgia,serif}
+h1 span{display:block;font:bold clamp(9px,1.1vw,12px)/2 system-ui;letter-spacing:.22em;text-transform:uppercase;color:#d3a273}
+.switch{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer;font-size:14px;color:#e6cde9}
+.switch input{appearance:none;border:1px solid #897290;border-radius:20px;width:40px;height:23px;margin:0;background:#201429;cursor:pointer}
+.switch input:before{content:"";display:block;width:15px;height:15px;background:#cbb4d2;border-radius:50%;margin:3px}
+.switch input:checked{background:#744594;border-color:#c586ed}
+.switch input:checked:before{background:#fff0cb;transform:translateX(17px)}
+button{cursor:pointer;font:inherit;color:inherit;padding:0;background:none;border:0}
+:focus-visible{outline:2px solid #fff4b6;outline-offset:3px}
+#stage{position:relative;isolation:isolate;user-select:none;-webkit-user-select:none;touch-action:manipulation;filter:drop-shadow(0 16px 16px #06010c99);margin:clamp(24px,5vh,54px) auto}
+#stage>*{position:absolute;display:block;pointer-events:none}
+#stage>button{pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent;border-radius:10%}
+#stage>button:disabled{pointer-events:none}
+#stage img{display:block;pointer-events:none;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+#stage .sprite{position:relative;display:block;width:100%;height:100%;overflow:hidden;pointer-events:none}
+#stage .round{border-radius:50%}
+#stage .lever{cursor:grab}
+#stage.drag .lever{cursor:grabbing}
+#stage.bare>:not(#fascia){visibility:hidden}
+#hint{margin:0;color:#d9c4df;font-size:clamp(13px,1.6vw,16px)}
+#play{border:1px solid #f0be75;border-radius:7px;font-size:14px;font-weight:700;padding:0 16px;color:#361720;background:linear-gradient(#ffe5ad,#dfa35f);min-height:44px;min-width:139px;box-shadow:0 3px #713d27;white-space:nowrap}
+#play:active{transform:translateY(2px);box-shadow:0 1px #713d27}
+#play:disabled{opacity:.45;cursor:default}
+#play:before{content:"▶";display:inline-block;font-size:.8em;margin-right:8px}
+#play.running:before{content:"■"}
+@media(max-width:540px){footer{flex-direction:column;gap:20px}#hint{text-align:center}.switch{font-size:13px}}
+@media(orientation:landscape) and (max-height:560px){main{width:min(94vw,185svh);padding:8px 0}#stage{margin:12px auto}h1{font-size:18px}h1 span{line-height:1.25}}
+</style>
+</head>
+<body>
+<main>
+ <header>
+  <h1><span>Tempting Fortune</span>Console C</h1>
+  <label class="switch"><input type="checkbox" id="controls" checked>Show controls</label>
+ </header>
+ <div id="stage" role="group" aria-label="Console animation preview"></div>
+ <footer>
+  <p id="hint" aria-live="polite">Press a button or pull the lever down.</p>
+  <button id="play" disabled>Play demo</button>
+ </footer>
+</main>
+<script src="../assets/cabinet/console/layers.js"></script>
+<script>
+const {width:W,height:H,layers}=window.consoleArt
+const stage=document.getElementById('stage'),play=document.getElementById('play')
+const controls=document.getElementById('controls'),hint=document.getElementById('hint')
+const parts={},nodes={},images=[]
+const labels={cash:'Cash Out',fold:'Fold',magic:'Magic',knob:'Pull lever',shaft:'Lever shaft'}
+const caps=['magic','cash','fold']
+const pct=(v,total)=>100*v/total+'%'
+stage.style.aspectRatio=W+'/'+H
+let ready=false,hold=null,frameId=0,lever=0
+for(const layer of layers){
+ const {id,x,y,w,h}=layer,action=labels[id]
+ const el=document.createElement(action?'button':'div')
+ const img=new Image()
+ img.alt=''
+ img.draggable=false
+ images.push(new Promise((resolve,reject)=>{
+  img.onerror=reject
+  img.onload=()=>{
+   if(layer.source){
+    const [sx,sy,sw,sh]=layer.source
+    Object.assign(img.style,{position:'absolute',left:pct(-sx,sw),top:pct(-sy,sh),width:pct(img.naturalWidth,sw),height:pct(img.naturalHeight,sh)})
+   }
+   resolve()
+  }
+ }))
+ img.src=layer.src || '../assets/cabinet/console/'+layer.file
+ el.id=id
+ const sprite=document.createElement('span')
+ sprite.className='sprite'
+ sprite.append(img)
+ el.append(sprite)
+ Object.assign(el.style,{left:pct(x,W),top:pct(y,H),width:pct(w,W),height:pct(h,H)})
+ if(action){
+  el.setAttribute('aria-label',action)
+  el.disabled=true
+  if(id==='knob'||id==='magic')el.classList.add('round')
+  if(id==='knob'||id==='shaft')el.classList.add('lever')
+  if(id==='shaft'){el.tabIndex=-1;el.setAttribute('aria-hidden','true')}
+  el.onpointerdown=e=>start(e,id)
+  el.onpointermove=move
+  el.onpointerup=e=>release(e,false)
+  el.onpointercancel=el.onlostpointercapture=e=>release(e,true)
+  el.onclick=e=>{if(!e.detail&&!hold){reset();activate(id)}}
+ }
+ parts[id]=layer
+ nodes[id]=el
+ stage.append(el)
+}
+const {shaft,knob}=parts
+const [pivotX,pivotY]=shaft.pivot||[shaft.w/2,shaft.h]
+const dx=knob.x+knob.w/2-shaft.x-pivotX
+const dy=knob.y+knob.h/2-shaft.y-pivotY
+const radius=Math.hypot(dx,dy)
+const travel=Math.min(-dy*1.5,H-knob.y-knob.h)
+nodes.shaft.style.transformOrigin=pct(pivotX,shaft.w)+' '+pct(pivotY,shaft.h)
+
+// Only the shaft foreshortens as the lever swings toward the player.
+function pull(t){
+ lever=t
+ const x=dx+Math.sign(dx||1)*radius*.04*Math.sin(Math.PI*t)
+ const y=dy+travel*t
+ const angle=Math.atan2(x,-y)
+ nodes.shaft.style.transform='rotate('+angle+'rad) scaleY('+Math.hypot(x,y)/radius+')'
+ nodes.knob.style.transform='translate('+pct(x-dx,knob.w)+','+pct(y-dy,knob.h)+')'
+}
+function press(id,t){
+ const img=nodes[id].firstChild
+ img.style.transformOrigin='50% 100%'
+ img.style.transform='scaleY('+(1-t*.085)+')'
+ img.style.filter=t?'brightness('+(1-t*.21)+')':''
+}
+function reset(){
+ cancelAnimationFrame(frameId)
+ play.textContent='Play demo'
+ play.classList.remove('running')
+ stage.classList.remove('drag')
+ hold=null
+ pull(0)
+ for(const id of caps)press(id,0)
+}
+const smooth=t=>t*t*(3-2*t)
+function tween(duration,paint){
+ const start=performance.now()
+ const tick=now=>{
+  const elapsed=Math.min(duration,Math.max(0,now-start))
+  paint(elapsed)
+  if(elapsed<duration)frameId=requestAnimationFrame(tick)
+  else reset()
+ }
+ tick(start)
+}
+function cycle(time,down,stay,up,initial=0){
+ if(time<0||time>=down+stay+up)return 0
+ if(time<down)return initial+(1-initial)*smooth(time/down)
+ if(time<down+stay)return 1
+ return 1-smooth((time-down-stay)/up)
+}
+function activate(id){
+ if(caps.includes(id))tween(245,t=>press(id,cycle(t,65,70,110)))
+ else{
+  const initial=lever,down=320*(1-initial)
+  tween(down+368,t=>pull(cycle(t,down,85,283,initial)))
+ }
+}
+function start(e,id){
+ if(!e.isPrimary||e.button!==0||hold)return
+ reset()
+ hold={id,pointer:e.pointerId,top:e.clientY,start:performance.now(),distance:stage.getBoundingClientRect().height*travel/H}
+ e.currentTarget.setPointerCapture(e.pointerId)
+ if(caps.includes(id))press(id,1)
+ else stage.classList.add('drag')
+}
+function move(e){
+ if(!hold||e.pointerId!==hold.pointer||caps.includes(hold.id))return
+ pull(Math.min(1,Math.max(0,(e.clientY-hold.top)/hold.distance)))
+}
+function release(e,cancel){
+ if(!hold||e.pointerId!==hold.pointer)return
+ const {id,start}=hold
+ hold=null
+ stage.classList.remove('drag')
+ if(caps.includes(id)){
+  const wait=Math.max(0,100-(performance.now()-start))
+  tween(wait+115,t=>press(id,1-smooth(Math.max(0,t-wait)/115)))
+ }else if(cancel){
+  const initial=lever
+  tween(215,t=>pull(initial*(1-smooth(t/215))))
+ }else activate(id)
+}
+play.onclick=()=>{
+ const stop=play.classList.contains('running')
+ reset()
+ if(stop)return
+ controls.checked=true
+ showLayers()
+ play.textContent='Stop demo'
+ play.classList.add('running')
+ tween(2140,t=>{
+  caps.forEach((id,i)=>press(id,cycle(t-400*i,95,120,140)))
+  pull(cycle(t-1250,405,135,350))
+ })
+}
+function showLayers(){
+ stage.classList.toggle('bare',!controls.checked)
+ hint.textContent=controls.checked?'Press a button or pull the lever down.':'Fixed cabinet and empty sockets.'
+}
+controls.onchange=()=>{reset();showLayers()}
+reset()
+Promise.all(images).then(()=>{
+ ready=true
+ for(const id of Object.keys(labels))nodes[id].disabled=false
+ play.disabled=false
+ showLayers()
+}).catch(()=>{controls.disabled=true;hint.textContent='A layer could not load. Keep the console assets together.'})
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&ready)reset()})
+</script>
+</body>
+</html>

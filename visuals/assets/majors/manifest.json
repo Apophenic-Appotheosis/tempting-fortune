@@ -1,0 +1,156 @@
+[
+  {
+    "id": 0,
+    "title": "Fool",
+    "slug": "fool",
+    "number": "0",
+    "motif": "feather"
+  },
+  {
+    "id": 1,
+    "title": "Magician",
+    "slug": "magician",
+    "number": "I",
+    "motif": "infinity"
+  },
+  {
+    "id": 2,
+    "title": "High Priestess",
+    "slug": "high-priestess",
+    "number": "II",
+    "motif": "crescent"
+  },
+  {
+    "id": 3,
+    "title": "Empress",
+    "slug": "empress",
+    "number": "III",
+    "motif": "venus"
+  },
+  {
+    "id": 4,
+    "title": "Emperor",
+    "slug": "emperor",
+    "number": "IV",
+    "motif": "crown"
+  },
+  {
+    "id": 5,
+    "title": "Hierophant",
+    "slug": "hierophant",
+    "number": "V",
+    "motif": "blessing"
+  },
+  {
+    "id": 6,
+    "title": "Lovers",
+    "slug": "lovers",
+    "number": "VI",
+    "motif": "heart"
+  },
+  {
+    "id": 7,
+    "title": "Chariot",
+    "slug": "chariot",
+    "number": "VII",
+    "motif": "wings"
+  },
+  {
+    "id": 8,
+    "title": "Strength",
+    "slug": "strength",
+    "number": "VIII",
+    "motif": "lion"
+  },
+  {
+    "id": 9,
+    "title": "Hermit",
+    "slug": "hermit",
+    "number": "IX",
+    "motif": "lantern"
+  },
+  {
+    "id": 10,
+    "title": "Wheel of Fortune",
+    "slug": "wheel-of-fortune",
+    "number": "X",
+    "motif": "wheel"
+  },
+  {
+    "id": 11,
+    "title": "Justice",
+    "slug": "justice",
+    "number": "XI",
+    "motif": "scales"
+  },
+  {
+    "id": 12,
+    "title": "Hanged Man",
+    "slug": "hanged-man",
+    "number": "XII",
+    "motif": "ankle"
+  },
+  {
+    "id": 13,
+    "title": "Death",
+    "slug": "death",
+    "number": "XIII",
+    "motif": "skull"
+  },
+  {
+    "id": 14,
+    "title": "Temperance",
+    "slug": "temperance",
+    "number": "XIV",
+    "motif": "chalice"
+  },
+  {
+    "id": 15,
+    "title": "Devil",
+    "slug": "devil",
+    "number": "XV",
+    "motif": "horns"
+  },
+  {
+    "id": 16,
+    "title": "Tower",
+    "slug": "tower",
+    "number": "XVI",
+    "motif": "lightning"
+  },
+  {
+    "id": 17,
+    "title": "Star",
+    "slug": "star",
+    "number": "XVII",
+    "motif": "star"
+  },
+  {
+    "id": 18,
+    "title": "Moon",
+    "slug": "moon",
+    "number": "XVIII",
+    "motif": "eclipse"
+  },
+  {
+    "id": 19,
+    "title": "Sun",
+    "slug": "sun",
+    "number": "XIX",
+    "motif": "sun"
+  },
+  {
+    "id": 20,
+    "title": "Judgement",
+    "slug": "judgement",
+    "number": "XX",
+    "motif": "trumpet"
+  },
+  {
+    "id": 21,
+    "title": "World",
+    "slug": "world",
+    "number": "XXI",
+    "motif": "wreath"
+  }
+]

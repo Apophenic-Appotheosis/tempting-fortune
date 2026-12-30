@@ -1,0 +1,413 @@
+{
+  "image": "menu-atlas.png",
+  "pixelRatio": 1,
+  "frames": {
+    "icons/coin": {
+      "x": 2,
+      "y": 2,
+      "w": 20,
+      "h": 20
+    },
+    "icons/token": {
+      "x": 24,
+      "y": 2,
+      "w": 20,
+      "h": 20
+    },
+    "icons/wallet": {
+      "x": 46,
+      "y": 2,
+      "w": 20,
+      "h": 20
+    },
+    "icons/play": {
+      "x": 68,
+      "y": 2,
+      "w": 20,
+      "h": 20
+    },
+    "icons/training": {
+      "x": 90,
+      "y": 2,
+      "w": 20,
+      "h": 20
+    },
+    "icons/book": {
+      "x": 112,
+      "y": 2,
+      "w": 20,
+      "h": 20
+    },
+    "icons/gear": {
+      "x": 134,
+      "y": 2,
+      "w": 20,
+      "h": 20
+    },
+    "icons/sound": {
+      "x": 156,
+      "y": 2,
+      "w": 20,
+      "h": 20
+    },
+    "icons/mute": {
+      "x": 178,
+      "y": 2,
+      "w": 20,
+      "h": 20
+    },
+    "icons/home": {
+      "x": 200,
+      "y": 2,
+      "w": 20,
+      "h": 20
+    },
+    "icons/back": {
+      "x": 222,
+      "y": 2,
+      "w": 20,
+      "h": 20
+    },
+    "icons/info": {
+      "x": 244,
+      "y": 2,
+      "w": 20,
+      "h": 20
+    },
+    "icons/star": {
+      "x": 266,
+      "y": 2,
+      "w": 20,
+      "h": 20
+    },
+    "icons/ticket": {
+      "x": 288,
+      "y": 2,
+      "w": 20,
+      "h": 20
+    },
+    "currency/coin-stack": {
+      "x": 310,
+      "y": 2,
+      "w": 41,
+      "h": 32
+    },
+    "ornaments/crest": {
+      "x": 353,
+      "y": 2,
+      "w": 45,
+      "h": 43
+    },
+    "ornaments/divider": {
+      "x": 2,
+      "y": 47,
+      "w": 125,
+      "h": 19
+    },
+    "ornaments/star-short": {
+      "x": 129,
+      "y": 47,
+      "w": 17,
+      "h": 36
+    },
+    "ornaments/star-long": {
+      "x": 148,
+      "y": 47,
+      "w": 17,
+      "h": 64
+    },
+    "ornaments/bulb-lit": {
+      "x": 167,
+      "y": 47,
+      "w": 9,
+      "h": 9
+    },
+    "ornaments/bulb-dark": {
+      "x": 178,
+      "y": 47,
+      "w": 9,
+      "h": 9
+    },
+    "buttons/brass-idle": {
+      "x": 189,
+      "y": 47,
+      "w": 126,
+      "h": 36,
+      "stretch": [
+        36,
+        10,
+        90,
+        11
+      ],
+      "padding": [
+        20,
+        8,
+        20,
+        10
+      ]
+    },
+    "buttons/violet-idle": {
+      "x": 317,
+      "y": 47,
+      "w": 126,
+      "h": 36,
+      "stretch": [
+        36,
+        10,
+        90,
+        11
+      ],
+      "padding": [
+        20,
+        8,
+        20,
+        10
+      ]
+    },
+    "buttons/socket-idle": {
+      "x": 445,
+      "y": 47,
+      "w": 36,
+      "h": 36
+    },
+    "buttons/brass-pressed": {
+      "x": 2,
+      "y": 113,
+      "w": 126,
+      "h": 36,
+      "stretch": [
+        36,
+        10,
+        90,
+        11
+      ],
+      "padding": [
+        20,
+        8,
+        20,
+        10
+      ]
+    },
+    "buttons/violet-pressed": {
+      "x": 130,
+      "y": 113,
+      "w": 126,
+      "h": 36,
+      "stretch": [
+        36,
+        10,
+        90,
+        11
+      ],
+      "padding": [
+        20,
+        8,
+        20,
+        10
+      ]
+    },
+    "buttons/socket-pressed": {
+      "x": 258,
+      "y": 113,
+      "w": 36,
+      "h": 36
+    },
+    "buttons/brass-focused": {
+      "x": 296,
+      "y": 113,
+      "w": 126,
+      "h": 36,
+      "stretch": [
+        36,
+        10,
+        90,
+        11
+      ],
+      "padding": [
+        20,
+        8,
+        20,
+        10
+      ]
+    },
+    "buttons/violet-focused": {
+      "x": 2,
+      "y": 151,
+      "w": 126,
+      "h": 36,
+      "stretch": [
+        36,
+        10,
+        90,
+        11
+      ],
+      "padding": [
+        20,
+        8,
+        20,
+        10
+      ]
+    },
+    "buttons/socket-focused": {
+      "x": 130,
+      "y": 151,
+      "w": 36,
+      "h": 36
+    },
+    "buttons/brass-disabled": {
+      "x": 168,
+      "y": 151,
+      "w": 126,
+      "h": 36,
+      "stretch": [
+        36,
+        10,
+        90,
+        11
+      ],
+      "padding": [
+        20,
+        8,
+        20,
+        10
+      ]
+    },
+    "buttons/violet-disabled": {
+      "x": 296,
+      "y": 151,
+      "w": 126,
+      "h": 36,
+      "stretch": [
+        36,
+        10,
+        90,
+        11
+      ],
+      "padding": [
+        20,
+        8,
+        20,
+        10
+      ]
+    },
+    "buttons/socket-disabled": {
+      "x": 424,
+      "y": 151,
+      "w": 36,
+      "h": 36
+    },
+    "frames/panel": {
+      "x": 2,
+      "y": 189,
+      "w": 126,
+      "h": 74,
+      "stretch": [
+        30,
+        28,
+        96,
+        46
+      ],
+      "padding": [
+        16,
+        16,
+        16,
+        16
+      ]
+    },
+    "frames/rim": {
+      "x": 130,
+      "y": 189,
+      "w": 126,
+      "h": 74,
+      "stretch": [
+        30,
+        28,
+        96,
+        46
+      ],
+      "padding": [
+        16,
+        16,
+        16,
+        16
+      ]
+    },
+    "loading/track": {
+      "x": 258,
+      "y": 189,
+      "w": 125,
+      "h": 15,
+      "stretch": [
+        20,
+        7,
+        105,
+        8
+      ],
+      "padding": [
+        13,
+        5,
+        13,
+        5
+      ]
+    },
+    "loading/fill-brass": {
+      "x": 385,
+      "y": 189,
+      "w": 99,
+      "h": 5,
+      "stretch": [
+        1,
+        2,
+        98,
+        3
+      ],
+      "padding": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "loading/fill-jade": {
+      "x": 2,
+      "y": 265,
+      "w": 99,
+      "h": 5,
+      "stretch": [
+        1,
+        2,
+        98,
+        3
+      ],
+      "padding": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "loading/spark-strip": {
+      "x": 103,
+      "y": 265,
+      "w": 136,
+      "h": 17,
+      "strip": {
+        "count": 8,
+        "frameWidth": 17,
+        "frameHeight": 17
+      }
+    },
+    "icons/token-heads": {
+      "x": 241,
+      "y": 265,
+      "w": 20,
+      "h": 20
+    },
+    "icons/token-tails": {
+      "x": 263,
+      "y": 265,
+      "w": 20,
+      "h": 20
+    }
+  }
+}

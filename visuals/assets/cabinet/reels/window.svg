@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 620" width="200" height="620" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="brass" x2="0" y2="1">
+   <stop stop-color="#32101b"/><stop offset=".09" stop-color="#ffc352"/><stop offset=".18" stop-color="#9b491d"/><stop offset=".4" stop-color="#f5a445"/><stop offset=".48" stop-color="#ffe795"/><stop offset=".57" stop-color="#c47a2d"/><stop offset=".78" stop-color="#652419"/><stop offset=".95" stop-color="#fbbe50"/><stop offset="1" stop-color="#471419"/>
+  </linearGradient>
+  <g id="cap">
+   <path fill="#290f1a" d="M0 0H200V62H192V38L174 20H26L8 38V62H0Z"/>
+   <path fill="#975023" d="M2 3H198V47H194V31L177 14H23L6 31V47H2Z"/>
+   <path fill="#ffdb81" d="M2 4H198V8H2ZM3 27L19 11H25L3 33ZM197 27L181 11H175L197 33Z"/>
+   <path fill="#512211" d="M41 10H159V14H41Z"/>
+   <path fill="#ffd572" d="M90 12L100 5L110 12L100 19Z"/>
+   <path fill="#230f18" d="M6 11H14V19H6ZM186 11H194V19H186Z"/>
+  </g>
+ </defs>
+ <path fill="#240f19" d="M0 0H10V620H0ZM190 0H200V620H190Z"/>
+ <path fill="url(#brass)" d="M1 0H7V620H1ZM193 0H199V620H193Z"/>
+ <use href="#cap"/><use href="#cap" transform="translate(200 620) rotate(180)"/>
+ <path fill="#37121b" d="M0 285L24 310L0 335ZM200 285L176 310L200 335Z"/>
+ <path fill="#ffcf68" d="M0 294L17 310L0 326ZM200 294L183 310L200 326Z"/>
+ <path fill="#fff7bc" d="M0 294L17 310H0ZM200 294L183 310H200Z"/>
+</svg>

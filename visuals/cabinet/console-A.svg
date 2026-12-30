@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1440" height="512" viewBox="0 0 360 128">
+<title>Tempting Fortune • Console study</title>
+<defs>
+<linearGradient id="wood" x2="0" y2="1"><stop stop-color="#341726"/><stop offset=".35" stop-color="#864024"/><stop offset=".85" stop-color="#4e221b"/><stop offset="1" stop-color="#ad5b32"/></linearGradient>
+<linearGradient id="gold" x2=".2" y2="1"><stop stop-color="#803615"/><stop offset=".22" stop-color="#ffe194"/><stop offset=".5" stop-color="#c37a32"/><stop offset=".86" stop-color="#88401c"/><stop offset="1" stop-color="#e8ad54"/></linearGradient>
+<linearGradient id="rod"><stop stop-color="#50251e"/><stop offset=".35" stop-color="#fff2ac"/><stop offset=".6" stop-color="#dd903b"/><stop offset="1" stop-color="#6a2b13"/></linearGradient>
+<radialGradient id="red" cx=".31" cy=".23" r=".79"><stop stop-color="#ff9980"/><stop offset=".35" stop-color="#f93932"/><stop offset=".7" stop-color="#b61028"/><stop offset="1" stop-color="#520c21"/></radialGradient>
+<radialGradient id="violet" cx=".38" cy=".2" r=".8"><stop stop-color="#d998ff"/><stop offset=".45" stop-color="#943bce"/><stop offset="1" stop-color="#411668"/></radialGradient>
+<pattern id="grain" width="125" height="18" patternUnits="userSpaceOnUse"><path fill="none" stroke="#290e16" stroke-width="1.2" opacity=".35" d="M0 2Q47 0 65 5T125 2M0 6Q47 3 65 9T125 6M0 15Q37 11 55 14T125 15M7 10H45M80 11H125"/></pattern>
+<g id="screw"><circle r="3.4" fill="#240f16"/><circle r="2.6" fill="url(#gold)"/><path stroke="#54210d" d="M-1.5 1.5L1.5-1.5"/></g>
+<clipPath id="display"><rect x="17" y="7" width="287" height="14"/></clipPath>
+<path id="letter0" d="M1 0H5M6 1V4.3M6 5.7V9M1 10H5M0 5.7V9M0 1V4.3"/>
+<path id="letter1" d="M6 1V4.3M6 5.7V9"/>
+<path id="letter2" d="M1 0H5M6 1V4.3M1 10H5M0 5.7V9M.6 5H5.4"/>
+<path id="letter3" d="M1 0H5M6 1V4.3M6 5.7V9M1 10H5M.6 5H5.4"/>
+<path id="letter4" d="M6 1V4.3M6 5.7V9M0 1V4.3M.6 5H5.4"/>
+<path id="letter5" d="M1 0H5M6 5.7V9M1 10H5M0 1V4.3M.6 5H5.4"/>
+<path id="letter6" d="M1 0H5M6 5.7V9M1 10H5M0 5.7V9M0 1V4.3M.6 5H5.4"/>
+<path id="letter7" d="M1 0H5M6 1V4.3M6 5.7V9"/>
+<path id="letter8" d="M1 0H5M6 1V4.3M6 5.7V9M1 10H5M0 5.7V9M0 1V4.3M.6 5H5.4"/>
+<path id="letter9" d="M1 0H5M6 1V4.3M6 5.7V9M1 10H5M0 1V4.3M.6 5H5.4"/>
+<path id="letter10" d="M1 0H5M6 1V4.3M6 5.7V9M0 5.7V9M0 1V4.3M.6 5H5.4"/>
+<path id="letter11" d="M1 0H5M6 1V4.3M6 5.7V9M1 10H5M0 5.7V9M0 1V4.3M.6 5H5.4"/>
+<path id="letter12" d="M1 0H5M1 10H5M0 5.7V9M0 1V4.3"/>
+<path id="letter13" d="M6 1V4.3M6 5.7V9M1 10H5M0 5.7V9M.6 5H5.4"/>
+<path id="letter14" d="M1 0H5M1 10H5M0 5.7V9M0 1V4.3M.6 5H5.4"/>
+<path id="letter15" d="M1 0H5M0 5.7V9M0 1V4.3M.6 5H5.4"/>
+<path id="letter16" d="M1 0H5M6 5.7V9M1 10H5M0 5.7V9M0 1V4.3M3 5H6"/>
+<path id="letter17" d="M6 1V4.3M6 5.7V9M0 5.7V9M0 1V4.3M.6 5H5.4"/>
+<path id="letter18" d="M1 0H5M1 10H5M3 .8V4.2M3 5.8V9.2"/>
+<path id="letter19" d="M6 1V4.3M6 5.7V9M1 10H5M0 5.7V9"/>
+<path id="letter20" d="M0 5.7V9M0 1V4.3M5.2 1L3.2 4.2M3.2 5.8L5.2 9"/>
+<path id="letter21" d="M1 10H5M0 5.7V9M0 1V4.3"/>
+<path id="letter22" d="M6 1V4.3M6 5.7V9M0 5.7V9M0 1V4.3M.8 1L2.8 4.2M5.2 1L3.2 4.2"/>
+<path id="letter23" d="M6 1V4.3M6 5.7V9M0 5.7V9M0 1V4.3M.8 1L2.8 4.2M3.2 5.8L5.2 9"/>
+<path id="letter24" d="M1 0H5M6 1V4.3M6 5.7V9M1 10H5M0 5.7V9M0 1V4.3"/>
+<path id="letter25" d="M1 0H5M6 1V4.3M0 5.7V9M0 1V4.3M.6 5H5.4"/>
+<path id="letter26" d="M1 0H5M6 1V4.3M6 5.7V9M1 10H5M0 5.7V9M0 1V4.3M3.2 5.8L5.2 9"/>
+<path id="letter27" d="M1 0H5M6 1V4.3M0 5.7V9M0 1V4.3M.6 5H5.4M3.2 5.8L5.2 9"/>
+<path id="letter28" d="M1 0H5M6 5.7V9M1 10H5M0 1V4.3M.6 5H5.4"/>
+<path id="letter29" d="M1 0H5M3 .8V4.2M3 5.8V9.2"/>
+<path id="letter30" d="M6 1V4.3M6 5.7V9M1 10H5M0 5.7V9M0 1V4.3"/>
+<path id="letter31" d="M0 5.7V9M0 1V4.3M5.2 1L3.2 4.2M2.8 5.8L.8 9"/>
+<path id="letter32" d="M6 1V4.3M6 5.7V9M0 5.7V9M0 1V4.3M3.2 5.8L5.2 9M2.8 5.8L.8 9"/>
+<path id="letter33" d="M.8 1L2.8 4.2M5.2 1L3.2 4.2M3.2 5.8L5.2 9M2.8 5.8L.8 9"/>
+<path id="letter34" d="M.8 1L2.8 4.2M5.2 1L3.2 4.2M3 5.8V9.2"/>
+<path id="letter35" d="M1 0H5M1 10H5M5.2 1L3.2 4.2M2.8 5.8L.8 9"/>
+<path id="letter36" d="M.6 5H5.4M3 .8V4.2M3 5.8V9.2"/>
+<path id="letter37" d="M.6 5H5.4"/>
+<path id="letter38" d="M5.2 1L3.2 4.2M2.8 5.8L.8 9"/>
+<path id="letter39" d="M3 .8V4.2M3 9V10"/>
+<path id="letter40" d="M3 9V10"/>
+<path id="letter41" d="M1 0H5M6 1V4.3M.6 5H5.4M3 9V10"/>
+<path id="letter42" d="M5.2 1L3.2 4.2M3.2 5.8L5.2 9"/>
+<path id="letter43" d="M.8 1L2.8 4.2M2.8 5.8L.8 9"/>
+<path id="letter44" d="M1 10H5"/>
+<path id="letter45" d="M3 5V5.6"/>
+</defs>
+<path fill="#240f19" d="M10 1H350L359 115V124H1V115Z"/>
+<path fill="url(#wood)" stroke="#b1773f" d="M11 2H349L358 114V122H2V114Z"/>
+<path fill="url(#grain)" d="M11 2H349L358 114H2Z"/>
+<path d="M4 114H356M7 120H353" stroke="url(#rod)" stroke-width="2"/>
+<rect x="14" y="4" width="332" height="20" rx="3" fill="#100c16" stroke="url(#gold)" stroke-width="2"/>
+<path stroke="#402130" d="M17 6H343"/>
+<g clip-path="url(#display)"><g transform="translate(21 9) skewX(-5)" stroke-width="1.35" fill="none"><g><g id="words"><g stroke="#ff7249"><use xlink:href="#letter36" x="0"/><use xlink:href="#letter1" x="9"/><use xlink:href="#letter2" x="18"/><use xlink:href="#letter25" x="36"/><use xlink:href="#letter14" x="45"/><use xlink:href="#letter23" x="54"/><use xlink:href="#letter29" x="63"/><use xlink:href="#letter28" x="72"/></g>
+<g stroke="#ffc75c"><use xlink:href="#letter28" x="108"/><use xlink:href="#letter29" x="117"/><use xlink:href="#letter10" x="126"/><use xlink:href="#letter20" x="135"/><use xlink:href="#letter14" x="144"/><use xlink:href="#letter1" x="162"/><use xlink:href="#letter29" x="180"/><use xlink:href="#letter18" x="189"/><use xlink:href="#letter29" x="198"/><use xlink:href="#letter17" x="207"/><use xlink:href="#letter14" x="216"/></g>
+<g transform="translate(-9 0)" stroke="#61edc7"><use xlink:href="#letter27" x="243"/><use xlink:href="#letter2" x="252"/><use xlink:href="#letter28" x="266"/><use xlink:href="#letter3" x="275"/></g>
+<g stroke="#cd90ff"></g>
+<g stroke="#ff9762"></g>
+<g stroke="#61edc7"></g>
+<g stroke="#cd90ff"></g>
+<g stroke="#ffa859"></g>
+</g><use xlink:href="#words" x="882"/></g></g></g>
+<g fill="#ffefbc" font-family="Courier New,monospace" text-anchor="middle" font-weight="bold">
+<g transform="translate(18 30)">
+<rect width="111" height="77" y="2" rx="6" fill="#200f18" stroke="url(#gold)" stroke-width="2"/>
+<rect x="4" y="5" width="103" height="35" rx="5" fill="#08342e"/>
+<rect x="5" y="4" width="101" height="31" rx="4" fill="#126f55" stroke="#8fe3a4"/>
+<path stroke="#4cbd88" d="M10 7H101"/>
+<text x="55" y="25" font-size="15">CASH OUT</text>
+<rect x="4" y="44" width="103" height="32" rx="5" fill="#510c1b"/>
+<rect x="6" y="44" width="99" height="28" rx="4" fill="#972232" stroke="#e88e63"/>
+<path stroke="#d75356" d="M11 47H100"/>
+<text x="55" y="63" font-size="14">FOLD</text>
+</g>
+<g transform="translate(142 34)">
+<rect width="73" height="70" rx="7" fill="#28121a" stroke="#33181a" stroke-width="3"/>
+<rect width="73" height="66" rx="6" fill="url(#gold)" stroke="#ffcf75"/>
+<rect x="4" y="4" width="65" height="58" rx="4" fill="none" stroke="#672c1b"/>
+<use xlink:href="#screw" x="9" y="9"/><use xlink:href="#screw" x="64" y="9"/><use xlink:href="#screw" x="9" y="57"/><use xlink:href="#screw" x="64" y="57"/>
+<path fill="#54221a" d="M40 9A9 9 0 1 0 45 22A8 8 0 0 1 40 9M43 11L44 14L47 15L44 16L43 19L42 16L39 15L42 14Z"/>
+<rect x="9" y="29" width="55" height="9" rx="3" fill="#140e1a" stroke="#ffe494"/>
+<text fill="#281324" x="36.5" y="53" font-size="10">COIN</text></g>
+<g transform="translate(251 61)">
+<ellipse cy="3" rx="22" ry="20" fill="#210e1c" stroke="url(#gold)" stroke-width="2"/>
+<ellipse cy="2" rx="17" ry="16" fill="#321145"/>
+<ellipse cy="-1" rx="16" ry="14" fill="url(#violet)" stroke="#d78bf5"/>
+<path d="M0-12L2-4L10-1L2 1L0 10L-2 1L-10-1L-2-4Z"/>
+<text y="36" font-size="11">MAGIC</text></g>
+<g transform="translate(311 73)">
+<rect x="-28" y="-34" width="56" height="67" rx="11" fill="#251322" stroke="url(#gold)" stroke-width="3"/>
+<ellipse cy="-7" rx="20" ry="15" fill="url(#gold)"/>
+<ellipse cy="-9" rx="14" ry="10" fill="#180e1c"/>
+<text y="24" font-size="13">SPIN</text>
+<g transform="translate(0 -9) rotate(19)"><rect x="-5" y="-41" width="10" height="44" rx="3" fill="url(#rod)" stroke="#3b1821"/>
+<rect x="-8" y="-33" width="16" height="6" rx="2" fill="url(#gold)"/>
+<circle cy="-43" r="19" fill="url(#red)" stroke="#370f1c" stroke-width="2"/>
+<ellipse cx="-8" cy="-51" rx="5" ry="3" fill="#ffdfbc"/></g></g>
+</g></svg>

@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tempting Fortune · The World & Table</title>
+<style>
+@font-face{font-family:Arcade;src:url(../assets/type/MoonlitArcade.ttf)}
+*{box-sizing:border-box}
+body{margin:0;background:#100b19;color:#ffebbf;font:15px/1.45 system-ui;display:flex;min-height:100dvh;align-items:center;justify-content:center;gap:5vw}
+button{border:0;color:inherit;background:none;padding:0;cursor:pointer;font:inherit;touch-action:manipulation}
+button:focus-visible{outline:2px solid cyan;outline-offset:-2px}
+img{display:block;pointer-events:none;user-select:none;image-rendering:pixelated}
+aside{max-width:300px;padding:14px;color:#dbcbe8}
+h1{font:32px Georgia;color:#ffdc85;margin:6px 0}
+aside small{letter-spacing:.14em;color:#dfb571}
+aside button,dialog button{border:1px solid #916744;background:#362045;padding:9px 14px;border-radius:5px;min-height:44px}
+main{width:min(100%,420px,53dvh);height:min(100dvh,860px);container-type:size;background:#171126 url(../assets/backdrops/moonlit-balcony.png) center top/cover;position:relative;isolation:isolate;overflow:hidden;user-select:none;box-shadow:0 15px 50px #06030d;--wood:repeating-linear-gradient(2deg,#0000 0 3px,#32161c33 4px 5px,#ffa35610 6px 9px),linear-gradient(110deg,#31131a,#834129 24%,#4b241d 46%,#733824 75%,#32111b);--edge:linear-gradient(#fbd482,#a96431 20%,#562713 70%,#f5b850);--g:#ffdc88}
+.cab{position:absolute;inset:2% 3% 21%;display:grid;grid-template-rows:22% 6% 40% 8% 24%;padding-inline:3cqw;background:var(--wood);border-radius:47% 47% 4px 4px / 9% 9% 5px 5px;box-shadow:0 0 0 2px #301617,0 0 0 4px #e4a558,0 0 0 7px #361324,inset 0 0 0 3px #c78a45,inset 0 0 0 6px #391420,0 13px 16px #0c041c}
+.rail{position:absolute;top:12%;bottom:21%;width:4cqw;left:-1.6cqw;border-block:6px double #edb567;background:repeating-linear-gradient(0deg,#0000 0 9%,#4d2018 9% 9.5%,#e2af61 9.5% 10%,#482415 10% 10.5%),linear-gradient(90deg,#512215,#db934b,#ffdd8b,#aa5b23,#4d1c19);box-shadow:1px 1px 5px #000}
+.rail.r{left:auto;right:-1.6cqw}
+.cab{background:none;box-shadow:none}
+.cab:before{content:"";position:absolute;inset:20% 0 8%;background:var(--wood);box-shadow:0 0 0 3px #c78a45,inset 0 0 0 6px #391420;z-index:-1}
+.top{position:relative;margin:-1cqh -6cqw -0.6cqh;background:url(../assets/cabinet/upperdeck/fascia.png) center/100% 100% no-repeat;z-index:4;pointer-events:none}
+#arrow{position:absolute;width:7%;height:auto;left:46.5%;top:8.9%;translate:0 -50%;transition:transform .4s ease-in-out;image-rendering:auto}
+.meter{position:absolute;top:45%;height:28%;width:22%;left:10.5%;display:grid;place-items:center;font:5.6cqw Arcade;text-shadow:0 0 7px #f68f3f;color:#ffd28c}
+#lot{left:67.3%;color:#94ffe0;text-shadow:0 0 7px #198667}
+.hatch{height:100%;position:relative;overflow:hidden;border:4px ridge #d49146;background:#130a17;display:grid;place-items:center}
+#wheel{position:absolute;left:40%;width:20%;top:23%;height:61%;border:none;border-radius:50%;pointer-events:auto;background:radial-gradient(ellipse,#542139,#0b0824 69%)}
+#wheel .shut{background:none;box-shadow:none}
+#wheel .shut img{position:absolute;width:100%;height:100%;max-width:none;object-fit:fill;image-rendering:auto}
+#wheel .result{font-size:2.45cqw;line-height:1.5}
+.shut{position:absolute;inset:0;background:var(--wood);display:grid;place-items:center;color:var(--g);transition:transform .42s cubic-bezier(.4,.01,.2,1);box-shadow:inset 0 0 12px #1d0709;pointer-events:none}
+.open .shut{transform:translateY(106%)}
+.shut img{height:9cqh;max-width:80%;object-fit:contain}
+.result{font:3.1cqw Arcade;line-height:1.4}
+.result b{font:5cqw Arcade;display:block;color:#ffde92}
+.four{display:grid;grid-template-columns:repeat(4,1fr)}
+#hooks{position:relative;z-index:3;overflow:visible}
+#hooks:before{content:"";position:absolute;inset:3% -4.3% -2%;background:url(../assets/cabinet/gallows/faceplate.png) center 54.3%/100% 308% no-repeat;pointer-events:none}
+.socket{position:relative;min-width:0;min-height:0;display:grid;place-items:center;touch-action:none}
+#hooks .target:after{inset:29% 13% 24%!important;border:0!important;background:#12443bab}
+.face{display:block;width:100%;aspect-ratio:7/11;position:relative;filter:drop-shadow(1px 3px 2px #0009);pointer-events:none}
+.face img{position:absolute;width:100%;height:100%;inset:0}
+.face .pip{width:57.14%;height:36.36%;left:21.43%;top:31.82%}
+.inv{rotate:180deg}
+#hooks .face{width:min(12cqw,8.8cqh);position:absolute;top:38%;transform:rotate(-4deg)}
+#hooks .socket:nth-child(even) .face{transform:rotate(3deg)}
+#hooks .inv{rotate:none}
+#hooks .inv img{rotate:180deg}
+#hooks .face:after{content:"";position:absolute;left:4%;width:92%;aspect-ratio:64/18;top:-9%;background:var(--tape) center/contain no-repeat;transform:rotate(var(--tilt));filter:drop-shadow(0 1px 1px #2a0e0b99);image-rendering:pixelated}
+#hooks .socket:nth-child(1){--tape:url(../assets/cabinet/gallows/tape-torn.svg);--tilt:9deg}
+#hooks .socket:nth-child(2){--tape:url(../assets/cabinet/gallows/tape-fold.svg);--tilt:-10deg}
+#hooks .socket:nth-child(3){--tape:url(../assets/cabinet/gallows/tape-frayed.svg);--tilt:1deg}
+#hooks .socket:nth-child(4){--tape:url(../assets/cabinet/gallows/tape-short.svg);--tilt:5deg}
+.paper:before{content:"";background:#faecb7b8;position:absolute;width:76%;height:19%;top:-10%;left:12%;transform:rotate(7deg);box-shadow:0 1px 1px #15091e55}
+#glass{background:#180e19;position:relative;box-shadow:0 0 0 2px #240e0b;isolation:isolate}
+#glass .socket{overflow:hidden;background:linear-gradient(#100911,#44232a 18%,#9e6440 26%,#3b1e21 30%,#250f19 70%,#965b35 74%,#351b20 85%,#100911)}
+#glass .socket:after{content:"";position:absolute;inset:0;pointer-events:none;background:url(../assets/cabinet/reels/window.svg) center/100% 100%,url(../assets/cabinet/reels/glass.svg) center/100% 100%}
+#glass canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#glass .face{width:88%;height:44.52%;aspect-ratio:auto}
+#glass .rolling .face{visibility:hidden}
+.console{position:relative;margin:-.6cqh -6cqw 0;z-index:2;filter:drop-shadow(0 5px 3px #15061acd)}
+.console>*{position:absolute;overflow:hidden}
+.console img{position:absolute;width:100%;height:100%;left:0;top:0;image-rendering:auto}
+#message{left:6%;width:77%;top:6%;height:11%;text-align:center;font:3cqw/1 Arcade;color:#ffc861;display:grid;align-items:center;white-space:nowrap}
+#cash:disabled{filter:grayscale(.8) brightness(.65)}
+.console button:active{filter:brightness(.72);scale:.95}
+#shaft,#knob{pointer-events:none}
+#spin{inset:3% 3% 10% 78%;touch-action:none}
+#world{position:relative;overflow:hidden;isolation:isolate;z-index:1;margin:0 -2cqw;background:#160d1c;border:0;box-shadow:inset 0 0 0 3px #884428}
+#world .shut{background:url(../assets/cabinet/table-world/shutter.png) center/100% 376% no-repeat;transition:transform .5s cubic-bezier(.55,.02,.95,.54);box-shadow:none;z-index:3}
+#world.open .shut{transform:translateY(105%)}
+#track{display:flex;position:absolute;inset:5% 0 8%;width:100%;align-items:stretch}
+#track span{flex:0 0 20%;display:grid;place-items:center;color:#ffe9a8;font:4.6cqw Arcade;border:2px ridge #c39354;background:linear-gradient(#261031,#6b233f,#240c19)}
+#track span:nth-child(even){background:linear-gradient(#101226,#275377,#101022)}
+#world:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#080416ed,transparent 45% 55%,#080416ed);pointer-events:none}
+#world:after{content:"";position:absolute;inset:0 40% 8%;border:2px solid #f7c45c;box-shadow:0 0 6px #ffae44,inset 0 0 6px #ffae44;z-index:2;background:linear-gradient(#ffd87a,#ffc457) center top/23% 9% no-repeat}
+.cloth{position:absolute;inset:74% 0 0;background:linear-gradient(#110519e6,transparent 42%),url(../assets/cabinet/table-world/cloth.png) center/100% 100%;z-index:-1}
+#table{position:absolute;top:88%;left:2.5%;width:95%;height:min(37cqw,20.8cqh);transform:translateY(-50%) perspective(218cqw) rotateX(30deg);transform-style:preserve-3d}
+#table .socket{width:100%;height:100%}
+#table .socket:not(.cross):before{content:"";position:absolute;inset:3% 2%;background:url(../assets/cabinet/table-world/slot.svg) center/100% 100% no-repeat}
+#table .face{width:90%;height:89%;aspect-ratio:auto;filter:drop-shadow(0 3px 1px #230929bd)}
+#table .cross{position:absolute;left:25%;width:25%;height:100%;top:12%;transform:translateZ(1px) rotate(-90deg) scale(.84);z-index:3}
+#table.reverse .cross{transform:translateZ(1px) rotate(90deg) scale(.84)}
+#table .target:after{inset:5.5% 5%!important;border-radius:5px;background:#12685799}
+.socket.active{z-index:5}
+.active .face{outline:2px solid #ffef8d;animation:lift .3s ease-out}
+.target:after{content:'＋'!important;position:absolute;inset:0!important;width:auto!important;height:auto!important;display:grid;place-items:center;background:#12443bdd;color:#beffda;border:2px solid #75f8d9!important;font-size:22px!important}
+@keyframes lift{45%{scale:1.12}}
+@keyframes drop{to{translate:0 12cqh;opacity:0}}
+#ghost{position:fixed;width:54px;pointer-events:none;z-index:8;transform:translate(-50%,-70%)}
+dialog{position:fixed;inset:0;margin:auto;width:min(96cqw,96vw);height:min(96cqh,96dvh);max-width:none;max-height:none;padding:0;background:radial-gradient(#421d52,#100917 76%);color:#ffedc3;border:3px ridge #edb462;box-shadow:0 0 0 50vmax #0d0617cc}
+body:has(dialog[open]){overflow:hidden}
+dialog[open]{display:grid;grid-template-rows:10% 1fr 12%;align-items:center;justify-items:center;z-index:10}
+dialog header{display:flex;justify-content:space-between;align-items:center;width:96%;font:bold 4.6cqw Georgia}
+#view{width:min(88cqw,44cqh);position:relative;aspect-ratio:7/11;max-height:100%;display:grid;place-items:center}
+#view>*{grid-area:1/1}
+.paper{position:relative;background:#f8dea4;color:#241822;transform:rotate(-2deg);box-shadow:2px 5px 7px #100717;padding:6%;font:600 5cqw/1.35 "Segoe Print",cursive;width:88%;text-align:center}
+.paper:before{height:4cqh;top:-2cqh;width:42%;left:27%}
+.paper button{display:block;color:#fff3cc;width:100%;font:600 4cqw system-ui;margin:5px 0}
+.fortune{position:relative;align-self:end;margin:5%;background:#1c0e24f7;border:2px solid #f4c674;padding:5%;font:4.3cqw/1.35 Georgia}
+dialog footer{display:flex;gap:2cqw;align-items:center}
+dialog footer button{font-size:max(14px,4cqw)}
+@media(max-width:760px){body{display:block}main{width:min(100%,60dvh);margin:auto;height:100dvh}aside{margin:auto}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<main>
+<div class="cloth"></div>
+<div class="cab">
+<div class="rail"></div><div class="rail r"></div>
+<div class="top">
+<img id="arrow" alt="" src="../assets/cabinet/upperdeck/arrow.svg">
+<div class="meter" id="pot" role="group" aria-label="Pot"></div>
+<button id="wheel" class="hatch" aria-label="Toggle Wheel or Woe shutter"><span class="result">WHEEL<br>OR WOE<b>12</b></span><span class="shut"><img src="../assets/cabinet/upperdeck/shutter.png" alt=""></span></button>
+<div class="meter" id="lot" role="group" aria-label="Lot"></div>
+</div>
+<div id="hooks" class="four"></div>
+<div id="glass" class="four"></div>
+<button id="world" aria-label="Open World spinner"><span id="track" aria-hidden="true"></span><span class="shut"></span></button>
+<div class="console"><div id="message" aria-live="polite"></div><button id="spin" aria-label="Spin"></button></div>
+</div>
+<div id="table" class="four"></div>
+<dialog id="exam" aria-label="Examine card"><header><span id="name"></span><button id="exit" aria-label="Exit examination">✕</button></header><div id="view"></div><footer><button id="prev">‹</button><span id="page"></span><button id="flip">Flip ↻</button></footer></dialog>
+</main>
+<aside><small>TEMPTING FORTUNE &nbsp; / &nbsp; XXI</small><h1>The World & Table</h1>
+<p>Tap a card to light its destinations. Tap it again to examine, or drag it directly. Flip the card a few times.</p>
+<p>Tap the dancer to drop the shutter. Tap XXI to drop the shutter. Tap Magic to roll again. Spin cycles through sample boards.</p>
+<button id="reset">Reset board</button> <button id="tie">Show tie</button>
+<button id="empty">Clear Table</button> <button id="reverse">Turn crossing card</button>
+<p>Gallows artwork</p>
+<button id="bare">Bare plate</button> <button id="taped">All four taped</button>
+<p>Layout prototype. Scores are presets. Moves demonstrate placement only. No credits or saves.</p></aside>
+<script src="../assets/cabinet/console/layers.js"></script>
+<script src="../assets/cabinet/reels/drum.js"></script>
+<script>
+const $=id=>document.getElementById(id),zones=['hooks','glass','table'],roman=['I','II','III','IV']
+const cards={
+ s:['swords',7,'Seven of Swords','Scores its signed value. Drive it over another draw to change that card permanently.','Strategy and discretion. Think about what you prefer to keep hidden.'],
+ c:['cups',4,'Four of Cups','Scores the values of adjacent cards plus other Cups. Hung Cups change the draw below by one.','Contemplation and apathy. An overlooked offer may be worth another look.'],
+ k:['king',0,'King of Pentacles','The King takes one plus the values of other active Pentacles. Upright Pentacles score in adjacent groups.','Prosperity, stewardship and security. What you build can support others.'],
+ p:['pentacles',5,'Five of Pentacles','Upright Pentacles score in groups. An inverted Pentacle locks the reel until pulled.','Hardship and isolation. Help may be closer than it seems.'],
+ w:['staves',8,'Eight of Staves','A hanging Stave can turn the card below if its value is less than the remaining capacity.','Momentum and swift developments. Be ready to act.'],
+ a:['swords',6,'Six of Swords','Scores its signed value. Push it over a drawn card to change its value.','Transition. Carry what matters into calmer waters.'],
+ b:['staves',9,'Nine of Staves','Scores one plus the number of active Staves in its row.','Resilience. Protect your remaining strength.'],
+ d:['cups',3,'Three of Cups','Counts neighbors and other Cups. Hang to modify future draws.','Friendship, celebration and mutual support.'],
+ e:['pentacles',3,'Three of Pentacles','An inverted Pentacle locks its reel. Pull to release it.','Collaboration, expertise and shared effort.'],
+ f:['queen',0,'Queen of Cups','The Queen takes ten plus the number of active Cups. Cups score from their neighbors.','Intuition and empathy. Listen carefully before offering help.']
+}
+let data,active,scene=0,turn=0,drag,origin
+const node=id=>document.querySelector('[data-id="'+id+'"]')
+const face=(id,back=false)=>{
+ const [s,n]=cards[id],path=back?'surfaces/back':s==='king'?'kings-clean/2x/cards/pentacles':s==='queen'?'queens-pixel/cards/cups':'surfaces/'+s
+ return '<span class="face'+(!back&&id==='e'?' inv':'')+'"><img alt="" src="../assets/'+path+'.png">'+(n&&!back?'<img class="pip" alt="" src="../assets/numbers/'+n+'.png">':'')+'</span>'
+}
+function reset(i){
+ scene=i;active=null;$('table').classList.remove('reverse')
+ data={hooks:['w',null,'p',null],glass:['s','c','k',i===2?'e':'d'],table:['a','b',null,null]}
+ if(i===1){data.hooks[0]=null;data.glass=['f','s','d','k']}
+ if(i===2)data.table.push('f')
+ $('wheel').classList.toggle('open',i!==0);setWorld(i===2)
+ const [pot,lot]=[[37,32],[35,42],[48,48]][i]
+ $('pot').textContent=pot;$('lot').textContent=lot
+ $('arrow').style.transform='rotate('+(pot===lot?-90:pot>lot?-180:0)+'deg)'
+ $('cash').disabled=pot>=lot;$('cash').setAttribute('aria-label',pot<lot?'Cash '+pot:'Locked')
+ draw()
+}
+function targets(id){
+ const from=zones.find(z=>data[z].includes(id)),out=[]
+ if(!from||from==='hooks')return out
+ const hole=data.table.indexOf(null)
+ if(from==='glass'&&hole>=0&&!data.used)out.push(['table',hole,'Pull to Table'])
+ if(id!=='e')data.hooks.forEach((h,i)=>{if(!h&&(!['s','a'].includes(id)||(data.glass[i]&&data.glass[i]!==id)))out.push(['hooks',i,(from==='glass'?'Drive ':'Push ')+roman[i]])})
+ return out
+}
+function message(t){$('message').textContent=t;$('message').style.fontSize=Math.min(3.05,84/t.length)+'cqw'}
+function mark(){
+ const moves=targets(active)
+ document.querySelectorAll('.socket').forEach(b=>{
+ b.classList.toggle('active',!!active&&b.dataset.id===active)
+ b.classList.toggle('target',moves.some(([z,i])=>b.dataset.pos===z+i))
+ })
+ message(active?cards[active][2]+' · Tap again to examine':scene===2?'Tie · Need 1 more   /   Reel IV locked':(scene?'Cash out open':'Cash locked')+'   ✦   '+(data.used?'Pull used':'1 pull left'))
+}
+const tiles={}
+const loaded=Promise.all(Object.keys(cards).map(async id=>{
+ const temp=document.createElement('div')
+ temp.innerHTML=face(id)
+ const imgs=Array.from(temp.querySelectorAll('img'))
+ await Promise.all(imgs.map(img=>img.decode()))
+ const tile=document.createElement('canvas')
+ tile.width=176;tile.height=276
+ const ctx=tile.getContext('2d')
+ if(id==='e'){ctx.translate(176,276);ctx.rotate(Math.PI)}
+ ctx.drawImage(imgs[0],0,0,176,276)
+ if(imgs[1])ctx.drawImage(imgs[1],38,88,100,100)
+ tiles[id]=tile
+}))
+let streak
+function drums(animate=false){
+ const lanes=Array.from($('glass').querySelectorAll('canvas'))
+ const board=data
+ loaded.then(()=>{
+  if(animate&&!streak)streak=streakTexture([tiles.k,tiles.d,tiles.p,tiles.a,tiles.f,tiles.b],(w,h)=>{
+   const c=document.createElement('canvas');c.width=w;c.height=h;return c
+  })
+  const start=performance.now()
+  lanes.forEach((canvas,i)=>{
+   const slot=canvas.parentElement
+   const above=['d','p','a','b'][(i+scene)%4],below=['f','a','w','p'][(i+scene)%4]
+   const strip=[null,tiles[below],tiles.k,tiles.s,tiles.c,tiles[above]]
+   strip[0]=tiles[board.glass[i]]
+   function frame(now){
+    if(board!==data||!canvas.isConnected)return
+    const moving=animate&&spinFrame(canvas,strip,i,now-start,streak)
+    slot.classList.toggle('rolling',moving)
+    if(moving)requestAnimationFrame(frame)
+    else{strip[0]=null;paintDrum(canvas,strip,0)}
+   }
+   frame(start)
+  })
+ })
+}
+function draw(){
+ for(const z of zones)$(z).innerHTML=data[z].map((id,i)=>{
+ const near=z==='glass'?'<canvas aria-hidden="true" width="200" height="620"></canvas>':''
+ return '<button class="socket '+(i===4?'cross':'')+'" data-id="'+(id||'')+'" data-pos="'+z+i+'" data-lane="'+roman[i]+'" aria-label="'+z+' '+(i+1)+' '+(id?cards[id][2]:'empty')+'">'+near+(id?face(id):'')+'</button>'
+ }).join('')
+ drums()
+ mark()
+}
+function place(move){
+ const [z,i,label]=move
+ for(const k of zones){const j=data[k].indexOf(active);if(j>=0)data[k][j]=null}
+ data[z][i]=active;if(z==='table')data.used=true
+ $('exam').close();active=null;draw();message(label+' · Placement preview')
+}
+function tap(b){
+ const id=b.dataset.id,move=targets(active).find(([z,i])=>z+i===b.dataset.pos)
+ if(move)return place(move)
+ if(id&&id===active){turn=0;origin=b;show();$('exam').showModal();return}
+ active=id||null;mark()
+}
+function show(){
+ const p=turn%4,[,,name,rule,meaning]=cards[active],v=$('view')
+ $('name').textContent=name;$('page').textContent=['Front','Rules','Fortune','Positions'][p]+' · '+(p+1)+'/4'
+ v.innerHTML=face(active,p%2)
+ if(p===1)v.innerHTML+='<div class="paper">'+rule+'</div>'
+ if(p===2)v.innerHTML+='<div class="fortune">'+(turn>=10?'🥠 Stop that. Your lucky number is the one on the other side.':meaning)+'</div>'
+ if(p===3){
+ const list=document.createElement('div');list.className='paper';list.textContent='Available positions'
+ const moves=targets(active)
+ if(!moves.length)list.textContent='No open move in this example.'
+ moves.forEach(m=>{const b=document.createElement('button');b.textContent=m[2];b.onclick=()=>place(m);list.append(b)})
+ v.append(list)
+ }
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)v.animate([{transform:'perspective(700px) rotateY(85deg)'},{transform:'none'}],200)
+}
+$('exit').onclick=()=>$('exam').close()
+$('flip').onclick=()=>{turn++;show()}
+$('prev').onclick=()=>{turn=turn?turn-1:3;show()}
+$('view').onclick=e=>{if(!e.target.closest('button'))$('flip').click()}
+for(const z of zones){
+ const row=$(z)
+ row.onclick=e=>{const b=e.target.closest('.socket');if(b&&e.detail===0)tap(b)}
+ row.onpointerdown=e=>{
+ const b=e.target.closest('.socket');if(!b||!e.isPrimary||e.button)return
+ row.setPointerCapture(e.pointerId);drag={b,x:e.clientX,y:e.clientY,old:active}
+ }
+ row.onpointermove=e=>{
+ if(!drag||!drag.b.dataset.id||!e.isPrimary)return
+ if(!drag.ghost&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){
+ active=drag.b.dataset.id;mark()
+ const g=drag.ghost=document.createElement('div');g.id='ghost';g.innerHTML=face(active);document.body.append(g)
+ }
+ if(drag.ghost)Object.assign(drag.ghost.style,{left:e.clientX+'px',top:e.clientY+'px'})
+ }
+ row.onpointerup=e=>{
+ if(!drag||!e.isPrimary)return
+ const {b,old,ghost}=drag;drag=null
+ if(!ghost)return tap(b)
+ ghost.remove()
+ const dst=document.elementFromPoint(e.clientX,e.clientY)?.closest('.socket')
+ const move=targets(active).find(([z,i])=>z+i===dst?.dataset.pos)
+ if(move)place(move);else{active=old;mark()}
+ }
+ row.onpointercancel=()=>{if(drag){drag.ghost?.remove();active=drag.old;drag=null;mark()}}
+}
+const deck=document.querySelector('.console')
+const art=window.consoleArt
+for(const layer of art.layers){
+ if(layer.id==='display')continue
+ const {id,x,y,w,h,source}=layer
+ const el=document.createElement(['magic','cash','fold'].includes(id)?'button':'div')
+ el.id=id;el.setAttribute('aria-label',id==='cash'?'Cash out':id)
+ Object.assign(el.style,{left:x/art.width*100+'%',top:y/art.height*100+'%',width:w/art.width*100+'%',height:h/art.height*100+'%'})
+ const img=new Image()
+ img.alt=''
+ if(source)img.onload=()=>{
+  const [a,b,c,d]=source
+  Object.assign(img.style,{left:-100*a/c+'%',top:-100*b/d+'%',width:100*img.naturalWidth/c+'%',height:100*img.naturalHeight/d+'%'})
+ }
+ img.src=layer.src||'../assets/cabinet/console/'+layer.file
+ el.append(img);deck.insertBefore(el,$('message'))
+}
+$('shaft').style.transformOrigin='50% 90.84%'
+function pullHandle(t){
+ const x=100+10*Math.sin(Math.PI*t),y=-234+330*t
+ $('shaft').style.transform='rotate('+Math.atan2(x,-y)+'rad) scaleY('+Math.hypot(x,y)/254.5+')'
+ $('knob').style.transform='translate('+100*(x-100)/222+'%,'+100*(y+234)/222+'%)'
+}
+pullHandle(0)
+let handleFrame
+function leverSpin(){
+ cancelAnimationFrame(handleFrame)
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const start=performance.now()
+  function swing(now){
+   const f=Math.min(1,(now-start)/565)
+   pullHandle(Math.sin(f*Math.PI)**2)
+   if(f<1)handleFrame=requestAnimationFrame(swing)
+  }
+  handleFrame=requestAnimationFrame(swing)
+ }
+ spinDemo()
+}
+const track=$('track')
+let worldTurn=0,worldAnim
+function setWorld(open,preview=false){
+ $('world').classList.toggle('open',open)
+ $('world').setAttribute('aria-expanded',String(open))
+ worldAnim?.cancel()
+ if(!open){$('world').setAttribute('aria-label','Open World spinner');if(preview)mark();return}
+ const result=preview?[17,5,9,1][worldTurn++%4]:17
+ const title={17:'Wide Open Spaces',5:'Honk If You’re Horny',9:'Quick Pandora',1:'A Box of Chocolates'}[result]
+ const steps=20+result
+ track.innerHTML=Array.from({length:steps+5},(_,i)=>'<span>'+((i+17)%20+1)+'</span>').join('')
+ const end='translateX(-'+steps*20+'%)'
+ track.style.transform=end
+ $('world').setAttribute('aria-label','World '+result+' '+title+' · Close shutter')
+ const done=()=>message('XXI · '+result+' · '+title)
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){done();return}
+ message('THE WORLD')
+ worldAnim=track.animate([{transform:'translateX(0)'},{transform:end}],{duration:2110,delay:140,fill:'backwards',easing:'cubic-bezier(.15,.46,.16,1)'})
+ worldAnim.onfinish=done
+}
+$('magic').onclick=()=>setWorld(true,true)
+$('world').onclick=()=>setWorld(!$('world').classList.contains('open'),true)
+$('wheel').onclick=()=>$('wheel').classList.toggle('open')
+
+function spinDemo(forceMotion=false){
+ const board=data
+ const advance=()=>{
+  if(board!==data||$('exam').open)return
+  reset((scene+1)%3)
+  if(forceMotion||!matchMedia('(prefers-reduced-motion: reduce)').matches)drums(true)
+ }
+ const card=scene===0&&node('w')?.querySelector('.face')
+ if(!card||(!forceMotion&&matchMedia('(prefers-reduced-motion: reduce)').matches))return advance()
+ card.animate([{transform:'translateY(0)'},{transform:'translateY(110%)',opacity:0}],380).onfinish=advance
+}
+$('spin').onclick=leverSpin
+$('empty').onclick=()=>{reset(0);data.table.fill(null);draw()}
+const replay=document.createElement('button')
+replay.textContent='Play spin animation'
+replay.onclick=()=>{document.querySelector('main').scrollIntoView();spinDemo(true)}
+$('reset').before(replay)
+$('reverse').onclick=()=>{if(scene!==2)reset(2);$('table').classList.toggle('reverse')}
+$('reset').onclick=()=>reset(0);$('tie').onclick=()=>reset(2)
+$('bare').onclick=()=>{reset(0);data.hooks.fill(null);draw()}
+$('taped').onclick=()=>{reset(0);data.hooks=['w','f','p','e'];draw()}
+$('fold').onclick=()=>{active=null;mark();message('Forfeit requires confirmation · Preview only')}
+$('cash').onclick=()=>message('Collect the Pot · Preview only')
+reset(0)
+</script></html>

@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Tempting Fortune · Cabinet study</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{background:#100d19;color:#fff5d9;margin:0;font:15px system-ui;min-height:100dvh;display:grid;align-items:center}
+</style>
+<body>
+<!-- study -->
+<div id="tf-plan">
+<style>
+@font-face{font-family:TFArcade;src:url(../assets/type/MoonlitArcade.ttf)}
+#tf-plan{--gold:#ffda85;--mint:#91f7df;--ink:#100b20;--line:#866048;--cream:#fff4ce;--plum:#39254c;color-scheme:dark;width:100%;max-width:796px;margin:auto;font:14px/1.4 system-ui,sans-serif;container-type:inline-size;color:var(--cream)}
+#tf-plan *{box-sizing:border-box}
+#tf-plan button,#tf-plan select{cursor:pointer;appearance:none;font:inherit;color:inherit;margin:0;border:0;background:none;padding:0;border-radius:0;text-align:center}
+#tf-plan button:focus-visible,#tf-plan select:focus-visible{outline:2px solid var(--mint);outline-offset:-2px;z-index:4}
+#tf-plan img{image-rendering:pixelated;display:block;user-select:none;pointer-events:none}
+#tf-plan .tf-stage{background:radial-gradient(ellipse at 27% 34%,#36214c 0,#1d142d 46%,#110d1b 85%);display:grid;grid-template-columns:minmax(320px,360px) minmax(220px,1fr);align-items:center;gap:5%;padding:20px 4%}
+#tf-plan .tf-phone{width:100%;max-width:360px;container-type:inline-size;justify-self:center}
+#tf-plan .tf-machine{height:205.5556cqw;max-height:740px;display:grid;grid-template-rows:13fr 9fr 15fr 22fr 16fr 7fr 9fr 9fr;isolation:isolate;padding:2.22cqw 4.44cqw;position:relative;background:repeating-linear-gradient(110deg,#1c1233 0 2px,#211339 2px 4px);box-shadow:0 16px 50px #050209cc,inset 0 0 0 2px #7a3735,inset 0 0 0 4px #f2b25b,inset 0 0 0 6px #663233}
+#tf-plan .tf-machine>*{min-height:0;min-width:0}
+#tf-plan .rail{position:absolute;top:4px;bottom:4px;width:3.6cqw;z-index:-1;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;background:linear-gradient(90deg,#643126,#ad5540 15%,#f8cb71 23%,#8b4831 30%,#40142a 40%,#32172a 60%,#d88041 76%,#5d222c 86%,#1b0e25)}
+#tf-plan .rail:first-child{left:1px}
+#tf-plan .rail:nth-child(2){right:1px;transform:scaleX(-1)}
+#tf-plan .rail i{width:2cqw;height:2cqw;transform:rotate(45deg);background:#ffdc78;border:1px solid #b2572b;box-shadow:0 0 6px #ff962a}
+#tf-plan .rail i:nth-child(3n){background:#e4adff;border-color:#933ea2;box-shadow:0 0 6px #af62ff}
+#tf-plan .rail::before,#tf-plan .rail::after{content:"";height:18%;background:repeating-linear-gradient(45deg,transparent 0 5px,#d9a953 6px 8px,transparent 9px 13px);width:66%}
+#tf-plan .zoom .tf-machine{padding:1cqw;box-shadow:none}
+#tf-plan .zoom .rail,#tf-plan .zoom .deck .lever{display:none}
+#tf-plan .pixel{font:normal max(11px,3.2cqw)/1.15 TFArcade,monospace;color:var(--gold);letter-spacing:.02em}
+#tf-plan .wheel{display:grid;grid-template-columns:22% 1fr 30%;align-items:center;position:relative;background:radial-gradient(ellipse at 39% 105%,#633568,#2e1b48 56%,#150c2b 96%);border-top:2px solid #d39951;border-bottom:1px solid #ffcf78}
+#tf-plan .wheelTitle{position:absolute;top:1.4cqw;left:21%;right:21%;font-size:max(11px,3.45cqw);text-align:center;pointer-events:none;color:#ffe79b;text-shadow:0 2px #360c30;letter-spacing:.045em}
+#tf-plan .mod{display:grid;place-items:center;gap:.65cqw;height:100%;padding-block:1.25cqw}
+#tf-plan .mod .face{width:10.5cqw}
+#tf-plan .mod small,#tf-plan .risk small{font:bold max(11px,3cqw)/1.1 system-ui;color:#e1c1f3}
+#tf-plan .dialPlace{width:100%;height:100%;position:relative;display:flex;align-items:end;justify-content:center;padding-left:8cqw;padding-bottom:1.6cqw}
+#tf-plan .dial{border-radius:100%;width:17.7cqw;height:17.7cqw;position:relative;display:grid;place-content:center;background:repeating-conic-gradient(#fcc56e 0deg 3deg,#a03751 3deg 15deg,#fcc56e 15deg 18deg,#19636e 18deg 30deg);border:2px solid #ffe292;box-shadow:0 0 0 2px #884130,0 0 0 3px #e8a254,0 0 14px #b5655244}
+#tf-plan .dial::before{content:"";position:absolute;top:-1.1cqw;left:39%;width:22%;height:3cqw;clip-path:polygon(0 0,100% 0,50% 100%);background:#fff5be}
+#tf-plan .dial b{width:11cqw;height:11cqw;display:grid;place-items:center;border:2px solid #ffdc81;border-radius:50%;background:radial-gradient(#3e1844,#10091e);color:#fff4c5;font:normal 5cqw TFArcade}
+#tf-plan .laurel{position:absolute;inset:-1.2cqw -6.1cqw;max-width:none;width:calc(100% + 12.2cqw);height:calc(100% + 2.4cqw);fill:#ffd47b;stroke:#b1743a;stroke-width:.65;pointer-events:none}
+#tf-plan .risk{display:grid;gap:1.2cqw;align-self:end;padding:0 1.6cqw 1.6cqw 0;text-align:center}
+#tf-plan .risk span{font-weight:650;color:#ffbbad;font-size:max(11px,3.2cqw)}
+#tf-plan .risk .rim{min-height:10cqw;display:grid;align-content:center}
+#tf-plan .rim{background:linear-gradient(#674577,#39214f 50%,#301749 50%,#472360);border:1px solid #eeb863;border-radius:4px;box-shadow:inset 0 0 0 2px #25152f,0 2px #0b0714;color:#ffdf97;font:bold max(11px,3.5cqw)/1.15 system-ui}
+#tf-plan .meters{display:grid;grid-template-columns:30% 40% 30%;height:100%;align-items:center;background:linear-gradient(#160d28,#0d0916);border-bottom:1px solid #a37552;text-align:center;font-variant-numeric:tabular-nums}
+#tf-plan .meters span{display:grid;gap:1cqw;font-size:max(11px,3.2cqw);line-height:1.22}
+#tf-plan .meters strong{font:normal 6.35cqw/1 TFArcade;color:var(--mint);text-shadow:0 0 9px #4feece50}
+#tf-plan .meters span:last-child strong{color:#ffce68;text-shadow:0 0 9px #ffd45645}
+#tf-plan .meters span:nth-child(2){border-inline:1px solid #624663;color:#dfc6ed;gap:.5cqw}
+#tf-plan .meters em{font-style:normal;color:var(--mint);font-weight:750}
+#tf-plan .meters em.warn{color:#ffc7ae}
+#tf-plan .boardrow{display:flex;flex-direction:column;background:linear-gradient(90deg,#1e122e,#38204b 50%,#1e122e)}
+#tf-plan .band{height:5.8cqw;display:flex;align-items:center;justify-content:space-between;padding-inline:2cqw;font:bold max(11px,3.1cqw)/1 system-ui;color:#ead6fb}
+#tf-plan .band .pixel{font-size:max(11px,3.15cqw)}
+#tf-plan .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;min-height:0;flex:1;position:relative}
+#tf-plan .well{display:flex;align-items:center;flex-direction:column;justify-content:space-evenly;height:100%;position:relative;min-height:0;min-width:0;isolation:isolate}
+#tf-plan .well:not(:last-child){border-right:1px solid #81516866}
+#tf-plan .plate{height:4.6cqw;font:650 max(11px,3.15cqw)/1.17 system-ui;color:#ffe2a1;white-space:nowrap}
+#tf-plan .slot{width:11.4cqw;aspect-ratio:7/11;position:relative;display:block}
+#tf-plan .face{width:100%;aspect-ratio:7/11;display:block;position:relative;filter:drop-shadow(0 2px 1px #06030d)}
+#tf-plan .face img{width:100%;height:100%;position:absolute;inset:0}
+#tf-plan .face img.pip{width:57.14286%;height:36.36364%;left:21.42857%;top:31.81818%}
+#tf-plan .face.flip{transform:rotate(180deg)}
+#tf-plan .face.empty{display:grid;place-items:center;background:#0b071977;border:1px dashed #a783ad99;color:#ab8aba;font-size:4cqw;border-radius:1.2cqw}
+#tf-plan .face .major{position:absolute;inset:27% 16%;color:#ffdd98;font:bold 3.1cqw/1 Georgia,serif;display:grid;place-content:center;text-shadow:0 0 4px #ab7bc8}
+#tf-plan .major:after{content:"✦";font-size:2.7cqw;margin-top:.7cqw}
+#tf-plan .reels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#0a0813;border-block:2px solid #e8ad57;box-shadow:0 0 0 1px #4d2c29,0 2px 5px #11091f;position:relative;z-index:1}
+#tf-plan .reels:before,#tf-plan .reels:after{content:"";position:absolute;z-index:2;top:46%;width:2.6cqw;height:4cqw;background:#ffe484;left:-1cqw;clip-path:polygon(0 0,100% 50%,0 100%);pointer-events:none}
+#tf-plan .reels:after{left:auto;right:-1cqw;transform:scaleX(-1)}
+#tf-plan .zoom .reels:before{left:0}
+#tf-plan .zoom .reels:after{right:0}
+#tf-plan .lane{position:relative;display:grid;place-items:center;overflow:hidden;background:linear-gradient(#100a19,#55355e,#100a19)}
+#tf-plan .lane+.lane{border-left:2px solid #a57746}
+#tf-plan .lane .face{width:94%;max-width:21.5cqw;z-index:1}
+#tf-plan .zoom .lane .face{max-width:23.3cqw}
+#tf-plan .peek{display:block;position:absolute;left:5%;width:90%;height:auto;opacity:.42}
+#tf-plan .peek.top{bottom:92%}
+#tf-plan .peek.low{top:92%}
+#tf-plan .lock{position:absolute;z-index:2;bottom:1cqw;left:5%;right:5%;color:#ffeac2;background:#7e2739;border:1px solid #efb050;border-radius:2px;font:700 max(11px,3.1cqw)/1.25 system-ui}
+#tf-plan .spread .slot{width:13cqw}
+#tf-plan .zoom .spread .slot{width:13.8cqw}
+#tf-plan .stack .face{position:absolute;width:84%;left:13%;bottom:0}
+#tf-plan .stack .face:first-child{top:0;left:-7%;bottom:auto}
+#tf-plan .stack .face:last-child{left:20%}
+#tf-plan .spread .plate{color:#ecd6fb}
+#tf-plan .drawbar{background:#110c21;display:flex;align-items:center;justify-content:space-evenly;gap:1cqw;border-block:1px solid #855983;padding-inline:1cqw;color:#e3ccef;font-size:max(11px,3.2cqw);font-weight:600;text-align:center}
+#tf-plan .drawbar p{margin:0;line-height:1.4}
+#tf-plan .drawbar strong{font-size:max(12px,3.45cqw);color:#fff0bb}
+#tf-plan .drawbar .act{padding:.8cqw 1.9cqw;border:1px solid #856098;color:#ffeab7;background:#332144;border-radius:4px;display:inline-block}
+#tf-plan .deck{display:grid;grid-template-columns:17% 38% 1fr 48px;align-items:center;padding:0 1cqw;gap:1.4cqw;background:linear-gradient(#462656,#2b193b);box-shadow:inset 0 2px #905e8d,inset 0 -2px #110a22}
+#tf-plan .deck button{min-height:48px;height:72%;font-weight:750;line-height:1.2;font-size:max(12px,3.5cqw);border-radius:5px}
+#tf-plan .deck .spin{background:linear-gradient(#fff09d,#ffd167 48%,#ef9a36 52%,#eeb855);color:#2a1020;border:2px solid #ffdd82;box-shadow:inset 0 0 0 2px #9c4b24,0 3px #471e2d;font:normal 4cqw TFArcade}
+#tf-plan .deck .cash{color:#bfffee;background:linear-gradient(#20625f,#16464f);border:1px solid #79cead}
+#tf-plan .deck .off{background:#291d38;color:#ae98b6;box-shadow:inset 0 0 0 1px #715279;border:1px solid #301d31;font:bold max(11px,3.4cqw) system-ui}
+#tf-plan .deck .lever{position:relative;display:grid;height:100%;place-items:center}
+#tf-plan .lever:before{content:"";position:absolute;bottom:15%;height:54%;width:2.6cqw;transform:skewX(-8deg);background:linear-gradient(90deg,#783325,#f8b854,#fff9c0,#7c482a);box-shadow:0 0 0 1.1cqw #2e1629,0 0 0 1.4cqw #a86439;border-radius:50px}
+#tf-plan .lever:after{content:"";position:absolute;top:8%;left:20%;width:9cqw;height:9cqw;border-radius:100%;background:radial-gradient(circle at 32% 24%,#fff4d0 0 7%,#fc8767 12%,#ed3849 29%,#be123a 53%,#5b1932 72%,#fe9760 90%);box-shadow:0 3px 2px #130617,0 0 0 1px #f7c976}
+#tf-plan .jam .lever{transform:scaleY(-1);filter:saturate(.25)}
+#tf-plan .zoom .deck{grid-template-columns:20% 42% 1fr}
+#tf-plan .world{display:grid;grid-template-columns:18% 1fr 22%;align-items:center;gap:1cqw;padding:0 2cqw;background:radial-gradient(ellipse at 50% 100%,#5c2a77,#28153c 67%,#1a0e28);border-block:2px solid #d79a55;position:relative}
+#tf-plan .drum{display:grid;place-content:center;position:relative;min-height:48px;background:linear-gradient(#794229,#fff6c4 29%,#ffe18c 66%,#884928);border:2px solid #201023;box-shadow:0 0 0 1px #efb455;color:#2b1432;font:normal 5.2cqw TFArcade;border-radius:5px}
+#tf-plan .world button{min-height:48px}
+#tf-plan .world .worldText{display:grid;place-items:center;gap:1.1cqw;font-size:max(11px,3.25cqw);font-weight:600;line-height:1.12}
+#tf-plan .world .tokens{display:grid;place-items:center;grid-template-columns:1fr 1fr;column-gap:1cqw;font:bold 4cqw system-ui;color:#fbd980}
+#tf-plan .tokens img{width:6cqw}
+#tf-plan .tokens small{grid-column:1/-1;font-size:max(11px,3.1cqw);line-height:1.1;color:#e8c8f3}
+#tf-plan [data-zone]:hover,#tf-plan [data-zone][aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--mint);background-color:#64408855;z-index:3}
+#tf-plan .tf-notes{display:grid;gap:16px;align-content:center;min-width:0;padding-block:12px}
+#tf-plan .tf-notes h2{color:#fff2cc;margin:0;font:normal 27px/1.12 Georgia,serif}
+#tf-plan .tf-notes p{margin:0;font-size:14px;color:#e3d4ef;line-height:1.48}
+#tf-plan .tf-notes .kicker{letter-spacing:.15em;font-size:11px;text-transform:uppercase;color:#eac585;font-weight:750}
+#tf-plan .tf-notes select{appearance:auto;text-align:left;color:#ffe8b8;background:#352246;padding:10px;width:100%;min-height:44px;border:1px solid #956d9f;border-radius:5px;font-size:15px}
+#tf-plan .tf-notes label{display:grid;gap:6px;font-weight:600}
+#tf-plan .tf-notes .check{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+#tf-plan .check input{accent-color:#ffca6e;width:19px;height:19px;margin:0}
+#tf-plan .tf-detail{border-top:1px solid #74517c;padding-top:14px;min-height:175px}
+#tf-plan .tf-detail h3{color:#ffda85;font:bold 16px/1.4 system-ui;margin:0 0 6px}
+#tf-plan .tf-notes .hint{font-size:12px;color:#c1abcf}
+@container (max-width:655px){
+ #tf-plan .tf-stage{grid-template-columns:minmax(0,1fr);gap:0;padding:0}
+ #tf-plan .tf-notes{display:contents}
+ #tf-plan .tf-notes .heading,#tf-plan .tf-notes .hint{display:none}
+ #tf-plan .tf-options{grid-row:1;width:100%;max-width:360px;justify-self:center;padding:8px 4px;display:flex;align-items:center;gap:12px}
+ #tf-plan .tf-options label:first-child{min-width:0;flex:1}
+ #tf-plan .tf-options label:first-child span{display:none}
+ #tf-plan .tf-options .check{white-space:nowrap;font-size:13px}
+ #tf-plan .tf-options select{padding:5px;font-size:14px}
+ #tf-plan .tf-detail{padding:12px;min-height:144px;max-width:400px;justify-self:center;width:100%}
+}
+</style>
+<div class="tf-stage">
+  <div class="tf-phone"><div class="tf-machine" role="group" aria-label="Active play cabinet"></div></div>
+  <section class="tf-notes" aria-label="Layout study">
+    <div class="heading"><p class="kicker">Tempting Fortune &nbsp; / &nbsp; XXI</p><h2>Portrait cabinet</h2></div>
+    <div class="tf-options">
+      <label><span>Board state</span><select aria-label="Board state"><option value="play">Both bonuses</option><option value="full">Five slots · tie</option><option value="jam">Last Call</option></select></label>
+      <label class="check"><input type="checkbox">Zoom in</label>
+    </div>
+    <div aria-live="polite" class="tf-detail"><h3></h3><p></p></div>
+    <p class="hint">Layout study only. Select any part of the machine to inspect it. No credits or game saves are used.</p>
+  </section>
+</div>
+<script>
+(()=>{
+ const root=document.getElementById('tf-plan')
+ const $=s=>root.querySelector(s)
+ const board=$('.tf-machine'), choice=$('select'), zoom=$('input')
+ const assets={
+   swords:'../assets/surfaces/swords.png',staves:'../assets/surfaces/staves.png',cups:'../assets/surfaces/cups.png',
+   pentacles:'../assets/surfaces/pentacles.png',king:'../assets/kings-clean/2x/cards/pentacles.png',
+   major:'../assets/surfaces/major.png',back:'../assets/surfaces/back.png',
+   n3:'../assets/numbers/3.png',n4:'../assets/numbers/4.png',n5:'../assets/numbers/5.png',
+   n6:'../assets/numbers/6.png',n7:'../assets/numbers/7.png',n8:'../assets/numbers/8.png',n9:'../assets/numbers/9.png',
+   token:'../assets/icons/token-tails.png'
+ }
+ function image(key,cls=''){return '<img draggable="false" class="'+cls+'" src="'+assets[key]+'" alt="">'}
+ function face(s,n,inv=false){
+   if(!s)return '<span class="face empty">✦</span>'
+   const symbol=s==='major'?'<span class="major">'+n+'</span>':n?image('n'+n,'pip'):''
+   return '<span class="face'+(inv?' flip':'')+'">'+image(s)+symbol+'</span>'
+ }
+ const notes={
+   play:['Four reels, one payline','Select any part of the cabinet to inspect it. The top Wheel and bottom World can both be running. The four cards in the center are the current draw. Only those cards count on the reels.'],
+   full:['Five slots, six cards','The Chariot and Lovers share a position. The locked fourth reel needs a Pull, but the Spread is full. A Push can free space first. A tie leaves Cash Out locked.'],
+   jam:['Last Call','The lever jams on the final spin. Keep the cards usable. The player can still change the Lot before deliberately settling the run.'],
+   zoom:['Borderless zoom','Hide the two side rails and lever. Let the four windows grow together. Keep the Spin button, both bonus mechanisms and the settlement controls in place.'],
+   wheel:['Wheel or Woe','The dial shows the last result. The top panel stays put when the Wheel closes. An upright pinned Wheel allows up to three extra respins per round. Each makes Woe more likely.'],
+   modifier:['Separate Wheel hanging slot','A minor card here modifies numbered Wheel results. Hanging it here, dropping it into the Wheel pool, and pinning the Wheel itself are three different actions.'],
+   meters:['Lot must beat Pot','Lot is the current score. Pot is the amount at stake. A tie needs one more point. Keep both numbers visible as cards move and show the actual payout on the button.'],
+   hang:['Gallows I–IV','Each hook lines up with the reel beneath it. Show duration or capacity on the hook. Highlight every legal destination, including across lanes. Only the middle two lanes can hold the Sun.'],
+   spread:['Ordered Spread','Keep empty slots where they are. Adjacency affects scoring. A normal Pull uses the first vacancy. A held card can be pushed to a legal Gallows position.'],
+   pair:['One slot, two cards','Use a stepped stack and a two-card picker for Chariot and Lovers. The companion stays selectable without opening another row or becoming a sixth slot.'],
+   action:['Card actions','Show the selected card and its legal moves here. Pick a verb, then light eligible targets on the board. The same area can offer Drive All or open a choice panel.'],
+   fold:['Fold','Ask for confirmation before forfeiting the Pot. Once the lever jams, remove Fold and use this space to show the jam.'],
+   spin:['One spin command','The lever and brass button issue the same command. A tap must work without dragging. Disable both for a mandatory choice or jam. Moving cards stays available during final management.'],
+   world:['XXI · The World','The real World in the Spread rolls automatically each spin. Show orientation, a number from 1 to 20 and the effect name. Holding it and hanging it have different effects.'],
+   token:['World tokens','Keep the token count available even after the mini-reel goes dark. Spend one to hang a World copy in a free lane, then respin just that reel. Moon tokens belong to a separate balance.'],
+   sword:['I · Seven of Swords','This upright Sword contributes seven points. Pull moves it to the Spread. Drive it over a different eligible draw to change that card’s value.'],
+   cup:['II · Four of Cups','Cups use their neighbors to score. Maintaining the left-to-right order matters even after a card leaves its reel.'],
+   king:['III · King of Pentacles','Preserve the entire court portrait and corner emblem. A tap can show the changing card value, its score contribution, and legal moves separately.'],
+   hidden:['IV · Face down','Hidden cards contribute nothing until revealed. Reveal can alter both meters. Keep the result readable without covering the score or removing the card.'],
+   locked:['IV · Locked','An inverted Pentacle locks this reel. Show the lock in words as well as the upside-down card. The player must make room to Pull it.'],
+   reversed:['IV · Inverted Sword','The reversed card contributes minus eight. Players can act on a final draw before settling, even though the lever has jammed.']
+ }
+ const states={
+   play:{lot:48,pot:46,round:3,spin:10,delta:25,world:'08',effect:'Free World token'},
+   full:{lot:48,pot:48,round:4,spin:14,delta:28,world:'17',effect:'Wide Open Spaces'},
+   jam:{lot:40,pot:38,round:5,spin:20,delta:17,world:'12',effect:'Free World token'}
+ }
+ const wreath='<svg class="laurel" viewBox="0 0 108 68" aria-hidden="true"><g id="tf-branch"><path fill="none" stroke-width="1.6" d="M29 63Q4 45 19 12"/><path d="M19 15Q16 6 28 2Q27 11 19 15M15 26Q8 20 10 10Q18 16 15 26M14 37Q4 31 4 22Q14 27 14 37M17 47Q7 46 2 37Q12 37 17 47M23 58Q10 57 6 50Q15 49 23 58M32 64Q20 68 15 62Q25 59 32 64M14 32Q16 22 21 20Q21 29 14 32M17 43Q14 34 20 31Q22 38 17 43M22 54Q18 45 22 41Q26 48 22 54"/></g><use href="#tf-branch" transform="translate(108 0) scale(-1 1)"/></svg>'
+ let selected=null, resting='',selectedIndex=-1
+ function select(zone,index=-1){
+   selected=zone
+   selectedIndex=index
+   const state=choice.value
+   const fallback=zoom.checked&&state==='play'?'zoom':state
+   const [heading,text]=notes[zone]||notes[fallback]
+   $('.tf-detail h3').textContent=heading
+   $('.tf-detail p').textContent=text
+   const hot={sword:'Seven of Swords',cup:'Four of Cups',king:'King of Pentacles',hidden:'Hidden card',locked:'Reel IV locked',reversed:'Inverted Sword'}
+   const moves=zone==='hidden'?['Reveal']:zone==='locked'?['Free a slot first']:state==='full'?['Drive','More']:['Pull','Drive','More']
+   $('.drawbar').innerHTML=hot[zone]?'<strong>'+hot[zone]+'</strong>'+moves.map(m=>'<span class="act">'+m+'</span>').join(''):resting
+   board.querySelectorAll('[data-zone]').forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===index)))
+ }
+ function button(zone,cls,html,label){
+   return '<button type="button" class="'+cls+'" data-zone="'+zone+'" aria-label="'+label+'">'+html+'</button>'
+ }
+ function slot(zone,card,text,label,stack=false){
+   return button(zone,'well','<span class="slot'+(stack?' stack':'')+'">'+card+'</span><span class="plate">'+text+'</span>',label)
+ }
+ function lane(zone,card,up,down,label,locked=false){
+   return button(zone,'lane',image(up,'peek top')+card+image(down,'peek low')+(locked?'<span class="lock">LOCKED</span>':''),label)
+ }
+ function render(){
+   const s=states[choice.value],full=s===states.full,jam=s===states.jam
+   $('.tf-phone').classList.toggle('zoom',zoom.checked)
+   board.classList.toggle('jam',jam)
+   const rail='<div class="rail" aria-hidden="true">'+'<i></i>'.repeat(15)+'</div>'
+   const fourth=full?lane('locked',face('pentacles',3,true),'swords','cups','IV · Inverted Three of Pentacles, locked',true)
+      :jam?lane('reversed',face('swords',8,true),'swords','cups','IV · Inverted Eight of Swords')
+      :lane('hidden',face('back'),'swords','cups','IV · Hidden card')
+   const held=[
+     slot('world',face('major','XXI'),'World','World in Spread'),
+     slot('spread',face('swords',6),'↑ 6','Six of Swords'),
+     slot('spread',face('staves',9),'↑ 9','Nine of Staves')
+   ]
+   if(full)held.push(slot('pair',face('major','VI')+face('major','VII'),'Pair ×2','Chariot and Lovers',true),slot('spread',face('swords',4,true),'↓ 4','Inverted Four of Swords'))
+   else held.push(slot('spread',face(),'Open','Empty Spread slot'))
+   const availability=full?'Need 1 more':jam?'Final moves':'Cash out open'
+   notes.cash=jam?['Last Call · 38','This example pays 38 if settled now. If Lot falls to Pot or lower, the same final action ends the run with no prize. Ragnarok takes priority when Death’s timer expires.']
+      :full?['Ties stay locked','48 against 48 still needs one point. Keep the gap visible. Recheck after every reveal, move and swap.']
+      :['Cash out · 46','48 beats 46, so the player can collect 46. A payout below the opening stake should say how much the player gets back.']
+   board.innerHTML=rail+rail+
+    '<div class="wheel"><div class="wheelTitle pixel">Wheel or Woe</div>'+
+    button('modifier','mod',face('cups',3)+'<small>Modifier</small>','Wheel modifier · Three of Cups')+
+    button('wheel','dialPlace','<span class="dial">'+wreath+'<b>12</b></span>','Wheel or Woe · Result 12')+
+    button('wheel','risk','<span>Woe 3 / 23</span><b class="rim">Respin ×2</b>','Wheel · 2 respins left')+'</div>'+
+    button('meters','meters','<span><b class="pixel">Lot</b><strong>'+s.lot+'</strong></span><span>Round '+s.round+' / 5<br>Spin '+s.spin+' / 20<em class="'+(full?'warn':'')+'">'+availability+'</em></span><span><b class="pixel">Pot</b><strong>'+s.pot+'</strong></span>','Lot '+s.lot+', Pot '+s.pot+', '+availability)+
+    '<div class="boardrow"><div class="band"><span class="pixel">Gallows</span><span>Spin +'+s.delta+'</span></div><div class="row">'+
+    slot('hang',face('staves',8),'I · 8 left','Gallows I, Eight of Staves, 8 left')+
+    slot('hang',face(),'II · Open','Gallows II, open')+
+    slot('hang',face('pentacles',5),'III · 3 left','Gallows III, Five of Pentacles, 3 rounds left')+
+    slot('hang',face(),'IV · Open','Gallows IV, open')+'</div></div>'+
+    '<div class="reels" role="group" aria-label="Four reels">'+
+    lane('sword',face('swords',7),'staves','pentacles','I · Seven of Swords')+
+    lane('cup',face('cups',4),'major','swords','II · Four of Cups')+
+    lane('king',face('king'),'cups','staves','III · King of Pentacles')+fourth+'</div>'+
+    '<div class="boardrow spread"><div class="band"><span class="pixel">Spread</span><span>'+(full?'5 / 5 · Full':'3 / 4 · 1 pull left')+'</span></div><div class="row" style="grid-template-columns:repeat('+held.length+',minmax(0,1fr))">'+held.join('')+'</div></div>'+
+    button('action','drawbar',jam?'<span><strong>Final management</strong><br>Manage cards before Last Call</span>':full?'<span><strong>Reel IV locked</strong><br>Free a slot to pull the Pentacle</span>':'<span><strong>Select a card</strong><br>See moves and targets</span>','Card actions and warnings')+
+    '<div class="deck">'+(jam?'<span class="pixel">Jam</span>':button('fold','rim','Fold','Fold'))+
+    button('cash','rim cash'+(full?' off':''),jam?'Last Call · 38':full?'Cash locked':'Cash out · 46','Inspect cash out')+
+    button('spin','spin'+(jam?' off':''),jam?'Jammed':'Spin','Spin control')+button('spin','lever','','Spin lever')+'</div>'+
+    '<div class="world">'+button('world','drum',s.world,'World result '+s.world)+
+    button('world','worldText','<span class="pixel">XXI · The World ↑</span><span>'+s.effect+'</span>','The World upright · '+s.effect)+
+    button('token','tokens',image('token')+'<b>1</b><small>World token</small>','One World token')+'</div>'
+   resting=$('.drawbar').innerHTML
+   select(null)
+ }
+ function remember(){
+   if(window.openai?.setWidgetState)window.openai.setWidgetState({modelContent:{board:choice.value,zoom:zoom.checked},privateContent:{focus:selected,index:selectedIndex}}).catch(()=>{})
+ }
+ function restore(snapshot){
+   const m=snapshot?.modelContent
+   if(Object.hasOwn(states,m?.board))choice.value=m.board
+   if(typeof m?.zoom==='boolean')zoom.checked=m.zoom
+   render()
+   const z=snapshot?.privateContent?.focus
+   if(Object.hasOwn(notes,z))select(z,snapshot.privateContent.index)
+ }
+ board.addEventListener('click',e=>{
+   const btn=e.target.closest('[data-zone]')
+   const index=Array.from(board.querySelectorAll('[data-zone]')).indexOf(btn)
+   if(btn){if(index===selectedIndex)select(null);else select(btn.dataset.zone,index);remember()}
+ })
+ for(const el of [choice,zoom])el.addEventListener('change',()=>{render();remember()})
+ window.addEventListener('openai:set_globals',e=>{if(e.detail?.globals?.widgetState)restore(e.detail.globals.widgetState)})
+ restore(window.openai?.widgetState)
+})()
+</script>
+</div>
+<!-- end study -->
+</body>
+</html>

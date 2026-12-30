@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tempting Fortune · Major Arcana</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#ffebba;background:radial-gradient(ellipse at top,#32204b,transparent 65vh),#0c0a1a;font:17px Georgia,serif;text-align:center;min-height:100vh}
+header{padding:32px 12px 18px}small{font:600 12px system-ui;letter-spacing:.24em;color:#e9b562}h1{font:normal clamp(32px,6vw,54px) Georgia;margin:6px}
+main{display:grid;max-width:1280px;margin:0 auto 48px;grid-template-columns:repeat(auto-fit,minmax(min(145px,41vw),1fr));gap:24px 10px;padding:12px}
+button{cursor:pointer;background:none;font:inherit;color:inherit;border:0;padding:0}button:focus-visible,button:hover{color:white;outline:1px solid #ffc562;outline-offset:3px}
+main button{display:flex;align-items:center;flex-direction:column;gap:8px;border-radius:8px}
+main img{width:100%;max-width:224px;filter:drop-shadow(0 5px 3px #030211)}
+dialog{background:#100e22;color:inherit;border:1px solid #a47d46;border-radius:16px;padding:12px;width:min(98vw,640px);max-height:99dvh}
+dialog::backdrop{background:#060312ee}
+nav{display:flex;align-items:center;justify-content:space-between;gap:6px}nav button{border:1px solid #67507c;border-radius:9px;min-height:44px;min-width:44px;padding:6px 10px;font:15px system-ui}
+#view{display:block;max-width:100%;height:calc(100dvh - 176px);width:100%;object-fit:contain;margin:12px auto}
+#name{flex:1;font-weight:normal;font-size:clamp(17px,4vw,22px)}
+</style>
+<header><small>TEMPTING FORTUNE</small><h1>Major Arcana</h1>☾　✦　☽</header>
+<main></main>
+<dialog aria-labelledby="name">
+<nav><span id="name"></span><button aria-label="Close" id="close">✕</button></nav>
+<img id="view" alt="">
+<nav><button aria-label="Previous" id="prev">←</button><button id="turn">Reverse</button><button id="art">Portrait</button><button aria-label="Next" id="next">→</button></nav>
+</dialog>
+<script>
+const cards=[{"id":0,"title":"Fool","slug":"fool","number":"0","motif":"feather"},{"id":1,"title":"Magician","slug":"magician","number":"I","motif":"infinity"},{"id":2,"title":"High Priestess","slug":"high-priestess","number":"II","motif":"crescent"},{"id":3,"title":"Empress","slug":"empress","number":"III","motif":"venus"},{"id":4,"title":"Emperor","slug":"emperor","number":"IV","motif":"crown"},{"id":5,"title":"Hierophant","slug":"hierophant","number":"V","motif":"blessing"},{"id":6,"title":"Lovers","slug":"lovers","number":"VI","motif":"heart"},{"id":7,"title":"Chariot","slug":"chariot","number":"VII","motif":"wings"},{"id":8,"title":"Strength","slug":"strength","number":"VIII","motif":"lion"},{"id":9,"title":"Hermit","slug":"hermit","number":"IX","motif":"lantern"},{"id":10,"title":"Wheel of Fortune","slug":"wheel-of-fortune","number":"X","motif":"wheel"},{"id":11,"title":"Justice","slug":"justice","number":"XI","motif":"scales"},{"id":12,"title":"Hanged Man","slug":"hanged-man","number":"XII","motif":"ankle"},{"id":13,"title":"Death","slug":"death","number":"XIII","motif":"skull"},{"id":14,"title":"Temperance","slug":"temperance","number":"XIV","motif":"chalice"},{"id":15,"title":"Devil","slug":"devil","number":"XV","motif":"horns"},{"id":16,"title":"Tower","slug":"tower","number":"XVI","motif":"lightning"},{"id":17,"title":"Star","slug":"star","number":"XVII","motif":"star"},{"id":18,"title":"Moon","slug":"moon","number":"XVIII","motif":"eclipse"},{"id":19,"title":"Sun","slug":"sun","number":"XIX","motif":"sun"},{"id":20,"title":"Judgement","slug":"judgement","number":"XX","motif":"trumpet"},{"id":21,"title":"World","slug":"world","number":"XXI","motif":"wreath"}], $=q=>document.querySelector(q),d=$('dialog')
+let pos=0,reverse=false,art=false
+function refresh(){
+ const c=cards[pos]
+ $('#name').textContent=c.number+' · '+c.title
+ $('#view').src=c.slug+'/'+(art?'portrait':'card-3x')+'.png'
+ $('#view').alt=c.title+(reverse?' reversed':' upright')
+ $('#view').style.transform=reverse?'rotate(180deg)':''
+ $('#turn').textContent=reverse?'Upright':'Reverse'
+ $('#art').textContent=art?'Card':'Portrait'
+}
+cards.forEach((c,i)=>{
+ const b=document.createElement('button'),img=new Image()
+ img.src=c.slug+'/card-2x.png';img.alt=''
+ b.append(img,c.title)
+ b.onclick=()=>{pos=i;reverse=art=false;refresh();d.showModal()}
+ $('main').append(b)
+})
+function step(n){pos=(pos+n+cards.length)%cards.length;refresh()}
+$('#close').onclick=()=>d.close()
+$('#turn').onclick=()=>{reverse=!reverse;refresh()}
+$('#art').onclick=()=>{art=!art;refresh()}
+$('#prev').onclick=()=>step(-1)
+$('#next').onclick=()=>step(1)
+d.onkeydown=e=>{if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)}
+</script></html>

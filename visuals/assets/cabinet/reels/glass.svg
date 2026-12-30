@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 620" width="200" height="620" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="shade" x2="0" y2="1">
+   <stop stop-color="#060317"/><stop offset=".07" stop-color="#080315" stop-opacity=".82"/><stop offset=".17" stop-color="#170e29" stop-opacity=".27"/><stop offset=".24" stop-color="#160e23" stop-opacity="0"/>
+   <stop offset=".76" stop-color="#160e23" stop-opacity="0"/><stop offset=".83" stop-color="#100722" stop-opacity=".22"/><stop offset=".94" stop-color="#090312" stop-opacity=".86"/><stop offset="1" stop-color="#050310"/>
+  </linearGradient>
+  <linearGradient id="edge">
+   <stop stop-color="#040117" stop-opacity=".9"/><stop offset=".11" stop-color="#040117" stop-opacity="0"/>
+   <stop offset=".89" stop-color="#040117" stop-opacity="0"/><stop offset="1" stop-color="#040117" stop-opacity=".9"/>
+  </linearGradient>
+ </defs>
+ <path fill="url(#shade)" d="M0 0H200V620H0Z"/>
+ <path fill="url(#edge)" d="M0 0H200V620H0Z"/>
+ <path fill="#ffecc0" opacity=".12" d="M10 158H190V167H10ZM10 449H190V456H10Z"/>
+ <path fill="#c5dfff" opacity=".075" d="M10 126L190 48V91L10 169ZM10 177L190 99V107L10 185ZM10 525L190 447V468L10 546Z"/>
+</svg>

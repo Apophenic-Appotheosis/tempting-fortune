@@ -8,3 +8,15 @@ Thumbs.db
 # Node packages
 node_modules/
 
+# Work loop state (what the guard has seen)
+.claude/loop/state/
+
+# Local IDE state and exported bundles
+/.idea/
+/*.zip
+/*.apk
+/visuals/*.zip
+/work/*.zip
+/releaseassets/
+/assests1/
+/work/Tempting Fortune - Major Arcana Portraits/

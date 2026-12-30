@@ -1,0 +1,93 @@
+{
+  "image": "surfaces.png",
+  "frames": {
+    "back": {
+      "x": 0,
+      "y": 0,
+      "w": 112,
+      "h": 176
+    },
+    "staves": {
+      "x": 112,
+      "y": 0,
+      "w": 112,
+      "h": 176
+    },
+    "cups": {
+      "x": 224,
+      "y": 0,
+      "w": 112,
+      "h": 176
+    },
+    "swords": {
+      "x": 0,
+      "y": 176,
+      "w": 112,
+      "h": 176
+    },
+    "pentacles": {
+      "x": 112,
+      "y": 176,
+      "w": 112,
+      "h": 176
+    },
+    "major": {
+      "x": 224,
+      "y": 176,
+      "w": 112,
+      "h": 176
+    }
+  },
+  "states": {
+    "back": {
+      "frame": "back",
+      "content": null
+    },
+    "value": {
+      "frame": "face",
+      "content": "number"
+    },
+    "illustration": {
+      "frame": "face",
+      "content": "portrait"
+    },
+    "description": {
+      "frame": "face",
+      "content": "text"
+    }
+  },
+  "suitOrFlourish": {
+    "x": 75,
+    "y": 4,
+    "w": 32,
+    "h": 32
+  },
+  "window": {
+    "x": 16,
+    "y": 40,
+    "w": 80,
+    "h": 96,
+    "cornerCut": 7
+  },
+  "textSafe": {
+    "x": 21,
+    "y": 48,
+    "w": 70,
+    "h": 80
+  },
+  "number": {
+    "x": 24,
+    "y": 56,
+    "scale": 2
+  },
+  "signed": {
+    "minusX": 28,
+    "valueX": 52,
+    "y": 72,
+    "scale": 1
+  },
+  "rotationCenter": [
+    56,
+    88
+  ]
+}

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1692" height="78" viewBox="0 0 282 13">
+<title>+12 Pents, stake 1 Tithe, round 2, spin 3</title>
+<defs>
+<path id="letter0" d="M1 0H5M6 1V4.3M6 5.7V9M1 10H5M0 5.7V9M0 1V4.3"/>
+<path id="letter1" d="M6 1V4.3M6 5.7V9"/>
+<path id="letter2" d="M1 0H5M6 1V4.3M1 10H5M0 5.7V9M.6 5H5.4"/>
+<path id="letter3" d="M1 0H5M6 1V4.3M6 5.7V9M1 10H5M.6 5H5.4"/>
+<path id="letter4" d="M6 1V4.3M6 5.7V9M0 1V4.3M.6 5H5.4"/>
+<path id="letter5" d="M1 0H5M6 5.7V9M1 10H5M0 1V4.3M.6 5H5.4"/>
+<path id="letter6" d="M1 0H5M6 5.7V9M1 10H5M0 5.7V9M0 1V4.3M.6 5H5.4"/>
+<path id="letter7" d="M1 0H5M6 1V4.3M6 5.7V9"/>
+<path id="letter8" d="M1 0H5M6 1V4.3M6 5.7V9M1 10H5M0 5.7V9M0 1V4.3M.6 5H5.4"/>
+<path id="letter9" d="M1 0H5M6 1V4.3M6 5.7V9M1 10H5M0 1V4.3M.6 5H5.4"/>
+<path id="letter10" d="M1 0H5M6 1V4.3M6 5.7V9M0 5.7V9M0 1V4.3M.6 5H5.4"/>
+<path id="letter11" d="M1 0H5M6 1V4.3M6 5.7V9M1 10H5M0 5.7V9M0 1V4.3M.6 5H5.4"/>
+<path id="letter12" d="M1 0H5M1 10H5M0 5.7V9M0 1V4.3"/>
+<path id="letter13" d="M6 1V4.3M6 5.7V9M1 10H5M0 5.7V9M.6 5H5.4"/>
+<path id="letter14" d="M1 0H5M1 10H5M0 5.7V9M0 1V4.3M.6 5H5.4"/>
+<path id="letter15" d="M1 0H5M0 5.7V9M0 1V4.3M.6 5H5.4"/>
+<path id="letter16" d="M1 0H5M6 5.7V9M1 10H5M0 5.7V9M0 1V4.3M3 5H6"/>
+<path id="letter17" d="M6 1V4.3M6 5.7V9M0 5.7V9M0 1V4.3M.6 5H5.4"/>
+<path id="letter18" d="M1 0H5M1 10H5M3 .8V4.2M3 5.8V9.2"/>
+<path id="letter19" d="M6 1V4.3M6 5.7V9M1 10H5M0 5.7V9"/>
+<path id="letter20" d="M0 5.7V9M0 1V4.3M5.2 1L3.2 4.2M3.2 5.8L5.2 9"/>
+<path id="letter21" d="M1 10H5M0 5.7V9M0 1V4.3"/>
+<path id="letter22" d="M6 1V4.3M6 5.7V9M0 5.7V9M0 1V4.3M.8 1L2.8 4.2M5.2 1L3.2 4.2"/>
+<path id="letter23" d="M6 1V4.3M6 5.7V9M0 5.7V9M0 1V4.3M.8 1L2.8 4.2M3.2 5.8L5.2 9"/>
+<path id="letter24" d="M1 0H5M6 1V4.3M6 5.7V9M1 10H5M0 5.7V9M0 1V4.3"/>
+<path id="letter25" d="M1 0H5M6 1V4.3M0 5.7V9M0 1V4.3M.6 5H5.4"/>
+<path id="letter26" d="M1 0H5M6 1V4.3M6 5.7V9M1 10H5M0 5.7V9M0 1V4.3M3.2 5.8L5.2 9"/>
+<path id="letter27" d="M1 0H5M6 1V4.3M0 5.7V9M0 1V4.3M.6 5H5.4M3.2 5.8L5.2 9"/>
+<path id="letter28" d="M1 0H5M6 5.7V9M1 10H5M0 1V4.3M.6 5H5.4"/>
+<path id="letter29" d="M1 0H5M3 .8V4.2M3 5.8V9.2"/>
+<path id="letter30" d="M6 1V4.3M6 5.7V9M1 10H5M0 5.7V9M0 1V4.3"/>
+<path id="letter31" d="M0 5.7V9M0 1V4.3M5.2 1L3.2 4.2M2.8 5.8L.8 9"/>
+<path id="letter32" d="M6 1V4.3M6 5.7V9M0 5.7V9M0 1V4.3M3.2 5.8L5.2 9M2.8 5.8L.8 9"/>
+<path id="letter33" d="M.8 1L2.8 4.2M5.2 1L3.2 4.2M3.2 5.8L5.2 9M2.8 5.8L.8 9"/>
+<path id="letter34" d="M.8 1L2.8 4.2M5.2 1L3.2 4.2M3 5.8V9.2"/>
+<path id="letter35" d="M1 0H5M1 10H5M5.2 1L3.2 4.2M2.8 5.8L.8 9"/>
+<path id="letter36" d="M.6 5H5.4M3 .8V4.2M3 5.8V9.2"/>
+<path id="letter37" d="M.6 5H5.4"/>
+<path id="letter38" d="M5.2 1L3.2 4.2M2.8 5.8L.8 9"/>
+<path id="letter39" d="M3 .8V4.2M3 9V10"/>
+<path id="letter40" d="M3 9V10"/>
+<path id="letter41" d="M1 0H5M6 1V4.3M.6 5H5.4M3 9V10"/>
+<path id="letter42" d="M5.2 1L3.2 4.2M3.2 5.8L5.2 9"/>
+<path id="letter43" d="M.8 1L2.8 4.2M2.8 5.8L.8 9"/>
+<path id="letter44" d="M1 10H5"/>
+<path id="letter45" d="M3 5V5.6"/>
+</defs>
+<g transform="translate(2 1.5) skewX(-5)" fill="none" stroke-width="1.34">
+<g id="words"><g stroke="#ff7249"><use xlink:href="#letter36" x="0"/><use xlink:href="#letter1" x="9"/><use xlink:href="#letter2" x="18"/><use xlink:href="#letter25" x="36"/><use xlink:href="#letter14" x="45"/><use xlink:href="#letter23" x="54"/><use xlink:href="#letter29" x="63"/><use xlink:href="#letter28" x="72"/></g>
+<g stroke="#ffc75c"><use xlink:href="#letter28" x="108"/><use xlink:href="#letter29" x="117"/><use xlink:href="#letter10" x="126"/><use xlink:href="#letter20" x="135"/><use xlink:href="#letter14" x="144"/><use xlink:href="#letter1" x="162"/><use xlink:href="#letter29" x="180"/><use xlink:href="#letter18" x="189"/><use xlink:href="#letter29" x="198"/><use xlink:href="#letter17" x="207"/><use xlink:href="#letter14" x="216"/></g>
+<g transform="translate(-9 0)" stroke="#61edc7"><use xlink:href="#letter27" x="243"/><use xlink:href="#letter2" x="252"/><use xlink:href="#letter28" x="266"/><use xlink:href="#letter3" x="275"/></g>
+</g>
+</g></svg>
